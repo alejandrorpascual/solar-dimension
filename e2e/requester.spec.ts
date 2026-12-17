@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { PHONE } from './phone'
-import { hideProjects, openInclude, showDownload } from './projects'
+import { hideProjects, openInclude, showDownload, showProjects } from './projects'
 
 const STORAGE_KEY = 'solar-dimension.projects.v1'
 const LOS_SAMANES = {
@@ -132,10 +132,7 @@ test('a person in the United States is not asked for an ID', async ({ page }) =>
 /** Starts a new project from the Projects tab and comes back to the Download panel. */
 async function newProject(page: Page) {
   await hideProjects(page)
-  // The rail is on its Download tab (desktop); the phone opens the sheet first.
-  const projectsButton = page.getByRole('button', { name: /^Projects · \d+$/ })
-  if (await projectsButton.isVisible()) await projectsButton.click()
-  await page.getByRole('tab', { name: /^Projects/ }).click()
+  await showProjects(page)
   await page.getByRole('button', { name: '+ New project' }).click()
   await hideProjects(page)
   await showDownload(page)

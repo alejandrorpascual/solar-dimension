@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { ANOTHER_ENDPOINT, catalogAuthHeader as auth, meantFor, testEndpoint, writeHeaders, wrongTokenHeader } from './catalog-token'
 import { deleteTestAppliance, testApplianceChanges, testApplianceExists } from './db'
+import { pickRoom } from './projects'
 
 const cooktop = (id: string) => ({
   id, category: 'Kitchen', watts: 3500, surge: 3500, duty: 0.15, tons: null, acType: null,
@@ -114,17 +115,21 @@ test('dry run, create, show in the picker in both languages, then retire', async
     expect(await created.json()).toEqual({ created: [id], updated: [], warnings: [] })
 
     await page.goto('/?step=1')
+    await pickRoom(page, 'Kitchen')
     await expect(page.getByText(`E2E cooktop ${id}`)).toBeVisible()
     await page.context().addCookies([{ name: 'lang', value: 'es', url: page.url() }])
     await page.reload()
+    await pickRoom(page, 'Cocina')
     await expect(page.getByText(`Anafe E2E ${id}`)).toBeVisible()
 
     // Retire has no dry run: asking for one is refused, not carried out, and the item is still there after a reload.
     expect((await request.post(`/api/catalog/appliances/${id}/retire?dryRun=true`, { headers: writeHeaders() })).status()).toBe(400)
     await page.reload()
+    await pickRoom(page, 'Cocina')
     await expect(page.getByText(`Anafe E2E ${id}`)).toBeVisible()
     expect((await request.post(`/api/catalog/appliances/${id}/retire`, { headers: writeHeaders() })).status()).toBe(200)
     await page.reload()
+    await pickRoom(page, 'Cocina')
     await expect(page.getByText(`Anafe E2E ${id}`)).toHaveCount(0)
     expect((await request.post('/api/catalog/appliances/no-such-id/retire', { headers: writeHeaders() })).status()).toBe(404)
   } finally {

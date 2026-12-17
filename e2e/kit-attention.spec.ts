@@ -35,24 +35,17 @@ const ATTENTION = { English: { line: '2 checks need attention', checks: 'Checks'
 for (const language of ['English', 'Español'] as const) {
   const words = ATTENTION[language]
 
-  test(`a kit with 2 failing checks says so under its summary and in the footer, and the line moves to the checks, in ${language}`, PHONE, async ({ page }, testInfo) => {
+  test(`a kit with 2 failing checks says so beside its figures, and the line moves to the checks, in ${language}`, PHONE, async ({ page }) => {
     // A microwave for 8 h on 12 V 100 Ah AGM units: the bank's continuous current and the fuse need attention.
     await seedAgmProject(page, { qty: { micro: 1 }, hours: 8, batteryUnit: '12-100' })
     await page.goto('/?step=4')
     if (language !== 'English') await switchLanguageOnLoad(page, language)
-    const kitLine = page.locator('.kit__head').getByRole('button', { name: words.line, exact: true })
-    const footerLine = page.locator('footer.footer').getByRole('button', { name: words.line, exact: true })
+    const kitLine = page.getByRole('button', { name: words.line, exact: true })
     await expect(kitLine).toBeVisible()
-    await expect(footerLine).toBeVisible()
     const checks = page.getByRole('region', { name: words.checks })
     await expect(checks).not.toBeInViewport()
     await tapToChecks(kitLine, checks)
     await expect(checks).toBeFocused()
-    // On a phone the footer stays on screen, so its line is the one at hand anywhere on the page.
-    if (testInfo.project.name !== 'phone') return
-    await page.evaluate(() => window.scrollTo(0, 0))
-    await expect(checks).not.toBeInViewport()
-    await tapToChecks(footerLine, checks)
   })
 }
 

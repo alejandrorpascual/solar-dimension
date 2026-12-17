@@ -22,16 +22,16 @@ const pdfPageCount = async (file: Download) =>
 
 test('a bank in series and in parallel lists its links and its string leads, each at the gauge of one string', async ({ page }) => {
   await buildSeriesParallelKit(page)
-  await expect(partRow(page, 'Batteries')).toContainText('×8')
+  await expect(partRow(page, 'Batteries')).toContainText('× 8')
   await expect(partRow(page, 'Main cable')).toContainText('2 AWG')
   const links = partRow(page, 'Interconnects')
   await expect(links).toContainText('6 AWG jumpers, 30 cm each')
-  await expect(links).toContainText('×6')
+  await expect(links).toContainText('× 6')
   const leads = partRow(page, 'String leads')
   await expect(leads).toContainText('6 AWG (13.3 mm²) copper, 30 cm each')
   await expect(leads).toContainText('bus bars not listed')
-  await expect(leads).toContainText('×4')
-  await expect(partRow(page, 'String fuses')).toContainText('×2')
+  await expect(leads).toContainText('× 4')
+  await expect(partRow(page, 'String fuses')).toContainText('× 2')
 })
 
 test('with both bank-wiring rows the spec sheet still prints on two pages, and the CSV carries the rows', async ({ page }) => {

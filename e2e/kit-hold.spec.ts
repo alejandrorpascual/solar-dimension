@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { firstProjectId, setProjectQty } from './db'
 import { switchLanguage } from './header'
-import { openProjectCard, showProjects } from './projects'
+import { hideProjects, openProjectCard, showProjects } from './projects'
 import { quotePdf, signUp, tray, uploadQuotes, verdictHeading } from './quotes'
 
 /** Where this spec's screenshots go when SHOTS_DIR is set (QA evidence); unset in CI, so nothing is written. */
@@ -57,10 +57,13 @@ test('a kit missing an appliance holds the cards and the quotes page, in English
   await expect(tray(page)).toBeHidden()
   await shot(page, 'ac2-missing-en', quotesCard(page))
 
+  await hideProjects(page)
   await switchLanguage(page, 'Español')
   await expect(quotesCard(page).getByRole('heading', { level: 2 })).toHaveText('A tu kit le faltan aparatos')
+  await showProjects(page)
   await expect(cardQuoteLine(page)).toHaveText('A tu kit le faltan aparatos')
   await shot(page, 'ac2-missing-es', quotesCard(page))
+  await hideProjects(page)
   await switchLanguage(page, 'English')
 
   await page.goto(`/projects/${projectId}/quotes`)

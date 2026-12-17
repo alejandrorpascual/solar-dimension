@@ -67,7 +67,7 @@ test('two tabs: hours set in tab A show in tab B, volts set in B next keep them,
   await openStep2(tabB, email)
 
   await clickAndSave(tabA, tabA.getByRole('button', { name: '24 h', exact: true }))
-  await expect(hoursShown(tabB)).toHaveText('24 h')
+  await expect(hoursShown(tabB)).toHaveText('24 hours')
   await tabB.bringToFront()
   await clickAndSave(tabB, voltage(tabB, 12))
 
@@ -75,7 +75,7 @@ test('two tabs: hours set in tab A show in tab B, volts set in B next keep them,
   for (const tab of [tabA, tabB]) {
     await tab.reload()
     await synced(tab, email)
-    await expect(hoursShown(tab)).toHaveText('24 h')
+    await expect(hoursShown(tab)).toHaveText('24 hours')
     await openBatterySettings(tab)
     await expect(voltage(tab, 12)).toHaveAttribute('aria-pressed', 'true')
   }
@@ -91,15 +91,15 @@ test("two browsers: B shows A's saved hours once it is back, and volts set in B 
   await openStep2(deviceB, email)
 
   await clickAndSave(deviceA, deviceA.getByRole('button', { name: '24 h', exact: true }))
-  await expect(hoursShown(deviceB)).toHaveText('10 h')
+  await expect(hoursShown(deviceB)).toHaveText('10 hours')
   await comeBack(deviceB)
-  await expect(hoursShown(deviceB)).toHaveText('24 h')
+  await expect(hoursShown(deviceB)).toHaveText('24 hours')
   await clickAndSave(deviceB, voltage(deviceB, 12))
 
   await expect.poll(() => savedProject(email, 'Home')).toMatchObject({ hours: 24, volts: 12 })
   await comeBack(deviceA)
   await expect(voltage(deviceA, 12)).toHaveAttribute('aria-pressed', 'true')
-  await expect(hoursShown(deviceA)).toHaveText('24 h')
+  await expect(hoursShown(deviceA)).toHaveText('24 hours')
   await otherBrowser.close()
 })
 

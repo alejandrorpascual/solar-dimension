@@ -3,7 +3,7 @@ import { expect, test, type Download, type Page } from '@playwright/test'
 import { readSheetPdf } from '../src/lib/pdf-fixtures'
 import { switchLanguage } from './header'
 import { PHONE } from './phone'
-import { openBatterySettings, openInclude, showDownload } from './projects'
+import { addAppliance, hideProjects, openBatterySettings, openInclude, showDownload } from './projects'
 
 async function downloadAs(page: Page, format: RegExp, button: string): Promise<Download> {
   await page.getByRole('radio', { name: format }).check()
@@ -24,7 +24,7 @@ test.describe('on a device set to Spanish (Venezuela), where decimals take a com
 
   test('the CSV splits cells on ";" and opens with the project rows, in the page language whichever it is', async ({ page }) => {
     await page.goto('/?step=4')
-    await expect(page.getByRole('heading', { name: 'Kit para Casa' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Esto es lo que hace falta' })).toBeVisible()
     await showDownload(page, 'Descargar')
     const fecha = await sheetDate(page)
     const spanish = await csvLines(await downloadAs(page, /^Lista de partes \(CSV\)/, 'Descargar CSV'))
@@ -36,8 +36,10 @@ test.describe('on a device set to Spanish (Venezuela), where decimals take a com
 
     // The separator follows the device, not the page: in English the file still splits on ";", so the comma in the TV's
     // name and in the date stays inside its cell, unquoted. The first project, never edited, is named in English now.
+    await hideProjects(page)
     await switchLanguage(page, 'English')
-    await expect(page.getByRole('heading', { name: 'Kit for Home' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Here is what it takes' })).toBeVisible()
+    await showDownload(page)
     const date = await sheetDate(page)
     expect(date).toContain(',')
     const english = await csvLines(await downloadAs(page, /^Parts list \(CSV\)/, 'Download CSV'))
@@ -54,7 +56,7 @@ test.describe('on a device set to English (US)', () => {
 
   test('the CSV splits cells on ",", quotes a cell holding a comma, and opens with the project rows', async ({ page }) => {
     await page.goto('/?step=4')
-    await expect(page.getByRole('heading', { name: 'Kit for Home' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Here is what it takes' })).toBeVisible()
     await showDownload(page)
     const date = await sheetDate(page)
     expect(date).toContain(',')
@@ -69,7 +71,7 @@ test.describe('on a device set to English (US)', () => {
 
 test('the kit downloads as a CSV parts list and a PDF spec sheet', PHONE, async ({ page }) => {
   await page.goto('/?step=4')
-  await expect(page.getByRole('heading', { name: 'Kit for Home' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Here is what it takes' })).toBeVisible()
   await showDownload(page)
 
   const csv = await downloadAs(page, /^Parts list \(CSV\)/, 'Download CSV')
@@ -143,7 +145,7 @@ test('the CSV parts list carries the solar parts when panels are chosen', async 
   await page.goto('/?step=3')
   await page.getByRole('button', { name: /^Yes, add panels/ }).click()
   await page.getByRole('button', { name: 'Build my kit' }).click()
-  await expect(page.getByRole('heading', { name: 'Kit for Home' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Here is what it takes' })).toBeVisible()
   await showDownload(page)
   const csv = await downloadAs(page, /^Parts list \(CSV\)/, 'Download CSV')
   const text = await readFile((await csv.path())!, 'utf8')
@@ -278,8 +280,8 @@ test('a CSV has no printed pages, so there is no larger view to open', async ({ 
 test('notes and failing checks stay on the sheet and in the files with their Include boxes unticked', async ({ page }) => {
   // A 240 V water heater on a 12 V bank: three checks fail (parallel strings, fuse, cable) and three notes apply.
   await page.goto('/?step=1')
-  await page.getByRole('button', { name: 'Add Electric water heater' }).click()
-  await page.getByRole('button', { name: 'Step 2: Backup window' }).click()
+  await addAppliance(page, 'Electric water heater')
+  await page.getByRole('button', { name: 'Step 2: Backup hours' }).click()
   await openBatterySettings(page)
   await page.getByRole('button', { name: /^12 V/ }).click()
   await page.getByRole('button', { name: 'Step 4: Your kit' }).click()

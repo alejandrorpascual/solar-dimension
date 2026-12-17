@@ -1,38 +1,47 @@
 import { expect, test } from '@playwright/test'
 import { PHONE } from './phone'
-import { acceptNewProjectName, hideProjects, pickCategory, RETRY_AFTER_MS, showDownload, startNewProject } from './projects'
+import { acceptNewProjectName, addAppliance, hideProjects, openCustomForm, pickRoom, RETRY_AFTER_MS, showDownload, startNewProject } from './projects'
 
 const WIDE = { width: 1440, height: 900 }
 const PHONE_SCREEN = { width: 390, height: 844 }
+/** The most the quick edit may sit away from the buttons that open it. */
+const PANEL_GAP_MAX_PX = 40
+
+const EXAMPLE_NOTE = 'Your list started from a typical home. Keep what you need.'
 
 test('a first visit says the list is an example, and Clear all starts an empty one', PHONE, async ({ page }) => {
   await page.goto('/')
-  const note = page.locator('.toolbar__note')
-  await expect(note).toContainText('An example list to start from: Refrigerator,')
-  const next = page.getByRole('button', { name: 'Next: backup window' })
+  const note = page.getByText(EXAMPLE_NOTE)
+  await expect(note).toBeVisible()
+  const next = page.getByRole('button', { name: 'Next: backup hours' })
   await expect(next).toBeEnabled()
+  const clear = page.getByRole('button', { name: 'Clear all' })
   await expect(async () => {
-    await note.getByRole('button', { name: 'Clear all' }).click({ timeout: RETRY_AFTER_MS })
-    await expect(note).toContainText('Add each one and set how many.', { timeout: RETRY_AFTER_MS })
+    await clear.click({ timeout: RETRY_AFTER_MS })
+    await expect(page.locator('.list__empty')).toBeVisible({ timeout: RETRY_AFTER_MS })
   }).toPass()
-  await expect(note.getByRole('button', { name: 'Clear all' })).toHaveCount(0)
-  await expect(note).toBeFocused()
+  await expect(note).toHaveCount(0)
+  // The button turns itself off and keeps the focus a disabled one would drop.
+  await expect(clear).toHaveAttribute('aria-disabled', 'true')
+  await expect(clear).toBeFocused()
   await expect(next).toBeDisabled()
-  await note.getByRole('button', { name: 'Undo' }).click()
-  await expect(note).toContainText('An example list to start from: Refrigerator,')
-  await expect(note).toBeFocused()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(note).toBeVisible()
+  await expect(clear).toBeFocused()
   await expect(next).toBeEnabled()
 })
 
-test('after the first edit the note still points at the example list, with Clear all', PHONE, async ({ page }) => {
+test('after an edit the example can be brought back, and Undo puts the edited list in its place', PHONE, async ({ page }) => {
   await page.goto('/')
-  const note = page.locator('.toolbar__note')
-  await expect(async () => {
-    await page.getByLabel('Search appliances').fill('microwave')
-    await page.getByRole('button', { name: /^Add Microwave/ }).click({ timeout: RETRY_AFTER_MS })
-    await expect(note).toContainText('6 on your list came from the example.', { timeout: RETRY_AFTER_MS })
-  }).toPass()
-  await expect(note.getByRole('button', { name: 'Clear all' })).toBeVisible()
+  const restore = page.getByRole('button', { name: 'Restore the example' })
+  await expect(restore).toHaveAttribute('aria-disabled', 'true')
+  await addAppliance(page, 'Chest freezer')
+  await expect(page.getByText(EXAMPLE_NOTE)).toHaveCount(0)
+  await restore.click()
+  await expect(page.getByText(EXAMPLE_NOTE)).toBeVisible()
+  await expect(page.getByLabel('Quantity of Chest freezer')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByLabel('Quantity of Chest freezer')).toHaveValue('1')
 })
 
 test('searching air finds the air conditioners and not the hair dryer', async ({ page }) => {
@@ -47,16 +56,18 @@ test('searching air finds the air conditioners and not the hair dryer', async ({
   await expect(page.getByText('2 ton AC · conventional')).toBeVisible()
 })
 
-test('the Added filter lists only what is on the list, and a card taken off stays until the filter changes', PHONE, async ({ page }) => {
+test('step 1 opens on your list, and a row taken off stays until another room is opened', PHONE, async ({ page }) => {
   await page.goto('/')
-  await expect(async () => {
-    await pickCategory(page, 'Added · 6')
-    await expect(page.locator('.card')).toHaveCount(6, { timeout: RETRY_AFTER_MS })
-  }).toPass()
   await expect(page.locator('.card--on')).toHaveCount(6)
-  await page.getByRole('button', { name: 'Remove one Refrigerator' }).click()
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Remove one Refrigerator' }).click({ timeout: RETRY_AFTER_MS })
+    await expect(page.getByRole('button', { name: 'Add Refrigerator' })).toBeVisible({ timeout: RETRY_AFTER_MS })
+  }).toPass()
   await expect(page.locator('.card')).toHaveCount(6)
   await expect(page.locator('.card--on')).toHaveCount(5)
+  await pickRoom(page, 'Kitchen')
+  await pickRoom(page, 'Your list')
+  await expect(page.locator('.card')).toHaveCount(5)
 })
 
 test('a new project opens on the appliances step with no appliances, and Next says why it is off', PHONE, async ({ page }) => {
@@ -67,24 +78,23 @@ test('a new project opens on the appliances step with no appliances, and Next sa
   await acceptNewProjectName(page)
   await expect(page).toHaveURL(/step=1/)
   await hideProjects(page)
-  await expect(page.getByRole('heading', { name: 'Which appliances need to stay on?' })).toBeVisible()
-  const note = page.locator('.toolbar__note')
-  await expect(note).toHaveText('Add each one and set how many.')
+  await expect(page.getByRole('heading', { name: 'Which things need to stay on?' })).toBeVisible()
+  await expect(page.locator('.list__empty')).toHaveText('Nothing on your list yet')
   await expect(page.locator('.card--on')).toHaveCount(0)
-  const next = page.getByRole('button', { name: 'Next: backup window' })
+  const next = page.getByRole('button', { name: 'Next: backup hours' })
   await expect(next).toBeDisabled()
   await expect(next).toHaveAttribute('title', 'Add at least one appliance first')
-  await expect(page.locator('footer.footer .footer__summary')).toContainText('Add at least one appliance first')
+  await expect(page.getByText('No load yet').filter({ visible: true })).toBeVisible()
 })
 
 test('All appliances from the kit comes back with the list still open', PHONE, async ({ page }) => {
   await page.goto('/?step=4')
   await expect(async () => {
-    await page.getByRole('button', { name: /^Appliances · / }).click()
+    await page.getByRole('button', { name: 'Change appliances' }).click()
     await page.getByRole('button', { name: 'All appliances' }).click({ timeout: RETRY_AFTER_MS })
   }).toPass()
   await page.getByRole('button', { name: 'Back to your kit' }).click()
-  await expect(page.getByRole('heading', { name: 'Kit for Home' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Here is what it takes' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'All appliances' })).toBeVisible()
 })
 
@@ -96,12 +106,12 @@ test('an empty kit says so once, and its main action adds appliances instead of 
     localStorage.setItem(key, JSON.stringify({ version: 1, projects: [project], currentId: 'p1' }))
   })
   await page.goto('/?step=4')
-  const footer = page.locator('footer.footer')
+  const actions = page.locator('.actions').filter({ visible: true })
   await expect(page.getByText('Garita has nothing selected yet.')).toBeVisible()
-  await expect(footer.getByRole('button', { name: 'Download', exact: true })).toHaveCount(0)
+  await expect(actions.getByRole('button', { name: 'Download the kit' })).toHaveCount(0)
   await expect(async () => {
-    await footer.getByRole('button', { name: 'Add appliances' }).click({ timeout: RETRY_AFTER_MS })
-    await expect(page.getByRole('heading', { name: 'Which appliances need to stay on?' })).toBeVisible({ timeout: RETRY_AFTER_MS })
+    await actions.getByRole('button', { name: 'Add appliances' }).click({ timeout: RETRY_AFTER_MS })
+    await expect(page.getByRole('heading', { name: 'Which things need to stay on?' })).toBeVisible({ timeout: RETRY_AFTER_MS })
   }).toPass()
 })
 
@@ -117,12 +127,13 @@ for (const viewport of [WIDE, { width: 1100, height: 800 }]) {
   test(`at ${viewport.width} px Next stays on screen from the top of a long step`, async ({ page }) => {
     await page.setViewportSize(viewport)
     await page.goto('/')
-    await expect(page.getByRole('button', { name: 'Next: backup window' })).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('button', { name: 'Next: backup hours' })).toBeInViewport({ ratio: 1 })
   })
 }
 
 test('Add moves focus to the card\'s +, and taking the last one off moves it back to Add', async ({ page }) => {
   await page.goto('/')
+  await pickRoom(page, 'Kitchen')
   const add = page.getByRole('button', { name: 'Add Chest freezer' })
   await expect(async () => {
     await add.click({ timeout: RETRY_AFTER_MS })
@@ -138,6 +149,7 @@ for (const viewport of [WIDE, { width: 1100, height: 800 }]) {
   test(`at ${viewport.width} px a second click where Add was adds a second one`, async ({ page }) => {
     await page.setViewportSize(viewport)
     await page.goto('/')
+    await pickRoom(page, 'Kitchen')
     const add = page.locator('.card', { hasText: 'Chest freezer' }).getByRole('button', { name: 'Add Chest freezer' })
     const box = await add.boundingBox()
     if (!box) throw new Error('the Chest freezer card has no Add button on screen')
@@ -155,7 +167,7 @@ for (const viewport of [WIDE, { width: 1100, height: 800 }]) {
 test('the kit\'s appliance search names one already on the list and takes focus to its count', async ({ page }) => {
   await page.goto('/?step=4')
   await expect(async () => {
-    await page.getByRole('button', { name: /^Appliances · / }).click({ timeout: RETRY_AFTER_MS })
+    await page.getByRole('button', { name: 'Change appliances' }).click({ timeout: RETRY_AFTER_MS })
     await expect(page.locator('.qedit__panel')).toBeVisible({ timeout: RETRY_AFTER_MS })
   }).toPass()
   const search = page.getByLabel('Add an appliance')
@@ -167,9 +179,10 @@ test('the kit\'s appliance search names one already on the list and takes focus 
   await expect(page.getByText('Nothing matches. Find it under All appliances, or add your own there.')).toBeVisible()
 })
 
-test('after a custom appliance is added, focus lands on the emptied Name field above the footer', async ({ page }) => {
-  await page.setViewportSize(WIDE)
+test('after a custom appliance is added, focus lands on the emptied Name field above the bar', async ({ page }) => {
+  await page.setViewportSize(PHONE_SCREEN)
   await page.goto('/')
+  await openCustomForm(page)
   const form = page.locator('.custom')
   const name = form.getByLabel('Name')
   await name.fill('Pond pump')
@@ -187,22 +200,24 @@ test('after a custom appliance is added, focus lands on the emptied Name field a
 })
 
 for (const viewport of [WIDE, PHONE_SCREEN]) {
-  test(`at ${viewport.width} px the quick edit opens under the figures, and + changes a runtime that is on screen`, async ({ page }) => {
+  test(`at ${viewport.width} px the quick edit opens right under its button, and + changes a runtime that is on screen`, async ({ page }) => {
     await page.setViewportSize(viewport)
     await page.goto('/?step=4')
-    const footer = page.locator('footer.footer')
-    const before = await footer.innerText()
+    // The rail's meter beside the page, or the bar at the foot of a narrower screen.
+    const runtime = page.locator(viewport === WIDE ? '.krail--side .rtf__n' : 'footer.footer .rtf__n').first()
+    const before = await runtime.innerText()
     await expect(async () => {
-      await page.getByRole('button', { name: /^Appliances · / }).click({ timeout: RETRY_AFTER_MS })
+      await page.getByRole('button', { name: 'Change appliances' }).click({ timeout: RETRY_AFTER_MS })
       await expect(page.locator('.qedit__panel')).toBeVisible({ timeout: RETRY_AFTER_MS })
     }).toPass()
-    const tiles = await page.locator('.stats').boundingBox()
+    const toggle = await page.getByRole('button', { name: 'Change appliances' }).boundingBox()
+    const bar = await page.locator('.qedit__bar').boundingBox()
     const panel = await page.locator('.qedit__panel').boundingBox()
-    expect(panel!.y).toBeGreaterThanOrEqual(tiles!.y + tiles!.height)
+    expect(toggle!.y).toBeLessThan(panel!.y)
+    expect(panel!.y - (bar!.y + bar!.height)).toBeLessThanOrEqual(PANEL_GAP_MAX_PX)
     await page.locator('.qedit__panel').getByRole('button', { name: 'Add Refrigerator' }).click()
-    await expect(footer).not.toHaveText(before)
-    await expect(footer).toContainText('Runtime ~')
-    await expect(footer.locator('.footer__summary')).toBeInViewport()
+    await expect(runtime).not.toHaveText(before)
+    await expect(runtime).toBeInViewport()
   })
 }
 
