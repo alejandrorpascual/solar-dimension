@@ -134,6 +134,29 @@ test('All appliances from the kit comes back with the list still open', PHONE, a
   await expect(page.getByRole('button', { name: 'All appliances' })).toBeVisible()
 })
 
+test('advice to change the voltage opens it on step 2, in view and focused, and the main action goes back to the kit', PHONE, async ({ page }) => {
+  // A 240 V water heater on a 12 V bank: the checks and notes say to raise the voltage.
+  await page.addInitScript(() => {
+    const key = 'solar-dimension.projects.v1'
+    if (localStorage.getItem(key)) return
+    const project = { id: 'p1', name: 'Garita', qty: { fridge: 1, wheater: 1 }, custom: [], hours: 8, volts: 12, chemistry: 'lifepo4', batteryUnit: null, updatedAt: 1 }
+    localStorage.setItem(key, JSON.stringify({ version: 1, projects: [project], currentId: 'p1' }))
+  })
+  await page.goto('/?step=4')
+  const change = page.getByRole('button', { name: 'Change the battery voltage' })
+  const picked = page.getByRole('group', { name: 'Battery voltage' }).getByRole('button', { name: /^12 V/ })
+  await expect(async () => {
+    if (await change.isVisible()) await change.click({ timeout: RETRY_AFTER_MS })
+    await expect(picked).toBeFocused({ timeout: RETRY_AFTER_MS })
+  }).toPass()
+  await expect(picked).toBeInViewport({ ratio: 1 })
+  await page.getByRole('group', { name: 'Battery voltage' }).getByRole('button', { name: /^48 V/ }).click()
+  await page.getByRole('button', { name: 'Back to your kit' }).click()
+  await expect(page.getByRole('heading', { name: 'Here is what it takes' })).toBeVisible()
+  // At the highest voltage nothing is left to raise, so the way there goes with the advice.
+  await expect(change).toHaveCount(0)
+})
+
 test('an empty kit says so once, and its main action adds appliances instead of Download', PHONE, async ({ page }) => {
   await page.addInitScript(() => {
     const key = 'solar-dimension.projects.v1'

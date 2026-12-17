@@ -5,7 +5,7 @@ import { useCatalog } from '../hooks/useCatalog'
 import { useLocale } from '../hooks/useLocale'
 import { useProjectRename, type CurrentActions } from '../hooks/useProjectRename'
 import { useProjectJobs, useProjectQuoteCount } from '../hooks/useQuoteJobs'
-import { applianceName, batteryCount, deleteProjectText, tr, type Dictionary } from '../i18n'
+import { applianceCount, applianceName, batteryCount, deleteProjectText, tr, type Dictionary } from '../i18n'
 import { heaviestLine } from './heaviest-line'
 import { fmtHours, fmtInverter, fmtKwh, fmtW } from '../i18n/format'
 import { projectLine } from '../lib/quote-text'
@@ -123,7 +123,7 @@ function ProjectCard({ summary: s, isCompared, isEditing, current, onOpen, onTog
           <ProjectMenu name={p.name} canDelete={current.canDelete} onRename={current.onRename} onDuplicate={current.onDuplicate} onDelete={current.onAskDelete} />
         )}
       </div>
-      <p className="pcard__meta num">{tr(t, 'projectMeta', { volts: p.volts, hours: p.hours, count: r.items.length })}</p>
+      <p className="pcard__meta num">{tr(t, 'projectMeta', { volts: p.volts, hours: p.hours, appliances: applianceCount(t, r.items.length, r.items.length) })}</p>
       {/* Deleting also removes the project's quotes and their files for good, so the question says how many go. */}
       {current?.isConfirmingDelete && (
         <InlineConfirm look="card" question={deleteProjectText(t, p.name, quoteCount)} yes={t.ui.deleteProjectYes} onYes={current.onDelete} onCancel={current.onCancelDelete} />

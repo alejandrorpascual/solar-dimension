@@ -5,6 +5,7 @@ import { hourWord, hoursText, tr } from '../i18n'
 import { fmtHoursNumber } from '../i18n/format'
 import { coversAsked, runtimeHours, runtimeVerdict } from '../lib/runtime-text'
 import type { SizingResult } from '../lib/sizing'
+import { keepUnits } from './keep-units'
 import { RuntimeRange } from './RuntimeRange'
 
 /** The bar runs to twice the hours asked for, so the mark for them always stands in the middle. */
@@ -48,7 +49,7 @@ export function RuntimeMeter({ result: r, delta, hasRange = false }: Props) {
   return (
     <div className="meter">
       <div className="meter__top"><RuntimeFigure hours={hours} />{delta}</div>
-      <p className={`meter__line${isCovered ? '' : ' meter__line--short'}`}>{runtimeVerdict(t, hours, r.hours)}</p>
+      <p className={`meter__line${isCovered ? '' : ' meter__line--short'}`}>{keepUnits(runtimeVerdict(t, hours, r.hours))}</p>
       <div className="meter__bar" aria-hidden="true">
         <span className="meter__fill" style={{ transform: `scaleX(${Math.min(1, hours / (r.hours * BAR_SPAN)).toFixed(3)})` }} />
         <span className="meter__tick" />

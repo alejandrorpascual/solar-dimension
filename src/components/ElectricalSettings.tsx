@@ -3,6 +3,7 @@ import { useLocale } from '../hooks/useLocale'
 import { tr, type Dictionary } from '../i18n'
 import { fmtNumber, fmtW } from '../i18n/format'
 import { AMBIENTS, INSULATIONS, RUN_LENGTH, STARTS, type Electrical } from '../lib/schema'
+import { keepUnits } from './keep-units'
 import { Fold } from './Fold'
 import { OptionCard } from './OptionCard'
 import { OptionGroup } from './OptionGroup'
@@ -32,7 +33,7 @@ export function StartsPicker({ electrical, onChange, surgeW }: Props & { surgeW:
           <OptionCard key={String(s)} title={t.ui[STARTS_COPY[s][0]]} hint={t.ui[STARTS_COPY[s][1]]} isOn={s === electrical.simultaneousStarts} onPick={() => onChange({ simultaneousStarts: s })} />
         ))}
       </OptionGroup>
-      {surgeW !== null && <p className="hint opts__note">{tr(t, 'startsNote', { w: fmtW(surgeW, locale) })}</p>}
+      {surgeW !== null && <p className="hint opts__note">{keepUnits(tr(t, 'startsNote', { w: fmtW(surgeW, locale) }))}</p>}
     </div>
   )
 }

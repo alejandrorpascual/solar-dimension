@@ -61,6 +61,15 @@
 /* The duty picker takes a line of its own under the name until the list, not the step, has the width for it: the rooms
    beside the list take 232px of the step. */
 .card > .duty { order: 1; flex: 1 0 100%; }
+/* A row with a cross has a control more than the others. On a narrow list the name keeps the first line with the cross in
+   its corner, and the quantity drops to the line under it, beside the duty where both fit. */
+@container list (max-width: 439.98px) {
+  .card:has(> .x) > .card__body { flex-basis: calc(100% - var(--tap) - var(--space-3)); }
+  .card:has(> .x) > .x { align-self: flex-start; }
+  .card:has(> .x) > :is(.duty, .qstep) { order: 1; }
+  .card:has(> .x) > .duty { flex: 0 1 auto; }
+  .card:has(> .x) > :is(.qstep, .add) { margin-left: auto; }
+}
 @container list (min-width: 560px) { .card > .duty { order: 0; flex: 0 1 auto; } }
 .qstep { flex-shrink: 0; display: flex; align-items: center; gap: var(--space-1); }
 .stepper-qty__n { width: var(--tap); height: var(--tap); padding: 0; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink); text-align: center; font-family: var(--font-mono); font-size: var(--text-md); font-weight: 500; }
@@ -82,9 +91,12 @@
 .custom__row > .field { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
 .custom__row .field__label { align-self: end; }
 .custom__row > :is(.field--grow, .custom__submit) { grid-column: 1 / -1; }
-.custom__unread-clear { align-self: flex-start; min-height: var(--tap); }
-@container custom (min-width: 480px) {
-  .custom__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* The start-up field's placeholder says what leaving it empty means, so it is never cut: the whole row in a narrow form.
+   Under volts and amps that would leave the field before it beside a gap, so it takes a row too. */
+.custom__row > .field--long, .custom--va .custom__row > .field:has(+ .field--long) { grid-column: 1 / -1; }
+@container custom (min-width: 560px) {
+  .custom__row { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.25fr); }
+  .custom__row > .field--long, .custom--va .custom__row > .field:has(+ .field--long) { grid-column: auto; }
   .custom--va .custom__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .custom__submit { justify-self: start; }
 }

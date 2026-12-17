@@ -40,3 +40,47 @@ for (const lang of LANGUAGES) {
     })
   })
 }
+
+/** What the server answers, or null for a request that never gets an answer, and what the page then says. */
+const FAILED_SIGN_INS = [
+  { what: 'a wrong password', answer: { status: 401, code: 'INVALID_EMAIL_OR_PASSWORD' }, says: 'That did not work. Check the email and password.' },
+  { what: 'a server that is down', answer: { status: 500, code: 'INTERNAL_SERVER_ERROR' }, says: 'That did not go through. Check your connection and try again.' },
+  { what: 'no connection', answer: null, says: 'That did not go through. Check your connection and try again.' },
+]
+
+for (const { what, answer, says } of FAILED_SIGN_INS) {
+  test(`a sign-in that fails on ${what} says so, keeps the focus and can be sent again`, async ({ page }) => {
+    await page.route('**/api/auth/sign-in/email', (route) => answer
+      ? route.fulfill({ status: answer.status, contentType: 'application/json', body: JSON.stringify({ code: answer.code }) })
+      : route.abort())
+    await page.goto('/login')
+    const submit = page.locator('form').getByRole('button', { name: 'Sign in', exact: true })
+    const alert = page.getByRole('alert')
+    // A submit before the page hydrates does nothing; try until the page answers.
+    await expect(async () => {
+      await page.getByLabel('Email').fill('someone@example.com')
+      await page.getByLabel('Password').fill('not-the-password')
+      await submit.click()
+      await expect(alert).toHaveText(says, { timeout: 1000 })
+    }).toPass()
+    await expect(submit).toBeFocused()
+    await expect(submit).toHaveAttribute('aria-disabled', 'false')
+    // The message was about signing in, so it goes when the form becomes the other one.
+    await page.getByRole('button', { name: 'No account yet? Create one' }).click()
+    await expect(alert).toHaveCount(0)
+  })
+}
+
+test('creating an account with an email that has one says to sign in', async ({ page }) => {
+  await page.route('**/api/auth/sign-up/email', (route) => route.fulfill({ status: 422, contentType: 'application/json', body: JSON.stringify({ code: 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL' }) }))
+  await page.goto('/login')
+  const create = page.getByRole('button', { name: 'Create account', exact: true })
+  await expect(async () => {
+    if (!(await create.isVisible())) await page.getByRole('button', { name: 'No account yet? Create one' }).click()
+    await expect(create).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  await page.getByLabel('Email').fill('someone@example.com')
+  await page.getByLabel('Password').fill('any-password')
+  await create.click()
+  await expect(page.getByRole('alert')).toHaveText('This email already has an account. Sign in instead.')
+})

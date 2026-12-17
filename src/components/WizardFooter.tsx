@@ -3,6 +3,7 @@ import { useHeightProperty } from '../hooks/useHeightProperty'
 import { useLocale } from '../hooks/useLocale'
 import { coversAsked, runtimeHours, runtimeVerdict } from '../lib/runtime-text'
 import type { SizingResult } from '../lib/sizing'
+import { keepUnits } from './keep-units'
 import { RuntimeFigure } from './RuntimeMeter'
 import { StepActions, type StepActionsProps } from './StepActions'
 
@@ -26,7 +27,7 @@ export function WizardFooter({ result, ...actions }: StepActionsProps & { result
           : (
             <>
               <RuntimeFigure hours={hours} />
-              <span className={`footer__note${coversAsked(hours, result.hours) ? '' : ' footer__note--short'}`}>{runtimeVerdict(t, hours, result.hours)}</span>
+              <span className={`footer__note${coversAsked(hours, result.hours) ? '' : ' footer__note--short'}`}>{keepUnits(runtimeVerdict(t, hours, result.hours))}</span>
             </>
           )}
       </div>

@@ -31,10 +31,22 @@
 .project-open { max-width: 100%; }
 .project-open__name { min-width: 0; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.4; }
 .project-open__chev { flex-shrink: 0; }
+/* The narrowest phones leave the button little beside the four steps: closer set, so a short name still shows whole. */
+@container (max-width: 350px) { .chip.project-open { gap: var(--space-1); padding: 0 var(--space-2) 0 var(--space-3); } }
 /* On phones too narrow for it the sign-in icon stands for its word, which a screen reader still hears. The Spanish one is longer. */
 @container (max-width: 350px) { .header__word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 @container (max-width: 400px) { .header__word:lang(es) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
-@container (min-width: 900px) {
+/* Each step says its name as soon as all four fit beside the project's button; until then, from a tablet up, only the one
+   you are on does. The Spanish names need about 100px more. */
+@media (min-width: 640px) {
+  .stepper__btn--cur { padding: 0 var(--space-4); }
+  .stepper__btn--cur .stepper__label { display: block; }
+}
+@container (min-width: 680px) {
+  .stepper__btn:not(:lang(es)) { padding: 0 var(--space-4); }
+  .stepper__btn:not(:lang(es)) .stepper__label { display: block; }
+}
+@container (min-width: 780px) {
   .stepper__btn { padding: 0 var(--space-4); }
   .stepper__label { display: block; }
 }

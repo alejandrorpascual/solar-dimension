@@ -12,12 +12,13 @@ vi.mock('../hooks/useLocale', async () => {
   return { useLocale: () => ({ locale: view.locale, t: getDictionary(view.locale) }) }
 })
 
-/** The line under the appliance's name in the kit's quick edit. */
+/** The line under the appliance's name in the kit's quick edit, its figures' no-break spaces read as plain ones. */
 function watts(id: string, qty: number, locale: Locale = 'en'): string {
   view.locale = locale
   const [item] = selectItems(CATALOG_SNAPSHOT, { [id]: qty }, 10, {})
   const html = renderToStaticMarkup(createElement(QuickEditRow, { item: item!, name: id, onQty: () => {}, onDuty: () => {} }))
-  return /qedit__watts">([^<]*)</.exec(html)?.[1] ?? ''
+  const line = /qedit__watts">([^<]*)</.exec(html)?.[1] ?? ''
+  return line.replaceAll('\u00a0', ' ')
 }
 
 test('the quick edit prints one unit\'s watts, as step 1 does, times how many there are', () => {

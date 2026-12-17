@@ -7,7 +7,7 @@
 .rtf { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
 .rtf__n { font-family: var(--font-mono); font-size: var(--text-hero); font-weight: 500; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rtf__u { font-size: var(--text-xl); font-weight: 500; }
-.meter__line { margin-top: var(--space-2); }
+.meter__line { margin-top: var(--space-2); text-wrap: balance; }
 .meter__line--short { display: inline-block; padding: var(--space-1) var(--space-2); border-radius: var(--radius-xs); background: var(--warn-bg); color: var(--warn-ink); }
 .meter__bar { position: relative; height: 8px; margin-top: var(--space-5); border-radius: 999px; background: var(--lime-line); }
 .meter__fill { position: absolute; inset: 0; border-radius: 999px; background: var(--ink); transform-origin: left; transition: transform var(--dur-roll) var(--ease-out); }

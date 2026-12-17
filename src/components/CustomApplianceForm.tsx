@@ -25,12 +25,21 @@ function fieldOf(error: CustomError, form: CustomForm): FieldKey {
   }
 }
 
-interface FieldProps { id: string; label: string; error: ReactNode; isWide?: boolean; children: ReactNode }
+interface FieldProps {
+  id: string
+  label: string
+  error: ReactNode
+  /** The whole row at any width. */
+  isWide?: boolean
+  /** The whole row while the form is narrow: its placeholder is a sentence. */
+  isLong?: boolean
+  children: ReactNode
+}
 
 /** A label over its input, and under it what is wrong with it. */
-function Field({ id, label, error, isWide = false, children }: FieldProps) {
+function Field({ id, label, error, isWide = false, isLong = false, children }: FieldProps) {
   return (
-    <div className={`field${isWide ? ' field--grow' : ''}`}>
+    <div className={`field${isWide ? ' field--grow' : ''}${isLong ? ' field--long' : ''}`}>
       <label className="field__label" htmlFor={id}>{label}</label>
       {children}
       {error}
@@ -102,8 +111,8 @@ export function CustomApplianceForm({ store, commit, onAdded }: { store: Store; 
         ) : (
           <Field {...field('watts', t.ui.runningW)}><input type="number" min="0" placeholder="750" value={form.watts} onChange={(e) => set({ watts: e.target.value })} {...input('watts')} /></Field>
         )}
-        <Field {...field('surge', t.ui.surgeOptional)}><input type="number" min="0" placeholder={t.ui.sameAsRunning} value={form.surge} onChange={(e) => set({ surge: e.target.value })} {...input('surge')} /></Field>
         <Field {...field('duty', t.ui.dutyPctLabel)}><input type="number" min={CUSTOM_DUTY_MIN_PCT} max="100" placeholder="100" value={form.dutyPct} onChange={(e) => set({ dutyPct: e.target.value })} {...input('duty')} /></Field>
+        <Field {...field('surge', t.ui.surgeOptional)} isLong><input type="number" min="0" placeholder={t.ui.sameAsRunning} value={form.surge} onChange={(e) => set({ surge: e.target.value })} {...input('surge')} /></Field>
         <button type="submit" className="btn btn--primary custom__submit">{t.ui.addAppliance}</button>
       </div>
     </form>

@@ -88,3 +88,12 @@ test('the hours slider says its value in words, so a screen reader hears "10 hou
   expect(stepTwo('en')).toMatch(/<input id="hours" type="range"[^>]*aria-valuetext="10 hours"/)
   expect(stepTwo('es')).toMatch(/<input id="hours" type="range"[^>]*aria-valuetext="10 horas"/)
 })
+
+test('opened from the kit to change the voltage, the battery fold is already open; opened any other way it is closed', () => {
+  view.locale = 'en'
+  const store = initialStore()
+  const result = computeProject(currentProject(store), CATALOG_SNAPSHOT)
+  const firstFold = (startsAtVoltage?: boolean) => /<details[^>]*>/.exec(renderToStaticMarkup(createElement(BackupWindow, { store, commit: () => {}, result, startsAtVoltage })))?.[0] ?? ''
+  expect(firstFold(true)).toMatch(/ open=""/)
+  expect(firstFold()).not.toMatch(/ open/)
+})

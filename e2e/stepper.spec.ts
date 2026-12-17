@@ -25,13 +25,14 @@ const WIDEST = 1920
  * where it still sticks out.
  */
 const SWEEP_STEP = 16
-/** Both sides of where the steps get their labels and the rail stands beside the page. */
+/** Both sides of where the rail stands beside the page. */
 const LAYOUT_SWITCHES = [1023, 1024]
 /**
- * The tightest fits: the steps get their labels at 900px of the header's own width, and the header turns into one row
- * at 1200px of it (the container rules in shell.css); the page keeps 24px clear on each side of it.
+ * The tightest fits: the step you are on gets its label at 640px of the screen, every step at 680px of the header's own
+ * width in English and 780px in Spanish, and the header turns into one row at 1200px of it (the rules in shell.css); the
+ * page keeps 24px clear on each side of it.
  */
-const HEADER_SWITCHES = [947, 948, 1247, 1248]
+const HEADER_SWITCHES = [639, 640, 727, 728, 827, 828, 1247, 1248]
 /** The widths the review named. */
 const REVIEWED_WIDTHS = [1024, 1280, 1440, 1600, 1700, 1920]
 /** Every width the header is measured at, from a small phone to a wide desktop, each once. */

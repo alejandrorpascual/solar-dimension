@@ -11,7 +11,7 @@ export function UnreadCustomNote({ store, commit }: { store: Store; commit: (s: 
   return (
     <div className="warn custom__unread" role="status">
       <span>{tr(t, unread === 1 ? 'customUnreadOne' : 'customUnreadMany', { count: unread })}</span>
-      <button type="button" className="btn btn--plain custom__unread-clear" onClick={() => commit(removeUnreadCustom(store))}>
+      <button type="button" className="btn btn--plain" onClick={() => commit(removeUnreadCustom(store))}>
         {unread === 1 ? t.ui.customUnreadClearOne : t.ui.customUnreadClearMany}
       </button>
     </div>

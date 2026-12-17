@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { useLocale } from '../hooks/useLocale'
 import { applianceCount, batteryCount, hoursText, hourWord, tr, type Dictionary, type Locale } from '../i18n'
 import { fmtKwh, fmtW } from '../i18n/format'
@@ -8,6 +9,7 @@ import type { SizingResult } from '../lib/sizing'
 import { currentProject, patchCurrent, setElectricalIn } from '../lib/store'
 import { CableConditions, StartsPicker, startsTitle } from './ElectricalSettings'
 import { Fold } from './Fold'
+import { keepUnits } from './keep-units'
 import { OptionCard } from './OptionCard'
 import { OptionGroup } from './OptionGroup'
 import { RangeInput } from './RangeInput'
@@ -17,7 +19,13 @@ const CHEMISTRY_IDS = Object.keys(CHEMISTRIES) as ChemistryId[]
 
 const usablePct = (chemistry: ChemistryId): number => Math.round(CHEMISTRIES[chemistry].dod * 100)
 
-interface Props { store: Store; commit: (s: Store) => void; result: SizingResult }
+interface Props {
+  store: Store
+  commit: (s: Store) => void
+  result: SizingResult
+  /** Opened from the kit to change the voltage: the battery fold starts open, with the voltage in view and in focus. */
+  startsAtVoltage?: boolean
+}
 
 /** How long the list runs without the grid: the slider, what that many hours are like, and the usual picks. */
 function HoursPicker({ hours, onHours }: { hours: number; onHours: (hours: number) => void }) {
@@ -46,10 +54,10 @@ function NeedCard({ result: r, t, locale }: { result: SizingResult; t: Dictionar
     <div className="tile-card">
       <p className="need"><span className="figure figure--md">{fmtKwh(r.requiredWh, locale)}</span> <span className="need__label">{t.ui.needLabel}</span></p>
       <p className="muted">
-        {tr(t, 'step2Summary', {
+        {keepUnits(tr(t, 'step2Summary', {
           appliances: applianceCount(t, r.items.length, r.units), running: fmtW(r.runningW, locale), load: fmtKwh(r.loadWh, locale), hours: hoursText(t, r.hours),
           dod: usablePct(r.chemistry), need: fmtKwh(r.requiredWh, locale), batteries: batteryCount(t, r.battery.count), unit: r.battery.unitLabel,
-        })}
+        }))}
       </p>
     </div>
   )
@@ -61,13 +69,23 @@ interface BatteryFoldProps {
   onVolts: (volts: Voltage) => void
   onChemistry: (chemistry: ChemistryId) => void
   onElectrical: (patch: Partial<Electrical>) => void
+  startsAtVoltage: boolean
 }
 
-function BatteryFold({ project: p, result, onVolts, onChemistry, onElectrical }: BatteryFoldProps) {
+function BatteryFold({ project: p, result, onVolts, onChemistry, onElectrical, startsAtVoltage }: BatteryFoldProps) {
   const { t } = useLocale()
+  const [isOpen, setOpen] = useState(startsAtVoltage)
+  const voltageRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!startsAtVoltage) return
+    voltageRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true })
+    // After the router has put the new step's scroll at the top.
+    const frame = requestAnimationFrame(() => voltageRef.current?.scrollIntoView({ block: 'center' }))
+    return () => cancelAnimationFrame(frame)
+  }, [startsAtVoltage])
   return (
-    <Fold title={t.ui.batteryDetails} values={`${p.volts} V · ${t.chemistries[p.chemistry]} · ${startsTitle(t, p.electrical.simultaneousStarts)}`}>
-      <OptionGroup label={t.ui.batteryVoltage}>
+    <Fold title={t.ui.batteryDetails} values={`${p.volts} V · ${t.chemistries[p.chemistry]} · ${startsTitle(t, p.electrical.simultaneousStarts)}`} isOpen={isOpen} onToggle={setOpen}>
+      <OptionGroup ref={voltageRef} label={t.ui.batteryVoltage}>
         {VOLTAGES.map((v) => <OptionCard key={v} title={`${v} V`} hint={t.voltageHints[v]} isOn={v === p.volts} onPick={() => onVolts(v)} />)}
       </OptionGroup>
       <OptionGroup label={t.ui.batteryChemistry}>
@@ -79,7 +97,7 @@ function BatteryFold({ project: p, result, onVolts, onChemistry, onElectrical }:
 }
 
 /** Step 2: the backup hours, and behind two folds the battery and the cable for whoever knows them. */
-export function BackupWindow({ store, commit, result }: Props) {
+export function BackupWindow({ store, commit, result, startsAtVoltage = false }: Props) {
   const { t, locale } = useLocale()
   const p = currentProject(store)
   const setElectrical = (patch: Partial<Electrical>) => commit(setElectricalIn(store, p.id, patch))
@@ -88,7 +106,7 @@ export function BackupWindow({ store, commit, result }: Props) {
       <HoursPicker hours={p.hours} onHours={(hours) => commit(patchCurrent(store, { hours }))} />
       <NeedCard result={result} t={t} locale={locale} />
       <div className="folds">
-        <BatteryFold project={p} result={result} onVolts={(volts) => commit(patchCurrent(store, { volts }))} onChemistry={(chemistry) => commit(patchCurrent(store, { chemistry }))} onElectrical={setElectrical} />
+        <BatteryFold project={p} result={result} onVolts={(volts) => commit(patchCurrent(store, { volts }))} onChemistry={(chemistry) => commit(patchCurrent(store, { chemistry }))} onElectrical={setElectrical} startsAtVoltage={startsAtVoltage} />
         {/* Outside the fold: it has to show whether the fold is open or not. */}
         {p.volts === FEW_INVERTERS_VOLTAGE && <p className="warn">{tr(t, 'fewInvertersNote', { volts: FEW_INVERTERS_VOLTAGE })}</p>}
         <CableConditions electrical={p.electrical} onChange={setElectrical} bundleFactor={result.cable.bundleFactor} />

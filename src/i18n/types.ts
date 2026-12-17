@@ -41,7 +41,7 @@ export interface LegalPage { title: string; updated: string; sections: readonly 
 export type UiKey =
   | 'applianceOne' | 'applianceOneAndUnits' | 'yourList' | 'rooms' | 'searchResults' | 'restoreExample' | 'listSum' | 'emptyListTitle' | 'emptyListText' | 'specStart'
   | 'specRuns' | 'specBursts' | 'hourWordOne' | 'hourWordMany' | 'hoursShortCut' | 'hoursEvening' | 'hoursNight' | 'hoursDay' | 'hoursTwoDays'
-  | 'hoursThreeDays' | 'needLabel' | 'startsNote' | 'cableHelp' | 'kitTitle' | 'refilledBy' | 'refilledByOne' | 'changeAppliances' | 'changePanels'
+  | 'hoursThreeDays' | 'needLabel' | 'startsNote' | 'cableHelp' | 'kitTitle' | 'changeVoltage' | 'refilledBy' | 'refilledByOne' | 'changeAppliances' | 'changePanels'
   | 'partsCountOne' | 'partsCountMany' | 'qtyShort' | 'batterySide' | 'batterySideNote' | 'solarSide' | 'solarSideNote' | 'coverOf' | 'coverSentenceOne'
   | 'coverSentenceMany' | 'pathLabel' | 'pathSun' | 'pathPanels' | 'pathBattery' | 'pathHome' | 'pathPanelsNote' | 'pathBatteryNote' | 'pathHomeNote'
   | 'clearDayRow' | 'howCounted' | 'railTitle' | 'coversOne' | 'coversMany' | 'shortOne' | 'shortMany' | 'askedFor' | 'runtimeStatus'
@@ -67,7 +67,7 @@ export type UiKey =
   | 'batteryCountOne' | 'batteryCountMany' | 'panelCountOne' | 'panelCountMany' | 'inverterSizeOne' | 'inverterSizeMany' | 'footerEmpty'
   | 'back' | 'next' | 'buildKit' | 'backToKit' | 'addAppliances'
   | 'continueGoogle' | 'orDivider' | 'googleExists' | 'googleFailed' | 'connectGoogle' | 'signOutFailed'
-  | 'signIn' | 'signUp' | 'signOut' | 'email' | 'password' | 'noAccount' | 'haveAccount' | 'authFailed' | 'signedInAs' | 'syncing' | 'syncFailed' | 'language'
+  | 'signIn' | 'signUp' | 'signOut' | 'email' | 'password' | 'noAccount' | 'haveAccount' | 'authFailed' | 'authExists' | 'authTooMany' | 'authUnavailable' | 'signedInAs' | 'syncing' | 'syncFailed' | 'language'
   | 'recoverAccess' | 'quotesNeedGoogle'
   | 'notFound' | 'backHome' | 'errorTitle' | 'serverError' | 'reload' | 'updating' | 'accountUnreachable'
   | 'projects' | 'current' | 'quickEdit' | 'done' | 'projectMeta' | 'heaviestMore' | 'bank' | 'inverter' | 'close'

@@ -18,6 +18,7 @@ interface Props {
   quickEdit: QuickEdit
   onAllAppliances: () => void
   onPanels: () => void
+  onChangeVoltage: () => void
   /** Kept by the page, so the list is still open on coming back from the appliances step. */
   isListOpen: boolean
   onListOpen: (isOpen: boolean) => void
@@ -26,7 +27,7 @@ interface Props {
 }
 
 /** Step 4: the kit, edited in place. */
-export function KitStep({ store, commit, project, result, oversize, isSaving, quickEdit, onAllAppliances, onPanels, isListOpen, onListOpen, rail }: Props) {
+export function KitStep({ store, commit, project, result, oversize, isSaving, quickEdit, onAllAppliances, onPanels, onChangeVoltage, isListOpen, onListOpen, rail }: Props) {
   const panelId = useId()
   return (
     <>
@@ -46,7 +47,7 @@ export function KitStep({ store, commit, project, result, oversize, isSaving, qu
         />
       )}
       {rail}
-      <KitSummary result={result} oversize={oversize} onBatteryUnit={(id) => commit(patchCurrent(store, { batteryUnit: id }))} />
+      <KitSummary result={result} oversize={oversize} onBatteryUnit={(id) => commit(patchCurrent(store, { batteryUnit: id }))} onChangeVoltage={onChangeVoltage} />
       <QuotesCard project={project} isSaving={isSaving} />
     </>
   )

@@ -29,7 +29,7 @@ import { stepCopy } from '../lib/step-copy'
 import { parseStep, type Step } from '../lib/steps'
 import { patchCurrent } from '../lib/store'
 
-/** `from` says step 1 was opened from the kit, so its main action goes back there. */
+/** `from` says step 1 or 2 was opened from the kit, so its main action goes back there. Step 2 then starts at the voltage, the one thing the kit sends anyone there for. */
 interface Search { step: Step; from?: 'kit' }
 
 export const Route = createFileRoute('/')({
@@ -40,7 +40,8 @@ export const Route = createFileRoute('/')({
 /**
  * The step's heading, focused when the step changes (Next, Back, the stepper) so a screen reader announces the new
  * step. Not on the first render: a page that just loaded keeps focus where the browser put it. Nor while focus is in the
- * projects panel, where a new project moves the page to step 1 with its name field in use.
+ * projects panel, where a new project moves the page to step 1 with its name field in use, or already inside the step,
+ * which put it there itself.
  */
 function useStepHeadingFocus(step: Step) {
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -48,7 +49,7 @@ function useStepHeadingFocus(step: Step) {
   useEffect(() => {
     if (shownStep.current === step) return
     shownStep.current = step
-    if (!document.activeElement?.closest('.rsheet')) headingRef.current?.focus()
+    if (!document.activeElement?.closest('.rsheet, .stage')) headingRef.current?.focus()
   }, [step])
   return headingRef
 }
@@ -95,7 +96,8 @@ function KitBuilderPage() {
   const quickEdit = useQuickEdit(store, project, step === 4, commit)
   const go = (next: Step) => navigate({ search: { step: next } })
   const headingRef = useStepHeadingFocus(step)
-  const openCatalogFromKit = () => navigate({ search: { step: 1, from: 'kit' } })
+  const openFromKit = (next: 1 | 2) => navigate({ search: { step: next, from: 'kit' } })
+  const isFromKit = from === 'kit' && step <= 2
   // Kept here, so the kit's appliance list is still open on coming back from the appliances step.
   const [isKitListOpen, setKitListOpen] = useState(false)
   const [railTab, setRailTab] = useState<RailTab>('projects')
@@ -111,8 +113,8 @@ function KitBuilderPage() {
     onBack: () => go((step - 1) as Step),
     onNext: () => go((step + 1) as Step),
     onDownload: () => openSheet('download'),
-    onBackToKit: step === 1 && from === 'kit' ? () => go(4) : undefined,
-    onAddAppliances: step === 4 && result.empty ? openCatalogFromKit : undefined,
+    onBackToKit: isFromKit ? () => go(4) : undefined,
+    onAddAppliances: step === 4 && result.empty ? () => openFromKit(1) : undefined,
   }
   const rail = { result, baseline: quickEdit.baseline, isKitStep: step === 4 }
 
@@ -134,13 +136,13 @@ function KitBuilderPage() {
           <section className="stage" key={step}>
             <StepHead headingRef={headingRef} copy={stepCopy(step, t, result, project.name, oversize !== null)} />
             {step === 1 && <ApplianceStep key={project.id} store={store} commit={commit} onAnnounce={status.announce} />}
-            {step === 2 && <BackupWindow store={store} commit={commit} result={result} />}
+            {step === 2 && <BackupWindow store={store} commit={commit} result={result} startsAtVoltage={isFromKit} />}
             {step === 3 && <SolarStep store={store} commit={commit} project={project} result={result} />}
             {step === 4 && (
               <KitStep
                 store={store} commit={commit} project={project} result={result} oversize={oversize} isSaving={saving || syncing}
                 quickEdit={quickEdit} isListOpen={isKitListOpen} onListOpen={setKitListOpen}
-                onAllAppliances={openCatalogFromKit} onPanels={() => go(3)} rail={<KitRail {...rail} placement="inline" />}
+                onAllAppliances={() => openFromKit(1)} onPanels={() => go(3)} onChangeVoltage={() => openFromKit(2)} rail={<KitRail {...rail} placement="inline" />}
               />
             )}
           </section>

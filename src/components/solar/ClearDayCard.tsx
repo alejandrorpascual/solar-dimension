@@ -4,6 +4,7 @@ import { cssPercent, fmtDecimal, fmtHours, fmtKw, fmtKwh, fmtPercent, fmtW } fro
 import type { SizingResult } from '../../lib/sizing'
 import type { SolarPick } from '../../lib/solar'
 import { Fold } from '../Fold'
+import { keepUnits } from '../keep-units'
 
 /** Where a day's use stands on the bar. Fixed, so a share just short of 100% fills to just short of the mark. */
 const USE_MARK = 0.75
@@ -36,7 +37,7 @@ function EnergyPath({ result: r, solar: s, bankWh, t, locale }: { result: Sizing
         <li key={stop.name} className="path__stop">
           <span className="path__name">{stop.name}</span>
           <span className="figure path__value">{stop.value}</span>
-          <span className="path__note">{stop.note}</span>
+          <span className="path__note">{keepUnits(stop.note)}</span>
         </li>
       ))}
     </ol>
@@ -61,7 +62,7 @@ export function ClearDayCard({ result: r }: { result: SizingResult }) {
     return (
       <div className="clear tile-card">
         <h2 className="lab">{t.ui.clearDay}</h2>
-        <p>{tooShort ? t.warnings.stringTooShort(tooShort.params) : t.ui.noPanelsYet}</p>
+        <p>{tooShort ? keepUnits(t.warnings.stringTooShort(tooShort.params)) : t.ui.noPanelsYet}</p>
       </div>
     )
   }
@@ -70,13 +71,13 @@ export function ClearDayCard({ result: r }: { result: SizingResult }) {
       <div>
         <h2 className="lab">{t.ui.clearDay}</h2>
         <p className="clear__cover"><span className="figure figure--hero">{fmtPercent(s.coverRatio, locale)}</span> <span className="need__label">{t.ui.coverOf}</span></p>
-        <p>{tr(t, s.panels === 1 ? 'coverSentenceOne' : 'coverSentenceMany', { panels: panelCount(t, s.panels), wh: fmtKwh(s.dailyWh, locale), carried: fmtKwh(s.dailyUseWh * s.coverRatio, locale), use: fmtKwh(s.dailyUseWh, locale) })}</p>
+        <p>{keepUnits(tr(t, s.panels === 1 ? 'coverSentenceOne' : 'coverSentenceMany', { panels: panelCount(t, s.panels), wh: fmtKwh(s.dailyWh, locale), carried: fmtKwh(s.dailyUseWh * s.coverRatio, locale), use: fmtKwh(s.dailyUseWh, locale) }))}</p>
       </div>
       <CoverBar solar={s} t={t} locale={locale} />
       <EnergyPath result={r} solar={s} bankWh={r.battery.bankWh} t={t} locale={locale} />
       <dl className="clear__days">
-        <div><dt>{t.ui.clearDayRow}</dt><dd>{refillLine(s, t, locale)}</dd></div>
-        <div><dt>{t.ui.cloudyDay}</dt><dd>{tr(t, 'cloudyNote', { wh: fmtKwh(s.cloudyWh, locale), pct: fmtPercent(s.cloudyCoverRatio, locale) })}</dd></div>
+        <div><dt>{t.ui.clearDayRow}</dt><dd>{keepUnits(refillLine(s, t, locale))}</dd></div>
+        <div><dt>{t.ui.cloudyDay}</dt><dd>{keepUnits(tr(t, 'cloudyNote', { wh: fmtKwh(s.cloudyWh, locale), pct: fmtPercent(s.cloudyCoverRatio, locale) }))}</dd></div>
       </dl>
       <Fold className="fold--plain" title={t.ui.howCounted}><p className="hint">{t.ui.solarAssumptions}</p></Fold>
     </div>

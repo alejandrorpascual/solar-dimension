@@ -80,17 +80,18 @@ test('the kit edits appliances and the window in place, shows what moved, and un
   await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0)
 })
 
+// A figure on the page holds to its unit with a no-break space, which a text pattern has to allow for: `\s`, not a space.
 test('the summary and the project card count the same appliances, and the summary names the units', async ({ page }) => {
   // The starting Home project has 6 appliances and 7 units: two phone chargers.
   await page.goto('/?step=4')
   await expect(page.getByRole('heading', { name: 'Here is what it takes' })).toBeVisible()
-  await expect(page.getByText(/^Backs up 6 appliances \(7 units\) for 10 hours/)).toBeVisible()
+  await expect(page.getByText(/^Backs up 6 appliances \(7 units\) for 10\shours/)).toBeVisible()
   await showProjects(page)
   await expect(openProjectCard(page)).toContainText('48 V · 10 h · 6 appliances')
 
   await hideProjects(page)
   await switchLanguage(page, 'Español')
-  await expect(page.getByText(/^Respalda 6 aparatos \(7 unidades\) durante 10 horas/)).toBeVisible()
+  await expect(page.getByText(/^Respalda 6 aparatos \(7 unidades\) durante 10\shoras/)).toBeVisible()
   await showProjects(page)
   await expect(openProjectCard(page)).toContainText('48 V · 10 h · 6 aparatos')
 })
@@ -495,7 +496,7 @@ test('a router alone at 48 V says why its bank is large and names 12 V; at 12 V 
   await openBatterySettings(page)
   await page.getByRole('button', { name: /^12 V/ }).click()
   await page.getByRole('button', { name: 'Step 4: Your kit' }).click()
-  await expect(page.getByText(/^Backs up 1 appliance for 8 hours on a 12 V/)).toBeVisible()
+  await expect(page.getByText(/^Backs up 1 appliance for 8\shours on a 12\sV/)).toBeVisible()
   await expect(note).toHaveCount(0)
 })
 
@@ -504,10 +505,10 @@ test('a saved 36 V project loads, sizes and carries the caveat', async ({ page }
   await page.goto('/?step=2')
   await expect(page.getByText(FEW_INVERTERS.English)).toBeVisible()
   await page.getByRole('button', { name: 'Step 4: Your kit' }).click()
-  await expect(page.getByText(/^Backs up 1 appliance for 8 hours on a 36 V/)).toBeVisible()
+  await expect(page.getByText(/^Backs up 1 appliance for 8\shours on a 36\sV/)).toBeVisible()
   await expect(page.getByText('4,000 W continuous, not VA, pure sine, 36 V DC input')).toBeVisible()
   await expect(page.getByRole('rowheader', { name: 'Batteries' })).toBeVisible()
-  await expect(page.getByText(/^This bank holds 13× the 549 Wh/)).toBeVisible()
+  await expect(page.getByText(/^This bank holds 13× the 549\sWh/)).toBeVisible()
 })
 
 const KIT_PAGE = {
@@ -711,7 +712,7 @@ test('motors starting together and a hot cable run change the inverter, the chec
   const checks = page.getByRole('region', { name: 'Checks' })
   await openChecks(page)
   await expect(checks.getByText(/^Inverter size$/)).toBeVisible()
-  await expect(checks.getByText(/\(50 °C\)/)).toBeVisible()
+  await expect(checks.getByText(/\(50\s°C\)/)).toBeVisible()
   await page.locator('summary', { hasText: 'Assumptions' }).click()
   await expect(page.getByText(/every motor starting at once/)).toBeVisible()
   await page.reload()
@@ -732,8 +733,8 @@ test('a load past the largest inverter gets inverters in parallel, each with its
   await expect(row('Fuse')).toContainText('2 runs to each inverter')
   const checks = page.getByRole('region', { name: 'Checks' })
   await openChecks(page)
-  await expect(checks.getByText(/on 2 × 10\.0 kW inverters \(20\.0 kW together\)/)).toBeVisible()
-  await expect(checks.getByText(/the 2 inverters draw up to 463 A together/)).toBeVisible()
+  await expect(checks.getByText(/on 2 × 10\.0\skW inverters \(20\.0\skW together\)/)).toBeVisible()
+  await expect(checks.getByText(/the 2 inverters draw up to 463\sA together/)).toBeVisible()
   await expect(page.locator('.krail__row').filter({ hasText: 'Inverter', visible: true })).toContainText('2 × 10.0 kW')
   // The project's card names the set too, in its short form.
   await showProjects(page)

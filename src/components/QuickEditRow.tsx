@@ -4,6 +4,7 @@ import { fmtW } from '../i18n/format'
 import { averageWatts } from '../lib/load-kinds'
 import type { SelectedItem } from '../lib/sizing'
 import { DutyControl } from './DutyControl'
+import { keepUnits } from './keep-units'
 import { QtyStepper } from './QtyStepper'
 
 interface Props {
@@ -24,7 +25,7 @@ export function QuickEditRow({ item, name, onQty, onDuty }: Props) {
     <li className="qedit__row" data-item-id={item.id}>
       <div className="qedit__name">
         <span className="qedit__title">{name}</span>
-        <span className="num qedit__watts">{watts}{average}</span>
+        <span className="num qedit__watts">{keepUnits(`${watts}${average}`)}</span>
       </div>
       {/* A sibling of the name: on a phone the duty line then gets the row's width, not what the buttons leave of it. */}
       {item.kind === 'cycling' && <DutyControl item={item} name={name} onDuty={onDuty} />}

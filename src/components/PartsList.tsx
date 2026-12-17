@@ -1,14 +1,15 @@
 import { useId } from 'react'
 import { tr, type Dictionary } from '../i18n'
 import type { Part } from '../lib/kit-parts'
+import { keepUnits } from './keep-units'
 
 function PartRow({ part: pt }: { part: Part }) {
   return (
     <tr className="part" role="row">
       <th scope="row" role="rowheader" className="part__name">{pt.name}</th>
       <td role="cell" className="part__body">
-        <div className="part__spec">{pt.spec}</div>
-        <div className="part__note">{pt.note}</div>
+        <div className="part__spec">{keepUnits(pt.spec)}</div>
+        <div className="part__note">{keepUnits(pt.note)}</div>
       </td>
       <td role="cell" className="part__qty"><span aria-hidden="true">× </span>{pt.qty}</td>
     </tr>

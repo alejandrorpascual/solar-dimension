@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react'
+import { keepUnits } from './keep-units'
 
 interface Props {
   title: string
@@ -12,7 +13,7 @@ export function OptionCard({ title, hint, isOn, onPick }: Props) {
   return (
     <button type="button" className={`opt${isOn ? ' opt--on' : ''}`} aria-pressed={isOn} onClick={onPick}>
       <span className="opt__t">{title}</span>
-      {hint && <span className="opt__h">{hint}</span>}
+      {hint && <span className="opt__h">{keepUnits(hint)}</span>}
       <span className="opt__check" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>
     </button>
   )

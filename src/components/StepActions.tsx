@@ -11,7 +11,7 @@ export interface StepActionsProps {
   onNext: () => void
   /** The kit step's main action: opens the download options. */
   onDownload: () => void
-  /** Step 1 was opened from the kit: the main action goes back there. */
+  /** The step was opened from the kit: the main action goes back there. */
   onBackToKit?: () => void
   /** The kit step has no appliances, so nothing to download yet: the main action goes to add some. */
   onAddAppliances?: () => void

@@ -1,5 +1,6 @@
-import { Check, ChevronDown } from 'lucide-react'
-import { Button, Header, Label, ListBox, ListBoxItem, ListBoxSection, Popover, Select, SelectValue, Text, type Key } from 'react-aria-components'
+import { Check, ChevronDown, X } from 'lucide-react'
+import { useContext } from 'react'
+import { Button, Header, Label, ListBox, ListBoxItem, ListBoxSection, Popover, Select, SelectStateContext, SelectValue, Text, type Key } from 'react-aria-components'
 import { useLocale } from '../hooks/useLocale'
 import { batteryCount, tr, type Dictionary, type Locale } from '../i18n'
 import { fmtHours, fmtKwh } from '../i18n/format'
@@ -49,6 +50,21 @@ function OptionRow({ id, title, sub, option, t }: { id: string; title: string; s
   )
 }
 
+/** The top of the list where it opens as a phone's sheet: what is being picked, and Close. On wider screens neither shows. */
+function SheetHead({ t }: { t: Dictionary }) {
+  const select = useContext(SelectStateContext)
+  return (
+    <>
+      <div className="bsel__sheet-head">
+        <span className="bsel__grab" aria-hidden="true" />
+        <p className="bsel__sheet-title">{t.ui.batterySize}</p>
+        <button type="button" className="bsel__close" aria-label={t.ui.close} onClick={() => select?.close()}><X size={18} aria-hidden="true" /></button>
+      </div>
+      <p className="muted bsel__sheet-help">{t.ui.batterySizeHelp}</p>
+    </>
+  )
+}
+
 /** A grouped list of every unit sold at the bank voltage; each row shows the count, bank energy and runtime it gives. */
 export function BatteryPicker({ options, selected, onSelect }: Props) {
   const { t, locale } = useLocale()
@@ -72,11 +88,7 @@ export function BatteryPicker({ options, selected, onSelect }: Props) {
         <ChevronDown className="bsel__chev" size={18} aria-hidden="true" />
       </Button>
       <Popover className="bsel__pop" placement="bottom start" offset={6}>
-        <div className="bsel__sheet-head">
-          <span className="bsel__grab" aria-hidden="true" />
-          <p className="bsel__sheet-title">{t.ui.batterySize}</p>
-          <p className="muted bsel__sheet-help">{t.ui.batterySizeHelp}</p>
-        </div>
+        <SheetHead t={t} />
         <ListBox className="bsel__list">
           <ListBoxSection className="bsel__section">
             <OptionRow id={AUTO_KEY} title={autoTitle(t, auto)} sub={`${unitName(auto)} · ${detail(auto, locale)}`} option={auto} t={t} />

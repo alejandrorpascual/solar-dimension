@@ -3,6 +3,7 @@ import { tr, type Dictionary } from '../i18n'
 import type { CheckStatus, KitCheck } from '../lib/kit-checks'
 import { CHECKS_ID } from './ChecksAttention'
 import { Fold } from './Fold'
+import { keepUnits } from './keep-units'
 
 /** A pass or attention mark that always carries its own word for screen readers. */
 export function CheckMark({ status, t }: { status: CheckStatus; t: Dictionary }) {
@@ -22,7 +23,7 @@ function CheckRows({ checks, t }: { checks: readonly KitCheck[]; t: Dictionary }
           <CheckMark status={c.status} t={t} />
           <div className="check__body">
             <span className="check__name">{c.name}</span>
-            {c.lines.map((line, i) => <span key={`${c.id}-${i}`} className="check__line">{line}</span>)}
+            {c.lines.map((line, i) => <span key={`${c.id}-${i}`} className="check__line">{keepUnits(line)}</span>)}
           </div>
         </li>
       ))}
@@ -42,7 +43,7 @@ function NoteRows({ notes, t }: { notes: readonly KitNote[]; t: Dictionary }) {
         {notes.map((n) => (
           <li key={n.key} className="check check--note">
             <span className="cmark cmark--note" role="img" aria-label={t.ui.checkNote}><Info size={18} aria-hidden="true" /></span>
-            <span className="check__line">{n.text}</span>
+            <span className="check__line">{keepUnits(n.text)}</span>
           </li>
         ))}
       </ul>
@@ -50,12 +51,20 @@ function NoteRows({ notes, t }: { notes: readonly KitNote[]; t: Dictionary }) {
   )
 }
 
+interface Props {
+  checks: readonly KitCheck[]
+  notes?: readonly KitNote[]
+  t: Dictionary
+  /** Leads to the battery voltage; given only while a line here advises changing it. */
+  onChangeVoltage?: () => void
+}
+
 /**
  * The engineering checks under the parts list, then the notes. When every check passes they fold to one line that
  * opens; when any needs an installer's eye the whole list stays out, so nothing that needs attention is a press away.
  * The notes are never folded, for the same reason.
  */
-export function ChecksList({ checks, notes = [], t }: { checks: readonly KitCheck[]; notes?: readonly KitNote[]; t: Dictionary }) {
+export function ChecksList({ checks, notes = [], t, onChangeVoltage }: Props) {
   const hasNotes = notes.length > 0
   if (checks.length === 0 && !hasNotes) return null
   const isAllPass = checks.every((c) => c.status === 'pass')
@@ -75,6 +84,7 @@ export function ChecksList({ checks, notes = [], t }: { checks: readonly KitChec
             </>
           )}
           {hasNotes && <NoteRows notes={notes} t={t} />}
+          {onChangeVoltage && <button type="button" className="btn btn--plain" onClick={onChangeVoltage}>{t.ui.changeVoltage}</button>}
         </div>
       )}
     </section>

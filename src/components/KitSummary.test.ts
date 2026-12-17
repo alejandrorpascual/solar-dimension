@@ -21,16 +21,19 @@ function finePrintUnderKit(locale: Locale): string {
   return /<p class="hint">([^<]*)<\/p>/.exec(kitHtml(null))?.[1] ?? ''
 }
 
+/** A figure is held to its unit with a no-break space on screen; the tests read the sentence. */
+const plainSpaces = (html: string) => html.replaceAll('\u00a0', ' ')
+
 /** The kit for a microwave over 24 h at 48 V, with the oversize note given. */
 function kitHtml(oversize: OversizeNote | null): string {
   const result = compute({ qty: { micro: 1 }, hours: 24, volts: 48, chemistry: 'lifepo4' }, CATALOG_SNAPSHOT)
-  return renderToStaticMarkup(createElement(KitSummary, { result, oversize, onBatteryUnit: () => {} }))
+  return plainSpaces(renderToStaticMarkup(createElement(KitSummary, { result, oversize, onBatteryUnit: () => {}, onChangeVoltage: () => {} })))
 }
 
 /** The oversize note over the battery picker, tags out. */
 function noteOverPicker(locale: Locale, note: OversizeNote): string {
   view.locale = locale
-  return /<p class="warn">([^<]*)<\/p>/.exec(kitHtml(note))?.[1] ?? ''
+  return /<div class="warn"><p>([^<]*)<\/p>/.exec(kitHtml(note))?.[1] ?? ''
 }
 
 test('the fine print under the kit starts with every appliance counting in every hour of the window, in English and Spanish', () => {
@@ -62,7 +65,7 @@ test('with panels, the box under the parts list also says what the solar side do
   view.locale = 'en'
   const kit = (panels: number) => renderToStaticMarkup(createElement(KitSummary, {
     result: compute({ qty: { fridge: 1, lights: 1 }, hours: 10, volts: 48, chemistry: 'lifepo4', solar: { roofM2: 40, panels, sunHours: 5 } }, CATALOG_SNAPSHOT),
-    oversize: null, onBatteryUnit: () => {},
+    oversize: null, onBatteryUnit: () => {}, onChangeVoltage: () => {},
   }))
   const box = (html: string) => /<p class="estimate" role="note">([^<]*)<\/p>/.exec(html)?.[1].replace(/&#x27;/g, "'") ?? ''
   expect(box(kit(4))).toMatch(/before you buy or install anything\. This kit does not size the solar side's ground-fault and overvoltage protection, .* a qualified installer designs them\.$/)
@@ -74,10 +77,10 @@ test('on screen, one controller-to-battery row per controller, in English and Sp
   const rows = (locale: Locale, panels: number | null) => {
     view.locale = locale
     const solar = panels === null ? null : { roofM2: 40, panels, sunHours: 5 }
-    const html = renderToStaticMarkup(createElement(KitSummary, {
+    const html = plainSpaces(renderToStaticMarkup(createElement(KitSummary, {
       result: compute({ qty: DEFAULT_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', solar }, CATALOG_SNAPSHOT),
-      oversize: null, onBatteryUnit: () => {},
-    }))
+      oversize: null, onBatteryUnit: () => {}, onChangeVoltage: () => {},
+    })))
     return [...html.matchAll(/<tr class="part" role="row">(.*?)<\/tr>/g)].map((m) => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())
   }
   // 12 panels wire as two strings of six, one 60 A controller each: two 80 A fuses, each on 4 AWG (85 A).
@@ -89,4 +92,34 @@ test('on screen, one controller-to-battery row per controller, in English and Sp
   expect(es[0]).toMatch(/^Controlador a batería: cable y fusible Fusible de 80 A clase T · 4 AWG \(21\.2 mm²\) de cobre .* × 2$/)
   expect(rows('en', null).some((r) => r.startsWith('Controller to battery'))).toBe(false)
   expect(rows('es', 0).some((r) => r.startsWith('Controlador a batería'))).toBe(false)
+})
+
+test('a kit whose checks or notes advise another voltage gives one way to change it, in English and Spanish; one with no such advice gives none', () => {
+  const WAY = { en: 'Change the battery voltage</button>', es: 'Cambiar el voltaje del banco</button>' }
+  const waysIn = (locale: Locale, volts: 12 | 48) => {
+    view.locale = locale
+    const result = compute({ qty: { micro: 1, fridge: 2, ac3c: 2 }, hours: 8, volts, chemistry: 'lifepo4' }, CATALOG_SNAPSHOT)
+    const html = renderToStaticMarkup(createElement(KitSummary, { result, oversize: null, onBatteryUnit: () => {}, onChangeVoltage: () => {} }))
+    return html.split(WAY[locale]).length - 1
+  }
+  for (const locale of ['en', 'es'] as const) {
+    expect(waysIn(locale, 12)).toBe(1)
+    expect(waysIn(locale, 48)).toBe(0)
+  }
+})
+
+test('the oversize note gives the way to the voltage it talks about', () => {
+  view.locale = 'en'
+  const note: OversizeNote = { ratio: 11, needWh: 209, isSmallestBank: true, kitVolts: 24, inverterW: 2000, volts: 12, bankWh: 1200 }
+  expect(kitHtml(note)).toMatch(/<div class="warn"><p>[^<]*<\/p><button[^>]*>Change the battery voltage<\/button><\/div>/)
+  expect(kitHtml(null)).not.toContain('Change the battery voltage')
+})
+
+test('on screen no figure parts from its unit: the space between them does not break', () => {
+  view.locale = 'en'
+  const result = compute({ qty: DEFAULT_QTY, hours: 10, volts: 48, chemistry: 'lifepo4' }, CATALOG_SNAPSHOT)
+  const html = renderToStaticMarkup(createElement(KitSummary, { result, oversize: null, onBatteryUnit: () => {}, onChangeVoltage: () => {} }))
+  const texts = [...html.matchAll(/<(?:div class="part__(?:spec|note)"|span class="check__line")>([^<]*)</g)].map((m) => m[1] ?? '')
+  expect(texts.length).toBeGreaterThan(0)
+  expect(texts.filter((text) => /\d (?:kWh|kW|W|V|A|m|cm|AWG|mm²)\b/.test(text))).toEqual([])
 })
