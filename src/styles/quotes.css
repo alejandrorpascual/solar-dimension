@@ -178,11 +178,22 @@
 }
 .qpanel { display: flex; flex-direction: column; gap: 14px; padding: 24px; border-radius: var(--radius-md); background: var(--surface); }
 .qpanel--best { border-radius: var(--radius-lg); background: var(--lime); }
+/* On the lime the greens of a plain card turn muddy: its tones step within the lime, as the kit rail's do. */
+.qpanel--best { --qz-short: #EDB24F; --qz-just: #2F6B3F; --qz-roomy: #86AE58; --qz-over: #5E7560; }
+.qpanel--best :is(.qmeta, .qgauge__names) { color: var(--lime-ink); }
+.qpanel--best :is(.qtip, .qpill--info) { background: var(--lime-meter); color: var(--ink); }
+.qpanel--best .qbtn { background: var(--ground); }
+.qpanel--best .qbtn:hover { background: var(--on-accent); }
 .qpanel__title { margin: 0; font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; letter-spacing: -0.01em; }
 /* Sizing: a zone is the quote's value over the kit's need; zone widths come from GAUGE_ZONES as grid columns. */
 .qv { --qz-short: #F3CE86; --qz-just: #7FA86B; --qz-roomy: #B9CC9E; --qz-over: #8E9C8A; --qz-short-fill: #A96A00; }
-.qneeds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 520px; }
-.qneed { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: var(--radius-md); background: var(--surface); }
+.qneeds { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface); }
+.qneed { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+/* Wide enough for them side by side, each figure is a card of its own. */
+@media (min-width: 640px) {
+  .qneeds { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); max-width: 720px; padding: 0; border-radius: 0; background: none; }
+  .qneed { flex-direction: column; gap: 2px; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface); }
+}
 .qneed__value { font-family: var(--font-mono); font-size: var(--text-lg); font-weight: 500; letter-spacing: -0.02em; }
 .qgauge { display: flex; flex-direction: column; gap: 8px; }
 .qgauge__head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 8px; }
@@ -264,6 +275,7 @@
 .qseg__b { min-height: 36px; padding: 0 12px; border: 0; border-radius: var(--radius-sm); background: transparent; font-size: var(--text-sm); font-weight: 600; color: var(--muted); }
 .qseg__b[aria-pressed='true'] { background: var(--ink); color: var(--on-accent); }
 .qask { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--radius-md); background: var(--warn-bg); color: var(--warn-ink); font-size: var(--text-md); line-height: 1.45; }
+.qask > svg { flex: none; margin-top: 3px; }
 .qask__body { display: flex; flex-direction: column; gap: 8px; }
 .qcaveats { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 .qfacts { margin: 12px 0 0; display: grid; gap: 4px; }
