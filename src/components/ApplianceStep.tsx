@@ -56,10 +56,14 @@ export function ApplianceStep({ store, commit, onAnnounce }: Props) {
   const isAdded = (a: CatalogItem) => (project.qty[a.id] ?? 0) > 0
   const added = allItems.filter(isAdded)
   // A row taken off the list stays in it, at none, until another room is opened: a slip is one press to put right.
-  const [kept, setKept] = useState<ReadonlySet<string>>(() => new Set(added.map((a) => a.id)))
+  const [kept, setKept] = useState<ReadonlySet<string>>(NO_IDS)
+  const setCount = (id: string, n: number) => {
+    if (n <= 0) setKept(new Set([...kept, id]))
+    commit(setQty(store, id, n))
+  }
   // A room picked over a typed word replaces it: the two never narrow each other unseen.
   const pickRoom = (next: Room) => {
-    setKept(new Set(added.map((a) => a.id)))
+    setKept(NO_IDS)
     setRoom(next)
     setQuery('')
   }
@@ -105,8 +109,8 @@ export function ApplianceStep({ store, commit, onAnnounce }: Props) {
         item={item}
         title={entry.isGrouped && item.tons ? acSizeTitle(t, item.tons) : undefined}
         qty={qty}
-        onInc={() => commit(setQty(store, item.id, qty + 1))}
-        onSet={(n) => commit(setQty(store, item.id, n))}
+        onInc={() => setCount(item.id, qty + 1)}
+        onSet={(n) => setCount(item.id, n)}
         onRemove={item.isCustom ? () => commit(removeCustom(store, item.id)) : undefined}
         duty={dutyHint(item, project.dutyOverrides)}
         selected={selectedById.get(item.id)}

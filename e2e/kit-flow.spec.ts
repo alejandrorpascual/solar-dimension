@@ -70,6 +70,24 @@ test('step 1 opens on your list, and a row taken off stays until another room is
   await expect(page.locator('.card')).toHaveCount(5)
 })
 
+test('a saved list opens with its own rows and none of the example\'s, and a row taken off stays until another room opens', async ({ page }) => {
+  await page.addInitScript(() => {
+    const key = 'solar-dimension.projects.v1'
+    if (localStorage.getItem(key)) return
+    const project = { id: 'p1', name: 'Garita', qty: { router: 1, well: 1 }, custom: [], hours: 8, volts: 48, chemistry: 'lifepo4', batteryUnit: null, updatedAt: 1 }
+    localStorage.setItem(key, JSON.stringify({ version: 1, projects: [project], currentId: 'p1' }))
+  })
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Garita. Projects · 1' })).toBeVisible()
+  await expect(page.locator('.card')).toHaveCount(2)
+  await page.getByRole('button', { name: /^Remove (one )?Wi-Fi router/ }).click()
+  await expect(page.getByRole('button', { name: 'Add Wi-Fi router + modem' })).toBeVisible()
+  await expect(page.locator('.card')).toHaveCount(2)
+  await pickRoom(page, 'Kitchen')
+  await pickRoom(page, 'Your list')
+  await expect(page.locator('.card')).toHaveCount(1)
+})
+
 test('a new project opens on the appliances step with no appliances, and Next says why it is off', PHONE, async ({ page }) => {
   await page.goto('/?step=4')
   const field = await startNewProject(page)
