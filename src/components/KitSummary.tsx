@@ -24,7 +24,7 @@ interface Props {
 export function KitSummary({ result: r, oversize, onBatteryUnit }: Props) {
   const { t, locale } = useLocale()
   const parts = buildParts(r, t, locale)
-  const notes = uncheckedWarnings(r)
+  const notes = uncheckedWarnings(r).map((w) => ({ key: warningKey(w), text: warningText(t, w, r) }))
   const dod = Math.round(CHEMISTRIES[r.chemistry].dod * 100)
   return (
     <div className="kit">
@@ -39,13 +39,8 @@ export function KitSummary({ result: r, oversize, onBatteryUnit }: Props) {
       {!r.empty && <BatteryPicker options={r.batteryOptions} selected={r.batteryUnit} onSelect={onBatteryUnit} />}
       {parts.length > 0 && <PartsList parts={parts} t={t} />}
       {parts.length > 0 && <p className="estimate" role="note">{hasPanels(r) ? `${t.ui.estimateNotice} ${t.ui.solarNotSized}` : t.ui.estimateNotice}</p>}
-      {notes.length > 0 && (
-        <div className="warn" role="status">
-          {notes.map((n) => <div key={warningKey(n)}>{warningText(t, n, r)}</div>)}
-        </div>
-      )}
       <div className="folds">
-        <ChecksList checks={kitChecks(t, r, locale)} t={t} />
+        <ChecksList checks={kitChecks(t, r, locale)} notes={notes} t={t} />
         <Fold title={t.ui.incNotes}><p className="hint">{finePrint(t, r, dod, locale)}</p></Fold>
         <Glossary />
       </div>

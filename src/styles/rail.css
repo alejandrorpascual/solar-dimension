@@ -5,7 +5,7 @@
 .rtab[data-hovered] { color: var(--ink); }
 .rtab[data-selected] { background: var(--ink); color: var(--on-accent); font-weight: 600; }
 .rtab[data-focus-visible] { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
-.rtab__count { font-family: var(--font-mono); font-size: var(--text-xs); }
+.rtab__count { font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 500; }
 .rtabs__panel { outline: none; }
 
 /* Project cards */
@@ -117,7 +117,11 @@
 /* Keyboard focus in the panel stops above the pinned action, and under the sheet's pinned head. */
 .rsheet { scroll-padding-bottom: 96px; }
 .rsheet { scroll-padding-top: 56px; }
-.dl__include .dl__group { gap: 0; padding: 0 var(--space-4) var(--space-2); }
+/* The shared fold, on the panel's own edge and title size: it stands under the format rows. */
+.dl__include > .fold__line { min-height: 60px; padding-inline: var(--space-4); }
+.dl__include .fold__title { font-size: var(--text-md); font-weight: 600; }
+.dl__include > .fold__body { padding: 0 var(--space-4) var(--space-2); }
+.dl__include .dl__group { gap: 0; }
 .dl__go { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; }
 .dl__go:disabled { opacity: 0.55; cursor: default; }
 .dl__empty, .dl__error { font-size: var(--text-sm); }

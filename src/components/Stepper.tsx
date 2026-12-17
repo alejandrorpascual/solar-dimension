@@ -22,7 +22,9 @@ interface NavigableProps {
 
 export type StepperProps = DisplayOnlyProps | NavigableProps
 
-const pillClass = ({ isCurrent, isDone }: StepState): string => `stepper__btn${isCurrent ? ' stepper__btn--cur' : isDone ? ' stepper__btn--done' : ''}`
+/** Locked has a look of its own, so a step that is only there to be read (the sign-in page) does not take it. */
+const pillClass = ({ isCurrent, isDone, isLocked }: StepState): string =>
+  `stepper__btn${isCurrent ? ' stepper__btn--cur' : isDone ? ' stepper__btn--done' : isLocked ? ' stepper__btn--locked' : ''}`
 
 export function Stepper(props: StepperProps) {
   const { t } = useLocale()

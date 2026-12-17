@@ -5,20 +5,19 @@ import type { SizingResult } from '../../lib/sizing'
 import type { SolarPick } from '../../lib/solar'
 import { Fold } from '../Fold'
 
-/** What a clear day makes against what the list uses in a day, marked on the same bar. */
+/** Where a day's use stands on the bar. Fixed, so a share just short of 100% fills to just short of the mark. */
+const USE_MARK = 0.75
+
+/** The share over it, drawn: how much of a day's use a clear day covers, and past the mark what is left over. */
 function CoverBar({ solar: s, t, locale }: { solar: SolarPick; t: Dictionary; locale: Locale }) {
-  const { carriedShare, useShare } = s.chart
-  const at = cssPercent(useShare)
+  const at = cssPercent(USE_MARK)
   return (
     <div className="cover" aria-hidden="true">
       <div className="cover__bar">
-        <span className="cover__fill" style={{ transform: `scaleX(${carriedShare})` }} />
+        <span className="cover__fill" style={{ transform: `scaleX(${Math.min(1, s.coverRatio * USE_MARK).toFixed(3)})` }} />
         <span className="cover__mark" style={{ left: at }} />
       </div>
-      <div className="cover__axis">
-        <span style={{ flexBasis: at }} />
-        <span className="cover__use">{tr(t, 'coverAxis', { use: fmtKwh(s.dailyUseWh, locale) })}</span>
-      </div>
+      <div className="cover__axis" style={{ maxWidth: at }}>{tr(t, 'coverAxis', { use: fmtKwh(s.dailyUseWh, locale) })}</div>
     </div>
   )
 }

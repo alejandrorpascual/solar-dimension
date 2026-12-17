@@ -188,6 +188,13 @@ test('the sign-in page shows the steps but none can be clicked, and none reads a
   }
 })
 
+test('the sign-in page marks the step it was opened from, and one link goes back to the kit there', async ({ page }) => {
+  await page.goto('/login?step=3')
+  await expect(stepButtons(page)[2]).toHaveAttribute('aria-current', 'step')
+  await page.getByRole('link', { name: 'Back to your kit', exact: true }).click()
+  await expect(page).toHaveURL(/\/\?step=3$/)
+})
+
 test('in Spanish the four steps and the lock text are translated', async ({ page }) => {
   await page.goto('/')
   await removeEveryAppliance(page)

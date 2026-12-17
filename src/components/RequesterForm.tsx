@@ -121,7 +121,7 @@ export function RequesterForm({ owner, projectId, target, base, resumed, canReme
 
       <div className="rq-kinds" role="group" aria-label={t.requester.kindLabel}>
         {REQUESTER_KINDS.map((kind) => (
-          <button key={kind} type="button" className={`seg${draft.kind === kind ? ' seg--on' : ''}`} aria-pressed={draft.kind === kind} onClick={() => setDraft(withKind(draft, kind))}>
+          <button key={kind} type="button" className={`chip chip--sm${draft.kind === kind ? ' chip--on' : ''}`} aria-pressed={draft.kind === kind} onClick={() => setDraft(withKind(draft, kind))}>
             {t.requester[kind]}
           </button>
         ))}

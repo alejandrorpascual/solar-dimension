@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
 import { getDictionary } from '../i18n'
 import type { KitCheck } from '../lib/kit-checks'
-import { ChecksList } from './ChecksList'
+import { ChecksList, type KitNote } from './ChecksList'
 
 const check = (id: string, status: KitCheck['status']) => ({ id, name: id, status, lines: [`${id} line`] }) as KitCheck
 const html = (checks: KitCheck[], locale: 'en' | 'es' = 'en') => renderToStaticMarkup(createElement(ChecksList, { checks, t: getDictionary(locale) }))
@@ -20,4 +20,19 @@ test('when any check needs attention the whole list stays out, with no line to o
   expect(mixed).not.toContain('<details')
   expect(mixed).toContain('a line')
   expect(mixed).toContain('b line')
+})
+
+const withNotes = (checks: KitCheck[], notes: KitNote[]) => renderToStaticMarkup(createElement(ChecksList, { checks, notes, t: getDictionary('en') }))
+const NOTE: KitNote = { key: 'n', text: 'a note' }
+
+test('notes stay out of the fold, in the area the attention line leads to, when every check passes', () => {
+  const passing = withNotes([check('a', 'pass')], [NOTE])
+  expect(passing).toMatch(/^<section class="checks"[^>]*id="kit-checks"/)
+  expect(passing.slice(passing.indexOf('</details>'))).toMatch(/role="status".*Notes.*a note/)
+})
+
+test('notes follow the checks in one card when one needs attention, and show with no checks at all', () => {
+  expect(withNotes([check('b', 'warn')], [NOTE])).toMatch(/b line.*role="status".*a note/)
+  expect(withNotes([], [NOTE])).toContain('a note')
+  expect(withNotes([], [])).toBe('')
 })

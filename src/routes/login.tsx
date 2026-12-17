@@ -1,4 +1,4 @@
-import { createFileRoute, redirect, useNavigate, useRouter } from '@tanstack/react-router'
+import { createFileRoute, Link, redirect, useNavigate, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { GoogleButton } from '../components/GoogleButton'
 import { HeaderBar } from '../components/HeaderBar'
@@ -59,8 +59,9 @@ function LoginPage() {
 
   return (
     <main className="page">
-      <HeaderBar stepper={{ step: 1 }} />
+      <HeaderBar stepper={{ step }} />
       <section className="stage stage--narrow">
+        <Link to="/" search={{ step }} className="prose__back"><span aria-hidden="true">←</span>{t.ui.backToKit}</Link>
         <h1 className="stage__title">{mode === 'up' ? t.ui.signUp : t.ui.signIn}</h1>
         {googleEnabled && (
           <>
@@ -69,8 +70,8 @@ function LoginPage() {
           </>
         )}
         <form className="form" onSubmit={submit}>
-          <label className="field"><span className="lab">{t.ui.email}</span><input className="in" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-          <label className="field"><span className="lab">{t.ui.password}</span><input className="in" type="password" autoComplete={mode === 'up' ? 'new-password' : 'current-password'} minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+          <label className="field"><span className="field__label">{t.ui.email}</span><input className="in" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+          <label className="field"><span className="field__label">{t.ui.password}</span><input className="in" type="password" autoComplete={mode === 'up' ? 'new-password' : 'current-password'} minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
           <p className="form__note muted">{mode === 'up' ? t.ui.quotesNeedGoogle : withEmailLink(t.ui.recoverAccess)}</p>
           {(error || oauthError) && <div className="error" role="alert">{error || oauthErrorMessage(t, oauthError)}</div>}
           <button type="submit" className="btn btn--primary" disabled={busy}>{mode === 'up' ? t.ui.signUp : t.ui.signIn}</button>

@@ -408,6 +408,39 @@ test('a saved custom appliance that no longer loads stays reported until it is r
   await expect(onKit).toHaveCount(0)
 })
 
+/** The narrowest phone, a small phone, the narrowest screen with the rail beside the step, and a desktop. */
+const RAIL_WIDTHS = [320, 360, 1024, 1440]
+const RAIL_VIEWPORT_HEIGHT = 900
+
+for (const language of ['English', 'Español'] as const) {
+  test(`the kit rail's rows stay one line high and inside the rail while an edit shows its change, in ${language}`, async ({ page }) => {
+    await page.goto('/?step=4')
+    if (language !== 'English') await switchLanguageOnLoad(page, language)
+    const rows = page.locator('.krail__row').filter({ visible: true })
+    /** Each row's height, and how far the widest one sticks out of the list it is in. */
+    const measure = () => rows.evaluateAll((els) => ({
+      heights: els.map((el) => el.getBoundingClientRect().height),
+      overflow: Math.max(...els.map((el) => el.scrollWidth - el.parentElement!.clientWidth)),
+    }))
+    const before = await measure()
+    const fridge = page.locator('.qedit__row').filter({ hasText: 'Refriger' })
+    // A click that lands before hydration opens nothing, so it is repeated until the list shows.
+    await expect(async () => {
+      if (!(await fridge.isVisible())) await page.locator('.qedit__toggle').click()
+      await expect(fridge).toBeVisible({ timeout: 1000 })
+    }).toPass()
+    const more = fridge.locator('.st').last()
+    for (let i = 0; i < 8; i++) await more.click()
+    await expect(rows.first().locator('.delta')).toContainText('+1,200 W')
+    for (const width of RAIL_WIDTHS) {
+      await page.setViewportSize({ width, height: RAIL_VIEWPORT_HEIGHT })
+      const after = await measure()
+      expect(after.heights, `${width}px`).toEqual(before.heights)
+      expect(after.overflow, `${width}px`).toBeLessThanOrEqual(0)
+    }
+  })
+}
+
 test('hours, voltage and chemistry change the sizing summary', async ({ page }) => {
   await page.goto('/?step=2')
   await page.getByRole('button', { name: '24 h' }).click()

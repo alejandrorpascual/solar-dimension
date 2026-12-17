@@ -74,7 +74,7 @@ export function RoofPlanner({ solar: s, onRoof, onPanels, onSun }: Props) {
         </div>
         {s.wiredFit > 0 && <RoofTiles solar={s} onPanels={onPanels} />}
         <div className="planner__count">
-          <span className="figure figure--md">{tr(t, 'panelsLine', { panels: panelCount(t, s.panels), kw: fmtKw(s.arrayW, locale) })}</span>
+          <span className="planner__sum">{tr(t, 'panelsLine', { panels: panelCount(t, s.panels), kw: fmtKw(s.arrayW, locale) })}</span>
           {!s.isTooShort && (s.isRecommended
             ? <span className="planner__pill"><Check size={14} strokeWidth={3} aria-hidden="true" />{s.isRoofLimited ? t.ui.recommendedPillLimited : t.ui.recommendedPill}</span>
             : <button type="button" className="chip chip--sm" onClick={() => onPanels(null)}>{tr(t, 'backToRecommended', { n: s.recommended })}</button>)}

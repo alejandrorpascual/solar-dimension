@@ -30,23 +30,51 @@ function CheckRows({ checks, t }: { checks: readonly KitCheck[]; t: Dictionary }
   )
 }
 
+/** A warning no check owns, ready to print. */
+export interface KitNote { key: string; text: string }
+
+/** What no check covers but a buyer should still read, marked as a failing check is. */
+function NoteRows({ notes, t }: { notes: readonly KitNote[]; t: Dictionary }) {
+  return (
+    <div className="checks__notes" role="status">
+      <h2 className="list__title">{t.ui.sheetNotes}</h2>
+      <ul className="checks__list">
+        {notes.map((n) => (
+          <li key={n.key} className="check check--warn check--note">
+            <CheckMark status="warn" t={t} />
+            <span className="check__line">{n.text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 /**
- * The engineering checks under the parts list. When every one passes they fold to one line that opens; when any needs
- * an installer's eye the whole list stays out, so nothing that needs attention is a press away.
+ * The engineering checks under the parts list, then the notes. When every check passes they fold to one line that
+ * opens; when any needs an installer's eye the whole list stays out, so nothing that needs attention is a press away.
+ * The notes are never folded, for the same reason.
  */
-export function ChecksList({ checks, t }: { checks: readonly KitCheck[]; t: Dictionary }) {
-  if (checks.length === 0) return null
+export function ChecksList({ checks, notes = [], t }: { checks: readonly KitCheck[]; notes?: readonly KitNote[]; t: Dictionary }) {
+  const hasNotes = notes.length > 0
+  if (checks.length === 0 && !hasNotes) return null
   const isAllPass = checks.every((c) => c.status === 'pass')
   return (
     <section className="checks" aria-label={t.ui.checks} id={CHECKS_ID} tabIndex={-1}>
-      {isAllPass ? (
+      {isAllPass && checks.length > 0 && (
         <Fold title={t.ui.checks} values={tr(t, 'checksAllPass', { count: checks.length })}>
           <CheckRows checks={checks} t={t} />
         </Fold>
-      ) : (
+      )}
+      {(!isAllPass || hasNotes) && (
         <div className="tile-card">
-          <h2 className="list__title">{t.ui.checks}</h2>
-          <CheckRows checks={checks} t={t} />
+          {!isAllPass && (
+            <>
+              <h2 className="list__title">{t.ui.checks}</h2>
+              <CheckRows checks={checks} t={t} />
+            </>
+          )}
+          {hasNotes && <NoteRows notes={notes} t={t} />}
         </div>
       )}
     </section>

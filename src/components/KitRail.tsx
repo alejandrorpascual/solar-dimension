@@ -56,7 +56,10 @@ export function KitRail({ result, baseline, isKitStep, placement, children }: Pr
           {railRows(result, baseline, t, locale).map((row) => (
             <div key={row.label} className="krail__row">
               <dt>{row.label}</dt>
-              <dd>{row.delta && <Delta text={row.delta} />}{row.value}</dd>
+              <dd>
+                {row.delta && <span className="krail__delta"><Delta text={row.delta} /></span>}
+                <span className={row.value === t.ui.none ? 'krail__none' : 'krail__value'}>{row.value}</span>
+              </dd>
             </div>
           ))}
         </dl>
