@@ -3,7 +3,7 @@ import { expect, test, type Download, type Page } from '@playwright/test'
 import { readSheetPdf } from '../src/lib/pdf-fixtures'
 import { switchLanguage } from './header'
 import { PHONE } from './phone'
-import { addAppliance, hideProjects, openBatterySettings, openInclude, showDownload } from './projects'
+import { addAppliance, openBatterySettings, openInclude, showDownload } from './projects'
 
 async function downloadAs(page: Page, format: RegExp, button: string): Promise<Download> {
   await page.getByRole('radio', { name: format }).check()
@@ -36,7 +36,8 @@ test.describe('on a device set to Spanish (Venezuela), where decimals take a com
 
     // The separator follows the device, not the page: in English the file still splits on ";", so the comma in the TV's
     // name and in the date stays inside its cell, unquoted. The first project, never edited, is named in English now.
-    await hideProjects(page)
+    await page.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).click()
+    await expect(page.getByRole('dialog')).toBeHidden()
     await switchLanguage(page, 'English')
     await expect(page.getByRole('heading', { name: 'Here is what it takes' })).toBeVisible()
     await showDownload(page)
