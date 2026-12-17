@@ -7,8 +7,9 @@ import { LegalLinks } from '../components/LegalLinks'
 import { withEmailLink } from '../components/LegalPage'
 import { useLocale } from '../hooks/useLocale'
 import { useRootData } from '../hooks/useRootData'
-import type { Dictionary } from '../i18n'
+import { DEFAULT_LOCALE, getDictionary, type Dictionary } from '../i18n'
 import { signIn, signUp } from '../lib/auth-client'
+import { APP_NAME } from '../lib/brand'
 import { toStep, type Step } from '../lib/steps'
 
 /** `step` is the kit step to come back to once signed in (1–4, else step 1). */
@@ -24,7 +25,9 @@ export const Route = createFileRoute('/login')({
   loader: async ({ parentMatchPromise, deps }) => {
     const root = await parentMatchPromise
     if (root.loaderData?.session.status === 'signed-in') throw redirect({ to: '/', search: { step: deps.step } })
+    return { locale: root.loaderData?.locale ?? DEFAULT_LOCALE }
   },
+  head: ({ loaderData }) => ({ meta: [{ title: `${getDictionary(loaderData?.locale ?? DEFAULT_LOCALE).ui.signIn} · ${APP_NAME}` }] }),
   component: LoginPage,
 })
 

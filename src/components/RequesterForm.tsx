@@ -140,7 +140,7 @@ export function RequesterForm({ owner, projectId, target, base, resumed, canReme
 
       <Field id={ids.name} label={isCompany ? t.requester.nameCompany : t.requester.namePerson} error={errors.name && t.requester[errors.name]}>
         <input
-          id={ids.name} className="in" type="text" maxLength={REQUESTER_MAX.name} autoComplete={isCompany ? 'organization' : 'name'}
+          id={ids.name} className="in" type="text" aria-required="true" maxLength={REQUESTER_MAX.name} autoComplete={isCompany ? 'organization' : 'name'}
           placeholder={isCompany ? t.requester.nameCompanyHint : t.requester.namePersonHint}
           value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} {...invalid('name', ids.name)}
         />
@@ -172,7 +172,7 @@ export function RequesterForm({ owner, projectId, target, base, resumed, canReme
         </Field>
       )}
 
-      <Field id={ids.phone} label={t.requester.phone}>
+      <Field id={ids.phone} label={t.requester.phone} isOptional>
         <input
           id={ids.phone} className="in" type="tel" maxLength={REQUESTER_MAX.phone} autoComplete="tel" placeholder={t.requester[`phonePh${draft.country}`]}
           value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })}

@@ -6,12 +6,12 @@ const LANGUAGES = [
   {
     name: 'English', locale: 'en-US',
     toSignUp: 'No account yet? Create one', toSignIn: 'Already have an account? Sign in',
-    recovery: 'Forgot your password?', quotes: 'Uploading quotes needs a Google account.',
+    title: 'Sign in · Solar Dimension', recovery: 'Forgot your password?', quotes: 'Uploading quotes needs a Google account.',
   },
   {
     name: 'Spanish', locale: 'es-VE',
     toSignUp: '¿No tienes cuenta? Crea una', toSignIn: '¿Ya tienes cuenta? Inicia sesión',
-    recovery: '¿Olvidaste tu contraseña?', quotes: 'Subir cotizaciones requiere una cuenta de Google.',
+    title: 'Iniciar sesión · Solar Dimension', recovery: '¿Olvidaste tu contraseña?', quotes: 'Subir cotizaciones requiere una cuenta de Google.',
   },
 ]
 
@@ -24,6 +24,11 @@ for (const lang of LANGUAGES) {
       await expect(page.getByText(lang.recovery)).toBeVisible()
       await expect(page.getByRole('link', { name: SUPPORT_EMAIL })).toHaveAttribute('href', `mailto:${SUPPORT_EMAIL}`)
       await expect(page.getByText(lang.quotes)).toHaveCount(0)
+    })
+
+    test('the browser tab names the page', async ({ page }) => {
+      await page.goto('/login')
+      await expect(page).toHaveTitle(lang.title)
     })
 
     test('sign-up says quotes need a Google account, and holds back the recovery line', async ({ page }) => {

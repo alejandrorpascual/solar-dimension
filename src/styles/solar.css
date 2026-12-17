@@ -7,7 +7,9 @@
 .solar__choice .opt__check { top: var(--space-4); right: var(--space-4); }
 .solar__skipped { max-width: 640px; }
 .solar__cols { display: grid; gap: var(--space-8); align-items: start; }
-@container step (min-width: 760px) { .solar__cols { grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); gap: var(--space-10); } }
+/* The roof and its answer stand side by side as soon as the step holds both, closer set until there is room to spare. */
+@container step (min-width: 680px) { .solar__cols { grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); gap: var(--space-6); } }
+@container step (min-width: 760px) { .solar__cols { gap: var(--space-10); } }
 .planner { min-width: 0; display: flex; flex-direction: column; gap: var(--space-8); }
 .planner__roof { display: flex; flex-direction: column; gap: var(--space-2); }
 .planner__roof-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
@@ -27,7 +29,7 @@
 .tile::before { content: ''; position: absolute; inset: -1.5px; border: 1.5px solid var(--panel-edge); border-radius: inherit; background: linear-gradient(var(--panel-line) 1px, transparent 1px) 0 0 / 100% 25%, linear-gradient(90deg, var(--panel-line) 1px, transparent 1px) 0 0 / 50% 100%, var(--panel); opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); transition-delay: calc(var(--order, 0) * var(--dur-stagger)); }
 .tile--on::before { opacity: 1; }
 .tile--on:hover::before { background-color: var(--panel-hover); }
-@container step (min-width: 760px) { .planner__tiles { max-width: none; } .tile { aspect-ratio: 1.13 / 2.28; } }
+@container step (min-width: 680px) { .planner__tiles { max-width: none; } .tile { aspect-ratio: 1.13 / 2.28; } }
 .planner__count { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); padding-top: var(--space-2); }
 .planner__sum { font-size: var(--text-2xl); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; text-wrap: balance; }
 .planner__pill { display: inline-flex; align-items: center; gap: var(--space-2); padding: 6px 14px; border-radius: 999px; background: var(--fill); font-size: var(--text-sm); font-weight: 500; line-height: 1.4; }

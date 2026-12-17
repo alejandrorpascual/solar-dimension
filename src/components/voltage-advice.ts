@@ -7,14 +7,18 @@ const HIGHER_VOLTAGE_HELPS: ReadonlySet<WarningCode> = new Set<WarningCode>(['pa
 const NAMES_NEXT_VOLTAGE: ReadonlySet<WarningCode> = new Set<WarningCode>(['highCurrent', 'cableUndersized'])
 const TOP_VOLTAGE = Math.max(...VOLTAGES)
 
+/** Where the advice to change the battery voltage stands: in a failing check, or only in a note under them. */
+export type VoltageAdvice = 'check' | 'note'
+
 /**
- * Whether a failing check or a note tells the reader to change the battery voltage, read from the warnings' codes and
- * never from their text. At the highest voltage there is no higher one to offer, so only the inverter's own voltage
- * counts there.
+ * Where the kit tells the reader to change the battery voltage, or null where nothing does, read from the warnings'
+ * codes and never from their text. A failing check comes before the inverter's note. At the highest voltage there is no
+ * higher one to offer, so only that note counts there.
  */
-export function advisesVoltage({ warnings, volts }: Pick<SizingResult, 'warnings' | 'volts'>): boolean {
-  return warnings.some(({ code, params }) =>
-    code === 'inverterVoltage'
-    || (HIGHER_VOLTAGE_HELPS.has(code) && volts < TOP_VOLTAGE)
+export function voltageAdvice({ warnings, volts }: Pick<SizingResult, 'warnings' | 'volts'>): VoltageAdvice | null {
+  const isInCheck = warnings.some(({ code, params }) =>
+    (HIGHER_VOLTAGE_HELPS.has(code) && volts < TOP_VOLTAGE)
     || (NAMES_NEXT_VOLTAGE.has(code) && Boolean(params.nextVolts)))
+  if (isInCheck) return 'check'
+  return warnings.some(({ code }) => code === 'inverterVoltage') ? 'note' : null
 }

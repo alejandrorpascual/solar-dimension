@@ -4,6 +4,7 @@ import type { CheckStatus, KitCheck } from '../lib/kit-checks'
 import { CHECKS_ID } from './ChecksAttention'
 import { Fold } from './Fold'
 import { keepUnits } from './keep-units'
+import type { VoltageAdvice } from './voltage-advice'
 
 /** A pass or attention mark that always carries its own word for screen readers. */
 export function CheckMark({ status, t }: { status: CheckStatus; t: Dictionary }) {
@@ -55,8 +56,8 @@ interface Props {
   checks: readonly KitCheck[]
   notes?: readonly KitNote[]
   t: Dictionary
-  /** Leads to the battery voltage; given only while a line here advises changing it. */
-  onChangeVoltage?: () => void
+  /** The way to the battery voltage, right under the lines that advise changing it; given only while one does. */
+  voltage?: { from: VoltageAdvice; onChange: () => void }
 }
 
 /**
@@ -64,10 +65,11 @@ interface Props {
  * opens; when any needs an installer's eye the whole list stays out, so nothing that needs attention is a press away.
  * The notes are never folded, for the same reason.
  */
-export function ChecksList({ checks, notes = [], t, onChangeVoltage }: Props) {
+export function ChecksList({ checks, notes = [], t, voltage }: Props) {
   const hasNotes = notes.length > 0
   if (checks.length === 0 && !hasNotes) return null
   const isAllPass = checks.every((c) => c.status === 'pass')
+  const voltageButton = voltage && <button type="button" className="btn btn--plain" onClick={voltage.onChange}>{t.ui.changeVoltage}</button>
   return (
     <section className="checks" aria-label={t.ui.checks} id={CHECKS_ID} tabIndex={-1}>
       {isAllPass && checks.length > 0 && (
@@ -81,10 +83,11 @@ export function ChecksList({ checks, notes = [], t, onChangeVoltage }: Props) {
             <>
               <h2 className="list__title">{t.ui.checks}</h2>
               <CheckRows checks={checks} t={t} />
+              {voltage?.from === 'check' && voltageButton}
             </>
           )}
           {hasNotes && <NoteRows notes={notes} t={t} />}
-          {onChangeVoltage && <button type="button" className="btn btn--plain" onClick={onChangeVoltage}>{t.ui.changeVoltage}</button>}
+          {voltage?.from === 'note' && voltageButton}
         </div>
       )}
     </section>

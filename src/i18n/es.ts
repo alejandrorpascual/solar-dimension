@@ -149,7 +149,7 @@ export const es: Dictionary = {
     ambient30: 'cuarto fresco', ambient40: 'garaje, cuarto de máquinas', ambient50: 'ático o caja al sol',
     bundledLabel: 'Los cables van en un mismo tubo o atados', bundledHelp: 'Factor de agrupamiento del cable principal: {factor}%',
     insulationLabel: 'Aislamiento del cable', insulation75: 'THW, cable de soldadura', insulation90: 'THHN, XHHW-2, cable de batería común',
-    runtimeRange: '{worst} en un día duro · {best} en un día ligero',
+    runtimeHardDay: '{hours} en un día duro', runtimeLightDay: '{hours} en un día ligero',
     checks: 'Verificaciones', incChecks: 'Verificaciones', checkPass: 'Cumple', checkWarn: 'Revisar', checkNote: 'Nota',
     checksAttentionOne: '1 verificación necesita atención', checksAttentionMany: '{count} verificaciones necesitan atención',
     checkSurge: 'Tamaño del inversor', checkSurgeOk: '{running} en marcha con un inversor de {inverter} · {peak} de potencia de arranque durante {seconds} s, dentro de su potencia pico supuesta de {rating}',

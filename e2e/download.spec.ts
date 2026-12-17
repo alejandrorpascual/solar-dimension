@@ -290,6 +290,35 @@ test('the larger preview keeps its Close on screen while the pages scroll, and t
   await expect(view).toBeHidden()
 })
 
+/** Screens where the preview passed under the pinned Download or Close, and its "View larger" took their taps. */
+const SHORT_SCREENS = [{ width: 320, height: 640 }, { width: 375, height: 553 }, { width: 390, height: 664 }, { width: 1280, height: 640 }]
+const SCROLL_STEP_PX = 20
+
+for (const viewport of SHORT_SCREENS) {
+  test(`at ${viewport.width} x ${viewport.height} Download PDF and Close take their own taps wherever the panel is scrolled`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await page.goto('/?step=4')
+    await showDownload(page)
+    await expect(page.getByRole('button', { name: 'View larger' })).toBeVisible()
+    const taken = await page.locator('.rsheet').evaluate((sheet, step) => {
+      const found: string[] = []
+      for (let top = 0; top <= sheet.scrollHeight - sheet.clientHeight; top += step) {
+        sheet.scrollTop = top
+        for (const selector of ['.dl__go', '.rsheet__close']) {
+          const button = sheet.querySelector(selector)!
+          const box = button.getBoundingClientRect()
+          for (const across of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+            const hit = document.elementFromPoint(box.x + box.width * across, box.y + box.height / 2)
+            if (!button.contains(hit)) found.push(`${selector} at scroll ${top}: ${hit?.className}`)
+          }
+        }
+      }
+      return found
+    }, SCROLL_STEP_PX)
+    expect(taken).toEqual([])
+  })
+}
+
 test('a CSV has no printed pages, so there is no larger view to open', async ({ page }) => {
   await page.goto('/?step=4')
   await showDownload(page)

@@ -94,7 +94,7 @@ export type UiKey =
   | 'startsLabel' | 'startsOne' | 'startsOneHelp' | 'startsTwo' | 'startsTwoHelp' | 'startsAll' | 'startsAllHelp'
   | 'cableRun' | 'cableSummary' | 'cableBundledShort' | 'runLength' | 'ambientLabel' | 'ambient30' | 'ambient40' | 'ambient50'
   | 'bundledLabel' | 'bundledHelp' | 'insulationLabel' | 'insulation75' | 'insulation90'
-  | 'runtimeRange'
+  | 'runtimeHardDay' | 'runtimeLightDay'
   | 'checks' | 'incChecks' | 'checkPass' | 'checkWarn' | 'checkNote' | 'checksAttentionOne' | 'checksAttentionMany'
   | 'checkSurge' | 'checkSurgeOk' | 'checkSurgeOkMany' | 'checkSurgeOkNoStart' | 'checkSurgeOkManyNoStart' | 'checkSurgeContributors' | 'checkBatteryContinuous' | 'checkBatteryContinuousOk' | 'checkBatteryContinuousOkMany'
   | 'checkBatteryPeak' | 'checkBatteryPeakOk' | 'checkBatteryPeakOkNoStart' | 'checkParallel' | 'checkParallelOk' | 'checkParallelSingle'

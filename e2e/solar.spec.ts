@@ -52,6 +52,20 @@ test('the roof area fills the planner with the recommended panels, taps override
   await expect(page.getByText('30 m²')).toBeVisible()
 })
 
+for (const { width, isBeside } of [{ width: 390, isBeside: false }, { width: 768, isBeside: true }, { width: 1024, isBeside: false }, { width: 1100, isBeside: true }, { width: 1180, isBeside: true }]) {
+  test(`at ${width} px the clear day ${isBeside ? 'stands beside the roof' : 'follows the roof'}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/?step=3')
+    await page.getByRole('button', { name: /^Yes, add panels/ }).click()
+    const roof = (await page.getByRole('group', { name: /^Your roof/ }).boundingBox())!
+    const day = (await page.locator('.clear').boundingBox())!
+    if (isBeside) {
+      expect(day.x).toBeGreaterThan(roof.x + roof.width)
+      expect(day.y).toBeLessThan(roof.y)
+    } else expect(day.y).toBeGreaterThan(roof.y + roof.height)
+  })
+}
+
 test('a small roof shows fewer tiles and the kit warns about it', async ({ page }) => {
   await page.goto('/?step=3')
   await page.getByRole('button', { name: /^Yes, add panels/ }).click()

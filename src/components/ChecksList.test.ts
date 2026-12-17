@@ -43,3 +43,12 @@ test('notes follow the checks in one card when one needs attention, and show wit
   expect(withNotes([], [NOTE])).toContain('a note')
   expect(withNotes([], [])).toBe('')
 })
+
+test('the way to the voltage closes the checks that ask for it, and follows the notes when only a note does', () => {
+  const card = (from: 'check' | 'note') => renderToStaticMarkup(createElement(ChecksList, {
+    checks: [check('b', 'warn')], notes: [NOTE], t: getDictionary('en'), voltage: { from, onChange: () => {} },
+  }))
+  expect(card('check')).toMatch(/b line.*Change the battery voltage<\/button>.*Notes.*a note/)
+  expect(card('note')).toMatch(/b line.*Notes.*a note.*Change the battery voltage<\/button>/)
+  for (const from of ['check', 'note'] as const) expect(card(from).split('Change the battery voltage')).toHaveLength(2)
+})

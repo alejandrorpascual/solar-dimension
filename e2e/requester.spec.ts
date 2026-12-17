@@ -81,6 +81,9 @@ test('a client added in the Download panel prints on the sheet and stays after a
   const form = await openForm(page)
   await form.getByRole('button', { name: 'Company' }).click()
   await form.getByLabel('Country').selectOption('VE')
+  // What may stay empty says so, and the name says it may not.
+  for (const label of ['Phone (optional)', 'Email (optional)', 'Installation address (optional)']) await expect(form.getByLabel(label, { exact: true })).toBeVisible()
+  await expect(form.getByLabel('Business name')).toHaveAttribute('aria-required', 'true')
   await form.getByLabel('Business name').fill('Junta de Condominio Res. Los Samanes')
   await form.getByLabel('RIF (tax ID)').fill('J-40123456-7')
   await expect(form.getByLabel('RIF type')).toHaveValue('J')

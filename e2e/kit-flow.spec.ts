@@ -62,6 +62,20 @@ for (const lang of ['en', 'es']) {
   })
 }
 
+for (const { width, hasRooms } of [{ width: 768, hasRooms: true }, { width: 1024, hasRooms: false }]) {
+  test(`at ${width} px step 1 gives the idle Restore no line of its own, and the rooms start level with the search`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    const [note, clear] = [(await page.getByText(EXAMPLE_NOTE).boundingBox())!, (await page.getByRole('button', { name: 'Clear all' }).boundingBox())!]
+    expect(note.y).toBeGreaterThanOrEqual(clear.y)
+    expect((await page.locator('.listnote').boundingBox())!.height).toBe(clear.height)
+    const search = (await page.getByRole('searchbox').first().boundingBox())!
+    const room = page.locator('.rooms .room').first()
+    if (hasRooms) expect((await room.boundingBox())!.y).toBe(search.y)
+    else await expect(room).toBeHidden()
+  })
+}
+
 test('searching air finds the air conditioners and not the hair dryer', async ({ page }) => {
   await page.goto('/')
   const search = page.getByLabel('Search appliances')
@@ -144,6 +158,8 @@ test('advice to change the voltage opens it on step 2, in view and focused, and 
   })
   await page.goto('/?step=4')
   const change = page.getByRole('button', { name: 'Change the battery voltage' })
+  // It closes the checks that ask for it, before the notes.
+  expect((await change.boundingBox())!.y).toBeLessThan((await page.getByRole('heading', { name: 'Notes', exact: true }).boundingBox())!.y)
   const picked = page.getByRole('group', { name: 'Battery voltage' }).getByRole('button', { name: /^12 V/ })
   await expect(async () => {
     if (await change.isVisible()) await change.click({ timeout: RETRY_AFTER_MS })
@@ -277,6 +293,42 @@ for (const viewport of [WIDE, PHONE_SCREEN]) {
     await page.locator('.qedit__panel').getByRole('button', { name: 'Add Refrigerator' }).click()
     await expect(runtime).not.toHaveText(before)
     await expect(runtime).toBeInViewport()
+  })
+}
+
+for (const lang of ['en', 'es'] as const) {
+  test(`the first quick edit shows Undo without moving anything, so a second press in the same place counts (${lang})`, PHONE, async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: 'lang', value: lang, url: baseURL! }])
+    await page.goto('/?step=4')
+    const undo = page.getByRole('button', { name: lang === 'en' ? 'Undo' : 'Deshacer' })
+    const panel = page.locator('.qedit__panel')
+    await expect(async () => {
+      await page.locator('.qedit__toggle').click({ timeout: RETRY_AFTER_MS })
+      await expect(panel).toBeVisible({ timeout: RETRY_AFTER_MS })
+    }).toPass()
+    const row = panel.locator('.qedit__row').first()
+    const plus = row.locator('.qstep .st').last()
+    await plus.scrollIntoViewIfNeeded()
+    // The panel scrolls itself into view when it opens: wait until it rests.
+    let last = -1
+    await expect.poll(async () => { const { y } = (await plus.boundingBox())!; const isStill = y === last; last = y; return isStill }).toBe(true)
+    const box = (await plus.boundingBox())!
+    const count = row.locator('.stepper-qty__n')
+    const before = Number(await count.inputValue())
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    await expect(undo).toBeVisible()
+    expect((await plus.boundingBox())!.y).toBe(box.y)
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    await expect(count).toHaveValue(String(before + 2))
+    // With the list closed the kit's figures are what follows the bar.
+    await undo.click()
+    await page.locator('.qedit__toggle').click()
+    await expect(panel).toBeHidden()
+    const rail = page.locator('.krail').filter({ visible: true })
+    const railTop = (await rail.boundingBox())!.y
+    await page.locator('.qedit__hour').last().click()
+    await expect(undo).toBeVisible()
+    expect((await rail.boundingBox())!.y).toBe(railTop)
   })
 }
 

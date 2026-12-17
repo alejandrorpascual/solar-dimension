@@ -67,12 +67,15 @@ export function KitQuickEditBar({ project, isDirty, isOpen, panelId, onToggle, o
           <Plus size={14} aria-hidden="true" />
         </button>
       </div>
-      {isDirty && (
-        <div className="qedit__status" role="status">
-          <Check size={16} aria-hidden="true" />{t.ui.saved}
-          <button type="button" className="linkbtn" onClick={undo}>{t.ui.undo}</button>
-        </div>
-      )}
+      {/* Always here, empty until the first edit: its place is kept, so nothing moves under the button just pressed. */}
+      <div className="qedit__status" role="status">
+        {isDirty && (
+          <>
+            <Check size={16} aria-hidden="true" />{t.ui.saved}
+            <button type="button" className="linkbtn" onClick={undo}>{t.ui.undo}</button>
+          </>
+        )}
+      </div>
     </div>
   )
 }

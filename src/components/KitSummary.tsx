@@ -13,7 +13,7 @@ import { Fold } from './Fold'
 import { Glossary } from './Glossary'
 import { keepUnits } from './keep-units'
 import { PartsList } from './PartsList'
-import { advisesVoltage } from './voltage-advice'
+import { voltageAdvice } from './voltage-advice'
 
 interface Props {
   result: SizingResult
@@ -30,6 +30,7 @@ export function KitSummary({ result: r, oversize, onBatteryUnit, onChangeVoltage
   const parts = buildParts(r, t, locale)
   const notes = uncheckedWarnings(r).map((w) => ({ key: warningKey(w), text: warningText(t, w, r) }))
   const dod = Math.round(CHEMISTRIES[r.chemistry].dod * 100)
+  const advice = voltageAdvice(r)
   return (
     <div className="kit">
       {oversize && (
@@ -47,7 +48,7 @@ export function KitSummary({ result: r, oversize, onBatteryUnit, onChangeVoltage
       {parts.length > 0 && <PartsList parts={parts} t={t} />}
       {parts.length > 0 && <p className="estimate" role="note">{hasPanels(r) ? `${t.ui.estimateNotice} ${t.ui.solarNotSized}` : t.ui.estimateNotice}</p>}
       <div className="folds">
-        <ChecksList checks={kitChecks(t, r, locale)} notes={notes} t={t} onChangeVoltage={advisesVoltage(r) ? onChangeVoltage : undefined} />
+        <ChecksList checks={kitChecks(t, r, locale)} notes={notes} t={t} voltage={advice ? { from: advice, onChange: onChangeVoltage } : undefined} />
         <Fold title={t.ui.incNotes}><p className="hint">{keepUnits(finePrint(t, r, dod, locale))}</p></Fold>
         <Glossary />
       </div>

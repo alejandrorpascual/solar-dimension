@@ -7,8 +7,9 @@
   .stage:has(> .appliances) { gap: var(--space-4); }
   .appliances { gap: var(--space-2); }
   .listnote > .hint { flex: 1 1 0; min-width: 160px; line-height: 1.4; text-wrap: pretty; }
-  .listnote__idle { display: none; }
 }
+/* Where the note and both chips do not fit one line, a chip with nothing to do yet does not take a second one. */
+@container step (max-width: 679.98px) { .listnote__idle { display: none; } }
 .picker { display: grid; gap: var(--space-3); }
 .picker__main { min-width: 0; display: flex; flex-direction: column; gap: var(--space-5); }
 .find > .rooms-select { flex: 0 1 auto; max-width: 50%; padding-right: var(--space-2); text-overflow: ellipsis; field-sizing: content; }
@@ -28,6 +29,11 @@
 @media (max-width: 1023.98px) and (min-height: 480.02px) {
   html:has(.find) { scroll-padding-top: calc(var(--find-h, 64px) + var(--space-3)); }
   .find { position: sticky; top: 0; z-index: 5; margin: 0 calc(-1 * var(--page-x)) calc(-1 * var(--space-2)); padding: var(--space-2) var(--page-x); background: var(--ground); }
+  /* Beside the rooms the field starts on their line, at rest and stuck: the padding it sticks with is taken back above it. */
+  @container step (min-width: 680px) {
+    .find { margin-top: calc(-1 * var(--space-2)); }
+    .rooms { top: var(--space-2); }
+  }
 }
 .find { display: flex; gap: var(--space-2); }
 .find > .in { flex: 1 1 0; min-width: 0; }

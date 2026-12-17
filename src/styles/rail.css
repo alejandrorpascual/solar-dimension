@@ -238,7 +238,9 @@
 .rq-note { margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface); font-size: var(--text-sm); line-height: 1.4; color: var(--muted); }
 
 /* "View larger": a button over the panel's preview, and the dialog that shows the sheet page by page. */
-.dl__preview-wrap { position: relative; }
+/* Its own stacking context, as a project card has: the chip's z-index holds inside it, so the preview scrolls under the
+   sheet's pinned head and the pinned Download instead of painting over them and taking their taps. */
+.dl__preview-wrap { position: relative; isolation: isolate; }
 .dl__zoom { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-end; padding: var(--space-3); border: 0; border-radius: var(--radius-md); background: transparent; cursor: zoom-in; }
 .dl__zoom:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
 .dl__zoom-chip { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; padding: 0 var(--space-3); border-radius: 999px; background: var(--ink); color: var(--on-accent); font-size: var(--text-sm); font-weight: 600; box-shadow: var(--shadow-raise); transition: background var(--dur-fast); }
