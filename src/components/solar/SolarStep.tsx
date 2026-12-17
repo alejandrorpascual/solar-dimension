@@ -2,8 +2,9 @@ import { useLocale } from '../../hooks/useLocale'
 import type { Project, Store } from '../../lib/schema'
 import type { SizingResult } from '../../lib/sizing'
 import { setSolarIn, withSolarPanels, withSolarRoof, withSolarSun } from '../../lib/store'
+import { OptionCard } from '../OptionCard'
+import { ClearDayCard } from './ClearDayCard'
 import { RoofPlanner } from './RoofPlanner'
-import { SolarFlow } from './SolarFlow'
 
 interface Props { store: Store; commit: (s: Store) => void; project: Project; result: SizingResult }
 
@@ -14,16 +15,11 @@ export function SolarStep({ store, commit, project, result }: Props) {
   const id = project.id
   return (
     <div className="solar">
-      <p className="muted">{t.ui.q3Help}</p>
-      <div className="opt-grid solar__choice">
-        <button type="button" className={`opt${hasSolar ? '' : ' opt--on'}`} aria-pressed={!hasSolar} onClick={() => commit(setSolarIn(store, id, false))}>
-          <span className="opt__t">{t.ui.solarNo}</span><span className="opt__h">{t.ui.solarNoHelp}</span>
-        </button>
-        <button type="button" className={`opt${hasSolar ? ' opt--on' : ''}`} aria-pressed={hasSolar} onClick={() => commit(setSolarIn(store, id, true))}>
-          <span className="opt__t">{t.ui.solarYes}</span><span className="opt__h">{t.ui.solarYesHelp}</span>
-        </button>
+      <div className="opt-grid solar__choice" role="group" aria-label={t.ui.step3}>
+        <OptionCard title={t.ui.solarNo} hint={t.ui.solarNoHelp} isOn={!hasSolar} onPick={() => commit(setSolarIn(store, id, false))} />
+        <OptionCard title={t.ui.solarYes} hint={t.ui.solarYesHelp} isOn={hasSolar} onPick={() => commit(setSolarIn(store, id, true))} />
       </div>
-      {!hasSolar && <div className="note-box solar__skipped">{t.ui.solarSkipped}</div>}
+      {!hasSolar && <p className="tile-card solar__skipped">{t.ui.solarSkipped}</p>}
       {hasSolar && result.solar && project.solar && (
         <div className="solar__cols">
           <RoofPlanner
@@ -32,7 +28,7 @@ export function SolarStep({ store, commit, project, result }: Props) {
             onPanels={(n) => commit(withSolarPanels(store, id, n))}
             onSun={(h) => commit(withSolarSun(store, id, h))}
           />
-          <SolarFlow result={result} />
+          <ClearDayCard result={result} />
         </div>
       )}
     </div>

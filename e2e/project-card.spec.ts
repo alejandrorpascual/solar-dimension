@@ -13,10 +13,10 @@ const isPhone = (testInfo: TestInfo) => testInfo.project.name === 'phone'
 /** Web fonts swap in late on a cold browser and change every text height; measure after they settle. */
 const fontsReady = (page: Page) => page.evaluate(() => document.fonts.ready.then(() => undefined))
 
-/** The cards sit in a sheet only on the phone; the desktop rail never has a dialog to close. */
-async function expectSheet(page: Page, testInfo: TestInfo, state: 'open' | 'closed'): Promise<void> {
+/** The cards sit in the side panel, a sheet on a phone. */
+async function expectSheet(page: Page, state: 'open' | 'closed'): Promise<void> {
   const sheet = page.getByRole('dialog')
-  if (isPhone(testInfo) && state === 'open') await expect(sheet).toBeVisible()
+  if (state === 'open') await expect(sheet).toBeVisible()
   else await expect(sheet).toBeHidden()
 }
 
@@ -78,7 +78,7 @@ for (const input of ['mouse', 'touch', 'keyboard'] as const) {
 }
 
 for (const action of ['Duplicate', 'Delete'] as const) {
-  test(`${action} from the ··· menu puts focus on the title of the project it opens`, PHONE, async ({ page }, testInfo) => {
+  test(`${action} from the ··· menu puts focus on the title of the project it opens`, PHONE, async ({ page }) => {
     await page.goto('/')
     await addProject(page)
     const menu = await openProjectMenu(page)
@@ -89,14 +89,14 @@ for (const action of ['Duplicate', 'Delete'] as const) {
     await expect(title).toBeFocused()
     await afterNextFrames(page)
     await expect(title).toBeFocused()
-    await expectSheet(page, testInfo, 'open')
+    await expectSheet(page, 'open')
     // Focus is inside the sheet, so Escape reaches it.
     await page.keyboard.press('Escape')
-    await expectSheet(page, testInfo, 'closed')
+    await expectSheet(page, 'closed')
   })
 }
 
-test('Delete from the ··· menu asks on the card first, and Cancel keeps the project, with focus back on its title', PHONE, async ({ page }, testInfo) => {
+test('Delete from the ··· menu asks on the card first, and Cancel keeps the project, with focus back on its title', PHONE, async ({ page }) => {
   await page.goto('/')
   await addProject(page)
   const menu = await openProjectMenu(page)
@@ -115,7 +115,7 @@ test('Delete from the ··· menu asks on the card first, and Cancel keeps the p
   await expect(title).toHaveText('Project 2')
   await expect(title).toBeFocused()
   await expect(openProjectMore(page)).toBeVisible()
-  await expectSheet(page, testInfo, 'open')
+  await expectSheet(page, 'open')
   await page.reload()
   await showProjects(page)
   await expect(page.getByRole('article')).toHaveCount(2)
@@ -153,7 +153,7 @@ test('a name field left empty is stored as Untitled, even if the field never clo
   await expect(openProjectCard(page).getByRole('heading')).toHaveText('Untitled')
 })
 
-test('Escape puts back the name the rename started with, though every keystroke was saved', PHONE, async ({ page }, testInfo) => {
+test('Escape puts back the name the rename started with, though every keystroke was saved', PHONE, async ({ page }) => {
   await page.goto('/')
   const field = await startRename(page)
   await page.keyboard.type('Never kept')
@@ -162,7 +162,7 @@ test('Escape puts back the name the rename started with, though every keystroke 
   const title = openProjectTitle(page)
   await expect(title).toHaveText('Home')
   await expect(title).toBeFocused()
-  await expectSheet(page, testInfo, 'open')
+  await expectSheet(page, 'open')
   await page.reload()
   await showProjects(page)
   await expect(openProjectCard(page).getByRole('heading')).toHaveText('Home')
@@ -176,7 +176,7 @@ test('Escape puts back the name the rename started with, though every keystroke 
 const pressWhileComposing = (field: Locator, key: 'Enter' | 'Escape') =>
   field.dispatchEvent('keydown', { key, isComposing: true, bubbles: true, cancelable: true })
 
-test('Enter and Escape that an input method is using leave the name field open with what was typed', PHONE, async ({ page }, testInfo) => {
+test('Enter and Escape that an input method is using leave the name field open with what was typed', PHONE, async ({ page }) => {
   await page.goto('/')
   const field = await startRename(page)
   await page.keyboard.type('Casa')
@@ -187,7 +187,7 @@ test('Enter and Escape that an input method is using leave the name field open w
   await expect(field).toBeVisible()
   await expect(field).toHaveValue('Casa')
   await expect(field).toBeFocused()
-  await expectSheet(page, testInfo, 'open')
+  await expectSheet(page, 'open')
   // The same keys outside a composition still work.
   await page.keyboard.press('Enter')
   await expect(openProjectTitle(page)).toHaveText('Casa')
@@ -195,18 +195,18 @@ test('Enter and Escape that an input method is using leave the name field open w
 
 const pressWithoutFocus = (button: Locator) => button.evaluate((el: HTMLElement) => el.click())
 
-test('a rename ends when another project is opened, even if the name field never blurred', PHONE, async ({ page }, testInfo) => {
+test('a rename ends when another project is opened, even if the name field never blurred', PHONE, async ({ page }) => {
   await page.goto('/')
   await addProject(page)
   const field = await startRename(page)
   await expect(field).toHaveValue('Project 2')
   await pressWithoutFocus(page.getByRole('button', { name: 'Home', exact: true }))
-  // Opening a card closes the phone's sheet; the desktop rail stays.
-  if (isPhone(testInfo)) await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  // Opening a card closes the panel.
+  await page.getByRole('dialog').waitFor({ state: 'hidden' })
   await showProjects(page)
   await expect(openProjectTitle(page)).toHaveText('Home')
   await page.getByRole('button', { name: 'Project 2', exact: true }).click()
-  if (isPhone(testInfo)) await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  await page.getByRole('dialog').waitFor({ state: 'hidden' })
   await showProjects(page)
   await expect(openProjectTitle(page)).toHaveText('Project 2')
   await expect(projectNameField(page)).toBeHidden()
@@ -224,43 +224,43 @@ test('a new project started while a name field still has focus opens its own nam
   await expect(page.getByRole('article', { name: 'Home', exact: true })).toBeVisible()
 })
 
-test("Enter in a new project's name field closes the phone's sheet", PHONE, async ({ page }, testInfo) => {
+test("Enter in a new project's name field closes the panel", PHONE, async ({ page }) => {
   await page.goto('/')
   const field = await startNewProject(page)
-  await expectSheet(page, testInfo, 'open')
+  await expectSheet(page, 'open')
   await field.fill('Cabin')
   await field.press('Enter')
-  await expectSheet(page, testInfo, 'closed')
+  await expectSheet(page, 'closed')
   // The sheet hands focus back to the button that opened it.
-  if (isPhone(testInfo)) await expect(page.getByRole('button', { name: /^Projects · \d+$/ })).toBeFocused()
+  await expect(page.getByRole('button', { name: /Projects · \d+$/ })).toBeFocused()
   await showProjects(page)
   await expect(openProjectCard(page).getByRole('heading')).toHaveText('Cabin')
 })
 
-test("leaving a new project's name field keeps the sheet open", PHONE, async ({ page }, testInfo) => {
+test("leaving a new project's name field keeps the sheet open", PHONE, async ({ page }) => {
   await page.goto('/')
   const field = await startNewProject(page)
   await field.fill('Cabin')
   await field.blur()
   await expect(field).toBeHidden()
-  await expectSheet(page, testInfo, 'open')
+  await expectSheet(page, 'open')
   await expect(openProjectCard(page).getByRole('heading')).toHaveText('Cabin')
 })
 
-test("Escape in a new project's name field keeps the sheet open, and so does renaming it afterwards", PHONE, async ({ page }, testInfo) => {
+test("Escape in a new project's name field keeps the sheet open, and so does renaming it afterwards", PHONE, async ({ page }) => {
   await page.goto('/')
   await addProject(page)
-  await expectSheet(page, testInfo, 'open')
+  await expectSheet(page, 'open')
   await expect(openProjectTitle(page)).toHaveText('Project 2')
   // The project is no longer new: Enter now only closes the field.
   const field = await startRename(page)
   await field.fill('Cabin')
   await field.press('Enter')
   await expect(openProjectCard(page).getByRole('heading')).toHaveText('Cabin')
-  await expectSheet(page, testInfo, 'open')
+  await expectSheet(page, 'open')
 })
 
-test('renaming an existing project with Enter keeps the sheet open', PHONE, async ({ page }, testInfo) => {
+test('renaming an existing project with Enter keeps the sheet open', PHONE, async ({ page }) => {
   await page.goto('/')
   const field = await startRename(page)
   await field.fill('Casa')
@@ -268,11 +268,11 @@ test('renaming an existing project with Enter keeps the sheet open', PHONE, asyn
   const title = openProjectTitle(page)
   await expect(title).toHaveText('Casa')
   await expect(title).toBeFocused()
-  await expectSheet(page, testInfo, 'open')
+  await expectSheet(page, 'open')
 })
 
 test("a card's controls scroll under the sheet's header, never over its Close button", PHONE, async ({ page }, testInfo) => {
-  test.skip(!isPhone(testInfo), 'only the phone shows the cards in a sheet')
+  test.skip(!isPhone(testInfo), 'only the phone shows the cards in a sheet that covers their width')
   await page.goto('/')
   // Copies of Home rather than new projects: a new one starts empty, and three short cards leave the sheet nothing to scroll.
   await openProjectAction(page, 'Duplicate')

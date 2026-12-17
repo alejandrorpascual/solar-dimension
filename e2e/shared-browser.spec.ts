@@ -2,7 +2,7 @@ import { expect, test, type Page, type Response } from '@playwright/test'
 import { quotesEn } from '../src/i18n/quotes-en'
 import { cloneProject, countQuoteRows, firstProjectId, markEmailVerified, seedFailedQuote } from './db'
 import { accountAction } from './header'
-import { acceptNewProjectName, hideProjects, showAcSizes, showProjects, startNewProject } from './projects'
+import { acceptNewProjectName, addAppliance, hideProjects, showProjects, startNewProject } from './projects'
 import { isProjectRead, pickQuoteFiles, quotePdf } from './quotes'
 
 const PASSWORD = 'correct-horse-battery'
@@ -34,7 +34,7 @@ async function synced(page: Page, email: string): Promise<void> {
 /** Adds an appliance to the open project and waits until the account has it. */
 async function addAndSave(page: Page, appliance: string): Promise<void> {
   const saved = page.waitForResponse(r => r.url().includes('/_serverFn/') && r.request().method() === 'POST' && r.ok())
-  await page.getByRole('button', { name: `Add ${appliance}` }).click()
+  await addAppliance(page, appliance)
   await saved
 }
 
@@ -64,7 +64,6 @@ async function beaThenAnaOnOneBrowser(page: Page): Promise<{ bea: string }> {
   await accountAction(page, 'Sign out')
   await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
   await signUp(page, newEmail('ana'))
-  await showAcSizes(page)
   await addAndSave(page, '2 ton AC · conventional')
   const name = await startNewProject(page)
   await name.fill(CLIENT_PROJECT)
@@ -158,7 +157,7 @@ test("a tab left open for the last account cannot save into the account that sig
   const { bea, beasTab } = await anasTabLeftOpenAfterBeaSignsIn(page)
 
   // Ana's tab still shows her client's project, and now sends with Bea's session.
-  await page.getByRole('button', { name: 'Add Chest freezer' }).click()
+  await addAppliance(page, 'Chest freezer')
 
   await expect(page.getByText(SAVE_REFUSED)).toBeVisible()
   await expectBeaHasOnlyHerOwn(beasTab, bea)
@@ -265,7 +264,7 @@ test("signing back in adds no empty first project beside the one the account alr
   await page.goto('/')
   await expect(async () => {
     // A click that lands before the page hydrates does nothing, so it is tried until the freezer shows.
-    if (!(await freezerDuty.isVisible())) await page.getByRole('button', { name: 'Add Chest freezer' }).click()
+    if (!(await freezerDuty.isVisible())) await addAppliance(page, 'Chest freezer')
     await expect(freezerDuty).toBeVisible({ timeout: 1000 })
   }).toPass()
   await signUp(page, email)

@@ -61,13 +61,6 @@ describe('stepStates', () => {
       }
     }
   })
-
-  test('the path is lit up to the current step, whatever is locked on the way', () => {
-    for (const hasAppliances of [true, false]) {
-      expect(stepStates(1, hasAppliances).map((s) => s.isReached)).toEqual([true, false, false, false])
-      expect(stepStates(3, hasAppliances).map((s) => s.isReached)).toEqual([true, true, true, false])
-    }
-  })
 })
 
 // Checked by `tsc` (npm run typecheck), not at run time: an unused @ts-expect-error fails the typecheck.

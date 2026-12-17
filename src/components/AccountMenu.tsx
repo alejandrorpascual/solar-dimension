@@ -33,7 +33,7 @@ export function AccountMenu({ session, busy = false, onSignOut, google, step }: 
     return (
       <Link to="/login" search={{ step }} className="chip">
         <LogIn size={16} strokeWidth={2} aria-hidden="true" />
-        {t.ui.signIn}
+        <span className="header__word">{t.ui.signIn}</span>
       </Link>
     )
   }

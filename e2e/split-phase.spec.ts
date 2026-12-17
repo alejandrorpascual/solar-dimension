@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { switchLanguageOnLoad } from './header'
 import { PHONE } from './phone'
-import { showAcSizes } from './projects'
+import { pickRoom } from './projects'
 
 type Language = 'English' | 'Español'
 
@@ -49,7 +49,7 @@ const inverterRow = (page: Page, words: Words): Locator =>
 async function openStep1(page: Page, language: Language): Promise<void> {
   await page.goto('/?step=1')
   if (language !== 'English') await switchLanguageOnLoad(page, language)
-  await showAcSizes(page)
+  await pickRoom(page, language === 'English' ? 'Air conditioning' : 'Aire acondicionado')
   await expect(card(page, WORDS[language], 'ac15c')).toBeVisible()
 }
 
@@ -59,8 +59,15 @@ for (const language of ['English', 'Español'] as const) {
   test(`1.5-ton and larger AC cards say they need 240 V and the well pump asks for a nameplate check (${language})`, PHONE, async ({ page }) => {
     await openStep1(page, language)
     // Soft, so a failing run names every card that is wrong, not only the first.
-    for (const id of SPLIT_PHASE_IDS) await expect.soft(card(page, words, id), id).toContainText(words.splitPhase)
-    for (const id of NO_240V_IDS) await expect.soft(card(page, words, id), id).not.toContainText('240 V')
+    // The search, because they are spread over three rooms.
+    const search = page.getByRole('searchbox')
+    const find = async (id: ApplianceId) => {
+      await search.fill(words.names[id])
+      return card(page, words, id)
+    }
+    for (const id of SPLIT_PHASE_IDS) await expect.soft(await find(id), id).toContainText(words.splitPhase)
+    for (const id of NO_240V_IDS) await expect.soft(await find(id), id).not.toContainText('240 V')
+    await find('well')
     const well = card(page, words, 'well')
     await expect.soft(well, 'well').toContainText(words.nameplate)
     await expect.soft(well, 'well').not.toContainText(words.splitPhase)

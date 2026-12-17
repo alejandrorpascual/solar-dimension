@@ -1,0 +1,7 @@
+/* Step 2: the hours, what they ask of the battery, and two folds for whoever knows the rest. */
+.window { display: flex; flex-direction: column; gap: var(--space-8); max-width: 720px; }
+.hours { display: flex; flex-direction: column; }
+.hours__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-3); font-size: var(--text-lg); font-weight: 500; }
+.hours-value { display: inline-flex; align-items: baseline; gap: var(--space-2); font-size: var(--text-xl); white-space: nowrap; }
+.presets { margin-top: var(--space-4); }
+@media (min-width: 1024px) { .window { gap: var(--space-10); padding-top: var(--space-4); } }

@@ -1,0 +1,30 @@
+/* Windows high contrast (forced colours) drops every background, gradient and shadow of ours, and those are what draw a
+   slider, a bar and the picked one of a set here. This draws them again in the reader's own system colours. Loaded last,
+   so it wins; nothing in it applies outside that mode. */
+@media (forced-colors: active) {
+  /* What can be pressed gets an edge, and so does what floats over the page. */
+  .btn, .chip, .st, .x, .add, .opt, .stepper__btn, .qedit__window, .tile, .dl__fmt, .rq-row { border: 1px solid ButtonBorder; }
+  .hmenu__pop, .bsel__pop, .qedit__sugs, .rsheet, .qdialog, .krail__box { border: 1px solid CanvasText; }
+
+  /* The slider: a track, filled up to its thumb. */
+  .range, .range::-webkit-slider-thumb { forced-color-adjust: none; }
+  .range::-webkit-slider-runnable-track { border: 1px solid CanvasText; background: linear-gradient(to right, Highlight var(--filled), Canvas 0); }
+  .range::-webkit-slider-thumb, .range:is(:hover, :active)::-webkit-slider-thumb { margin-top: calc((var(--track) - var(--thumb)) / 2 - 1px); border: 2px solid Canvas; background: ButtonText; }
+  .range:focus-visible::-webkit-slider-thumb { outline-color: Highlight; }
+  .range::-moz-range-track { border: 1px solid CanvasText; background: Canvas; }
+  .range::-moz-range-progress { background: Highlight; }
+  .range::-moz-range-thumb, .range:is(:hover, :active)::-moz-range-thumb { border: 2px solid Canvas; background: ButtonText; }
+  .range:focus-visible::-moz-range-thumb { outline-color: Highlight; }
+
+  /* The picked one. */
+  :is(.chip--on, .room--on, .stepper__btn--cur), :is(.chip--on, .room--on, .stepper__btn--cur):is(:hover, :active, :disabled), .rtab[data-selected], .opt__check {
+    forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText;
+  }
+  .opt--on, .dl__fmt--on, .rq-row--on, .pcard--on { border: 2px solid Highlight; }
+  .tile--on::before { forced-color-adjust: none; border-color: HighlightText; background: Highlight; }
+
+  /* The bars: how long it runs, what a clear day covers, a project's load. */
+  .meter__bar, .cover__bar, .pcard__bar { border: 1px solid CanvasText; }
+  .meter__fill, .cover__fill, .pcard__bar > span { forced-color-adjust: none; background: Highlight; }
+  .meter__tick, .cover__mark { forced-color-adjust: none; background: CanvasText; box-shadow: 0 0 0 1px Canvas; }
+}

@@ -1,4 +1,4 @@
-import { ChevronDown, CircleCheck, Download, LoaderCircle, Maximize2, Share2 } from 'lucide-react'
+import { CircleCheck, Download, LoaderCircle, Maximize2, Share2 } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { canShareFiles, renderPdf, renderPng, saveBlob, shareFile, withinCaptureLimit } from '../client/export-file'
 import { useLocale } from '../hooks/useLocale'
@@ -12,6 +12,7 @@ import { buildParts } from '../lib/kit-parts'
 import type { Requester } from '../lib/requester'
 import type { Project } from '../lib/schema'
 import type { SizingResult } from '../lib/sizing'
+import { Fold } from './Fold'
 import { KitSheet, SHEET_WIDTH, type ExportInclude } from './KitSheet'
 import { RequesterCard } from './RequesterCard'
 import { RequesterSheet } from './RequesterSheet'
@@ -168,12 +169,7 @@ export function DownloadPanel({ project, result, onRequesterChange }: { project:
         ))}
       </fieldset>
 
-      <details className="elec dl__include">
-        <summary className="elec__summary">
-          <span>{t.ui.include}</span>
-          <span className="num elec__values">{tr(t, 'includeCount', { count: includable.filter((inc) => include[inc.key]).length, total: includable.length })}</span>
-          <ChevronDown size={16} aria-hidden="true" className="elec__chev" />
-        </summary>
+      <Fold className="dl__include" title={t.ui.include} values={tr(t, 'includeCount', { count: includable.filter((inc) => include[inc.key]).length, total: includable.length })}>
         <fieldset className="dl__group" disabled={isBusy}>
           <legend className="visually-hidden">{t.ui.include}</legend>
           {INCLUDES.map((inc) => (
@@ -188,7 +184,7 @@ export function DownloadPanel({ project, result, onRequesterChange }: { project:
             </label>
           ))}
         </fieldset>
-      </details>
+      </Fold>
 
       {/* The action and what it reports, pinned to the panel's bottom edge: this is where the whole flow ends. */}
       <div className="dl__actions">

@@ -1,9 +1,9 @@
-import { X } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components'
+import { Dialog, Modal, ModalOverlay } from 'react-aria-components'
 import { printPages, type PrintPage } from '../client/export-file'
 import { useLocale } from '../hooks/useLocale'
 import { tr } from '../i18n'
+import { DialogHead } from './DialogHead'
 import { SHEET_WIDTH } from './KitSheet'
 
 /** Below this the sheet's small print is unreadable; a narrower screen scrolls the pages sideways instead. */
@@ -37,8 +37,7 @@ export function SheetPreview({ isOpen, onOpenChange, isImage, source, children }
         <Dialog className="qdialog__body">
           {({ close }) => (
             <>
-              <button type="button" className="qdialog__close" aria-label={t.ui.close} onClick={close}><X size={16} aria-hidden="true" /></button>
-              <Heading slot="title" className="qdialog__title">{t.ui.previewTitle}</Heading>
+              <DialogHead title={t.ui.previewTitle} closeLabel={t.ui.close} onClose={close} />
               <Pages layout={layoutOf(source.current, isImage)} isImage={isImage}>{children}</Pages>
             </>
           )}
@@ -53,11 +52,16 @@ function Pages({ layout, isImage, children }: { layout: Layout; isImage: boolean
   const { t } = useLocale()
   const boxRef = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(1)
+  const [isOverflowing, setOverflowing] = useState(false)
   // Before paint, so the dialog never shows a frame at the wrong size.
   useLayoutEffect(() => {
     const box = boxRef.current
     if (!box || typeof ResizeObserver === 'undefined') return
-    const measure = () => setScale(Math.max(MIN_READABLE_SCALE, Math.min(1, box.clientWidth / SHEET_WIDTH)))
+    const measure = () => {
+      const fit = box.clientWidth / SHEET_WIDTH
+      setScale(Math.max(MIN_READABLE_SCALE, Math.min(1, fit)))
+      setOverflowing(fit < MIN_READABLE_SCALE)
+    }
     const observer = new ResizeObserver(measure)
     observer.observe(box)
     measure()
@@ -69,7 +73,8 @@ function Pages({ layout, isImage, children }: { layout: Layout; isImage: boolean
     <>
       {/* The pages are pictures of the sheet, hidden from assistive tech; this copy gives it its headings and tables once. */}
       <div className="visually-hidden">{children}</div>
-      <div ref={boxRef} className="pvw__pages">
+      {/* Wider than the dialog, the pages scroll sideways: as a focusable region the arrow keys reach all of them. */}
+      <div ref={boxRef} className="pvw__pages" {...(isOverflowing ? { tabIndex: 0, role: 'region', 'aria-label': t.ui.previewTitle } : {})}>
         {layout.pages.map((page, i) => (
           <figure key={page.start} className="pvw__item">
             <div className="pvw__page" style={{ width: SHEET_WIDTH * scale, height: layout.pageHeight * scale }} aria-hidden="true">

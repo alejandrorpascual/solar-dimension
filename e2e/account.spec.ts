@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { accountAction } from './header'
 import { PHONE } from './phone'
-import { acceptNewProjectName, hideProjects, showAcSizes, showProjects, startNewProject } from './projects'
+import { acceptNewProjectName, addAppliance, hideProjects, showProjects, startNewProject } from './projects'
 
 test('sign up, keep a project across reload and sign-out/sign-in', PHONE, async ({ page }) => {
   const email = `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`
@@ -55,7 +55,7 @@ test('the account menu holds off sign-out and Google linking while a project sav
     if (route.request().method() === 'POST') await held
     await route.continue()
   })
-  await page.getByRole('button', { name: 'Add Chest freezer' }).click()
+  await addAppliance(page, 'Chest freezer')
   await account.click()
   try {
     await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeDisabled()
@@ -82,7 +82,7 @@ test('an edit made while saves fail survives a reload and then reaches the accou
   await expect(page.getByText('Syncing your projects…')).toBeHidden()
   // Every write fails, as it does with no signal.
   await page.route('**/_serverFn/**', route => (route.request().method() === 'POST' ? route.abort() : route.continue()))
-  await page.getByRole('button', { name: 'Add Chest freezer' }).click()
+  await addAppliance(page, 'Chest freezer')
   await expect(notSaved).toBeVisible()
   await page.unroute('**/_serverFn/**')
 
@@ -119,7 +119,7 @@ test('an edit the account refuses as older gives way to the newer copy another d
     await expect(second.getByRole('button', { name: `Signed in as ${email}` })).toBeVisible()
     await expect(second.getByText('Syncing your projects…')).toBeHidden()
     const saved = second.waitForResponse(r => r.url().includes('/_serverFn/') && r.request().method() === 'POST' && r.ok())
-    await second.getByRole('button', { name: 'Add Chest freezer' }).click()
+    await addAppliance(second, 'Chest freezer')
     await saved
   } finally {
     await other.close()
@@ -130,8 +130,7 @@ test('an edit the account refuses as older gives way to the newer copy another d
     Date.now = () => realNow() - lag
   }, TEN_MINUTES_MS)
 
-  await showAcSizes(page)
-  await page.getByRole('button', { name: 'Add 2 ton AC · conventional' }).click()
+  await addAppliance(page, '2 ton AC · conventional')
 
   await expect(page.getByLabel('Chest freezer: share of each hour it runs')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Remove one 2 ton AC · conventional' })).toHaveCount(0)

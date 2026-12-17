@@ -3,7 +3,7 @@ import { expect, test, type Download, type Page } from '@playwright/test'
 import { readSheetPdf } from '../src/lib/pdf-fixtures'
 import { switchLanguage } from './header'
 import { PHONE } from './phone'
-import { openBatterySettings, openInclude, showDownload } from './projects'
+import { addAppliance, openBatterySettings, openInclude, showDownload } from './projects'
 
 async function downloadAs(page: Page, format: RegExp, button: string): Promise<Download> {
   await page.getByRole('radio', { name: format }).check()
@@ -24,7 +24,7 @@ test.describe('on a device set to Spanish (Venezuela), where decimals take a com
 
   test('the CSV splits cells on ";" and opens with the project rows, in the page language whichever it is', async ({ page }) => {
     await page.goto('/?step=4')
-    await expect(page.getByRole('heading', { name: 'Kit para Casa' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Esto es lo que hace falta' })).toBeVisible()
     await showDownload(page, 'Descargar')
     const fecha = await sheetDate(page)
     const spanish = await csvLines(await downloadAs(page, /^Lista de partes \(CSV\)/, 'Descargar CSV'))
@@ -36,8 +36,11 @@ test.describe('on a device set to Spanish (Venezuela), where decimals take a com
 
     // The separator follows the device, not the page: in English the file still splits on ";", so the comma in the TV's
     // name and in the date stays inside its cell, unquoted. The first project, never edited, is named in English now.
+    await page.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).click()
+    await expect(page.getByRole('dialog')).toBeHidden()
     await switchLanguage(page, 'English')
-    await expect(page.getByRole('heading', { name: 'Kit for Home' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Here is what it takes' })).toBeVisible()
+    await showDownload(page)
     const date = await sheetDate(page)
     expect(date).toContain(',')
     const english = await csvLines(await downloadAs(page, /^Parts list \(CSV\)/, 'Download CSV'))
@@ -54,7 +57,7 @@ test.describe('on a device set to English (US)', () => {
 
   test('the CSV splits cells on ",", quotes a cell holding a comma, and opens with the project rows', async ({ page }) => {
     await page.goto('/?step=4')
-    await expect(page.getByRole('heading', { name: 'Kit for Home' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Here is what it takes' })).toBeVisible()
     await showDownload(page)
     const date = await sheetDate(page)
     expect(date).toContain(',')
@@ -69,7 +72,7 @@ test.describe('on a device set to English (US)', () => {
 
 test('the kit downloads as a CSV parts list and a PDF spec sheet', PHONE, async ({ page }) => {
   await page.goto('/?step=4')
-  await expect(page.getByRole('heading', { name: 'Kit for Home' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Here is what it takes' })).toBeVisible()
   await showDownload(page)
 
   const csv = await downloadAs(page, /^Parts list \(CSV\)/, 'Download CSV')
@@ -143,7 +146,7 @@ test('the CSV parts list carries the solar parts when panels are chosen', async 
   await page.goto('/?step=3')
   await page.getByRole('button', { name: /^Yes, add panels/ }).click()
   await page.getByRole('button', { name: 'Build my kit' }).click()
-  await expect(page.getByRole('heading', { name: 'Kit for Home' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Here is what it takes' })).toBeVisible()
   await showDownload(page)
   const csv = await downloadAs(page, /^Parts list \(CSV\)/, 'Download CSV')
   const text = await readFile((await csv.path())!, 'utf8')
@@ -266,6 +269,57 @@ test('the preview opens larger, page by page as the PDF prints, or as one image 
   await expect(view.getByText(/^Page \d of \d$/)).toHaveCount(0)
 })
 
+test('the larger preview keeps its Close on screen while the pages scroll, and the arrow keys reach their right edge on a phone', PHONE, async ({ page }, info) => {
+  await page.goto('/?step=4')
+  await showDownload(page)
+  await page.getByRole('button', { name: 'View larger' }).click()
+  const view = page.getByRole('dialog', { name: 'Preview' })
+  await expect(view.getByText('Page 2 of 2')).toBeVisible()
+  const pages = view.getByRole('region', { name: 'Preview' })
+  // Wide enough for the whole sheet, the pages have nothing to scroll and take no focus.
+  if (info.project.name !== 'phone') await expect(pages).toHaveCount(0)
+  else {
+    await view.getByRole('button', { name: 'Close' }).focus()
+    await page.keyboard.press('Tab')
+    await expect(pages).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    await expect.poll(() => pages.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+  }
+  await view.getByText('Page 2 of 2').scrollIntoViewIfNeeded()
+  await expect(view.getByRole('heading', { name: 'Preview' })).toBeInViewport()
+  await view.getByRole('button', { name: 'Close' }).click()
+  await expect(view).toBeHidden()
+})
+
+/** Screens where the preview passed under the pinned Download or Close, and its "View larger" took their taps. */
+const SHORT_SCREENS = [{ width: 320, height: 640 }, { width: 375, height: 553 }, { width: 390, height: 664 }, { width: 1280, height: 640 }]
+const SCROLL_STEP_PX = 20
+
+for (const viewport of SHORT_SCREENS) {
+  test(`at ${viewport.width} x ${viewport.height} Download PDF and Close take their own taps wherever the panel is scrolled`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await page.goto('/?step=4')
+    await showDownload(page)
+    await expect(page.getByRole('button', { name: 'View larger' })).toBeVisible()
+    const taken = await page.locator('.rsheet').evaluate((sheet, step) => {
+      const found: string[] = []
+      for (let top = 0; top <= sheet.scrollHeight - sheet.clientHeight; top += step) {
+        sheet.scrollTop = top
+        for (const selector of ['.dl__go', '.rsheet__close']) {
+          const button = sheet.querySelector(selector)!
+          const box = button.getBoundingClientRect()
+          for (const across of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+            const hit = document.elementFromPoint(box.x + box.width * across, box.y + box.height / 2)
+            if (!button.contains(hit)) found.push(`${selector} at scroll ${top}: ${hit?.className}`)
+          }
+        }
+      }
+      return found
+    }, SCROLL_STEP_PX)
+    expect(taken).toEqual([])
+  })
+}
+
 test('a CSV has no printed pages, so there is no larger view to open', async ({ page }) => {
   await page.goto('/?step=4')
   await showDownload(page)
@@ -278,8 +332,8 @@ test('a CSV has no printed pages, so there is no larger view to open', async ({ 
 test('notes and failing checks stay on the sheet and in the files with their Include boxes unticked', async ({ page }) => {
   // A 240 V water heater on a 12 V bank: three checks fail (parallel strings, fuse, cable) and three notes apply.
   await page.goto('/?step=1')
-  await page.getByRole('button', { name: 'Add Electric water heater' }).click()
-  await page.getByRole('button', { name: 'Step 2: Backup window' }).click()
+  await addAppliance(page, 'Electric water heater')
+  await page.getByRole('button', { name: 'Step 2: Backup hours' }).click()
   await openBatterySettings(page)
   await page.getByRole('button', { name: /^12 V/ }).click()
   await page.getByRole('button', { name: 'Step 4: Your kit' }).click()

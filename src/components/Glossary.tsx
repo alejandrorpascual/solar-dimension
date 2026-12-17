@@ -2,7 +2,7 @@ import { useLocale } from '../hooks/useLocale'
 import { glossaryEntries } from '../i18n'
 import { Fold } from './Fold'
 
-/** The kit's terms in plain words. Closed by default, in the same box as the cable settings so it reads as something that opens. */
+/** The kit's terms in plain words. Closed by default. */
 export function Glossary() {
   const { t } = useLocale()
   return (
