@@ -8,6 +8,8 @@
   --fill-deep: #C2D3A3;
   /* The spec sheet: its pages, the margins drawn over them and the fade of its thumbnail. White, as it prints. */
   --paper: #FFFFFF;
+  /* Google's sign-in button: its brand asks for a white face, whatever the page tone. */
+  --google-surface: #FFFFFF;
   --ink: #16291C;
   --ink-press: #0E1D13;
   --muted: #4A5E4C;

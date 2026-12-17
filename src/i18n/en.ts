@@ -98,6 +98,7 @@ export const en: Dictionary = {
     signIn: 'Sign in', signUp: 'Create account', signOut: 'Sign out', email: 'Email', password: 'Password', noAccount: 'No account yet? Create one', haveAccount: 'Already have an account? Sign in', authFailed: 'That did not work. Check the email and password.', signedInAs: 'Signed in as {email}', syncing: 'Syncing your projects…', syncFailed: 'Could not save to your account. Changes are kept on this device.', language: 'Language',
     authExists: 'This email already has an account. Sign in instead.', authTooMany: 'Too many tries. Wait a minute, then try again.', authUnavailable: 'That did not go through. Check your connection and try again.',
     recoverAccess: "Forgot your password? We can't reset it here yet. Write to {email} and we'll help you get back in.",
+    signInWhy: 'An account keeps your projects and your installer quotes.',
     quotesNeedGoogle: 'Uploading quotes needs a Google account. An email account still saves your projects.',
     notFound: 'Page not found', backHome: 'Back to the kit builder', errorTitle: 'Something interrupted the kit builder.', serverError: 'Server error. Reference', reload: 'Reload', updating: 'Loading the latest version…',
     accountUnreachable: 'Could not reach your account. You can keep building the kit; changes stay on this page only.',

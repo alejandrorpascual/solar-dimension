@@ -68,7 +68,7 @@ export type UiKey =
   | 'back' | 'next' | 'buildKit' | 'backToKit' | 'addAppliances'
   | 'continueGoogle' | 'orDivider' | 'googleExists' | 'googleFailed' | 'connectGoogle' | 'signOutFailed'
   | 'signIn' | 'signUp' | 'signOut' | 'email' | 'password' | 'noAccount' | 'haveAccount' | 'authFailed' | 'authExists' | 'authTooMany' | 'authUnavailable' | 'signedInAs' | 'syncing' | 'syncFailed' | 'language'
-  | 'recoverAccess' | 'quotesNeedGoogle'
+  | 'recoverAccess' | 'quotesNeedGoogle' | 'signInWhy'
   | 'notFound' | 'backHome' | 'errorTitle' | 'serverError' | 'reload' | 'updating' | 'accountUnreachable'
   | 'projects' | 'current' | 'quickEdit' | 'done' | 'projectMeta' | 'heaviestMore' | 'bank' | 'inverter' | 'close'
   | 'appliancesOnly' | 'appliancesAndUnits' | 'windowLabel' | 'hoursValueText' | 'hoursValueTextOne' | 'deltaSuffix' | 'hourLess' | 'hourMore' | 'hoursShort' | 'saved' | 'undo' | 'allAppliances'

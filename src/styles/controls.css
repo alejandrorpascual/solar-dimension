@@ -18,7 +18,7 @@
 .btn--onlime:active, .btn--plain:active { background: var(--fill); }
 .btn:disabled, .btn[aria-disabled='true'] { opacity: 0.45; cursor: default; }
 .btn--primary:disabled, .btn--primary[aria-disabled='true'] { background: var(--ink); }
-.btn--google { width: 100%; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--field-line); }
+.btn--google { width: 100%; background: var(--google-surface); box-shadow: inset 0 0 0 1px var(--field-line); }
 .btn--google svg { flex-shrink: 0; }
 /* − and +, and other lone icons. */
 .st, .x { flex-shrink: 0; display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-sm); background: var(--fill); color: var(--ink); }

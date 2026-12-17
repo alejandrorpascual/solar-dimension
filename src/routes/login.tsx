@@ -86,7 +86,10 @@ function LoginPage() {
       <HeaderBar stepper={{ step }} />
       <section className="stage stage--narrow">
         <Link to="/" search={{ step }} className="prose__back"><span aria-hidden="true">←</span>{t.ui.backToKit}</Link>
-        <h1 className="stage__title">{mode === 'up' ? t.ui.signUp : t.ui.signIn}</h1>
+        <div className="step-head">
+          <h1 className="stage__title">{mode === 'up' ? t.ui.signUp : t.ui.signIn}</h1>
+          <p className="step-head__intro">{t.ui.signInWhy}</p>
+        </div>
         {googleEnabled && (
           <>
             <GoogleButton label={t.ui.continueGoogle} step={step} />
