@@ -1,0 +1,81 @@
+/* Step 1: rooms beside the rows, or a select over them where the step has no width for a column. */
+.appliances { display: flex; flex-direction: column; gap: var(--space-6); }
+.listnote { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.listnote > .hint { margin-right: var(--space-2); }
+@media (max-width: 639.98px) { .appliances { gap: var(--space-4); } .listnote > .hint { flex-basis: 100%; } }
+.picker { display: grid; gap: var(--space-3); }
+.picker__main { min-width: 0; display: flex; flex-direction: column; gap: var(--space-5); }
+.find > .rooms-select { flex: 0 1 auto; max-width: 50%; padding-right: var(--space-2); text-overflow: ellipsis; field-sizing: content; }
+.find > .in::placeholder { text-overflow: ellipsis; }
+.rooms { display: none; flex-direction: column; gap: var(--space-1); }
+.room { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); width: 100%; min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); text-align: left; }
+.room:hover { background: var(--surface); }
+.room:active { background: var(--fill); }
+.room--on, .room--on:hover { background: var(--ink); color: var(--on-accent); font-weight: 600; }
+.room__n { font-family: var(--font-mono); font-size: var(--text-xs); }
+@container step (min-width: 680px) {
+  .picker { grid-template-columns: 200px minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+  .rooms { display: flex; position: sticky; top: var(--space-6); }
+  .rooms-select { display: none; }
+}
+/* On a phone the search stays in reach over a long room. */
+@media (max-width: 1023.98px) and (min-height: 480.02px) {
+  html:has(.find) { scroll-padding-top: calc(var(--find-h, 64px) + var(--space-3)); }
+  .find { position: sticky; top: 0; z-index: 5; margin: 0 calc(-1 * var(--page-x)) calc(-1 * var(--space-2)); padding: var(--space-2) var(--page-x); background: var(--ground); }
+}
+.find { display: flex; gap: var(--space-2); }
+.find > .in { flex: 1 1 0; min-width: 0; }
+.list { display: flex; flex-direction: column; gap: var(--space-4); }
+.list__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); }
+.list__title { font-size: var(--text-xl); letter-spacing: -0.01em; }
+.list__sum { text-wrap: balance; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); }
+.list__rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.list__empty { font-size: var(--text-lg); font-weight: 500; }
+.list__group { padding-top: var(--space-4); }
+.list__group:first-child { padding-top: 0; }
+.list__group-title { font-size: var(--text-md); letter-spacing: 0; line-height: 1.5; }
+/* A jump past the list for keyboards: out of sight until Tab lands on it. */
+.skip-link { align-self: flex-start; }
+.skip-link:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* One appliance to a row: on the list is a filled tone, off it an outline of the same tone. */
+.card { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-height: 64px; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border-radius: var(--radius-md); box-shadow: inset 0 0 0 1.5px var(--fill); transition: background-color var(--dur-fast); }
+.card--on { background: var(--surface); box-shadow: none; }
+.card__body { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.card__name { font-size: var(--text-lg); font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.card__spec { font-family: var(--font-mono); font-size: var(--text-2xs); line-height: 1.5; color: var(--muted); }
+@container step (min-width: 340px) { .card__spec > span { white-space: nowrap; } }
+.card__note { font-size: var(--text-sm); font-weight: 500; color: var(--warn-ink); }
+.card .st, .card .x { background: var(--ground); }
+.card .st:hover, .card .x:hover { background: var(--fill); }
+.card .st:active, .card .x:active { background: var(--fill-press); }
+.add { min-height: var(--tap); }
+/* The duty picker takes a line of its own under the name until the row has the width for it. */
+.card > .duty { order: 1; flex: 1 0 100%; }
+@container step (min-width: 600px) {
+  .card { padding-left: var(--space-5); }
+  .card__spec { font-size: var(--text-xs); }
+  .card > .duty { order: 0; flex: 0 1 auto; }
+}
+.qstep { flex-shrink: 0; display: flex; align-items: center; gap: var(--space-1); }
+.stepper-qty__n { width: var(--tap); height: var(--tap); padding: 0; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink); text-align: center; font-family: var(--font-mono); font-size: var(--text-md); font-weight: 500; }
+.stepper-qty__n:hover { border-color: var(--field-line); }
+.stepper-qty__n:focus { outline: var(--focus-ring); outline-offset: 1px; background: var(--ground); }
+/* A native select is as wide as its longest option, which would push a row sideways on a phone: here it never grows past its line. */
+.duty { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; font-size: var(--text-sm); color: var(--muted); }
+.duty__select { min-width: 0; max-width: 100%; min-height: var(--tap); padding: 0 var(--space-3); border: 1px solid var(--field-line); border-radius: var(--radius-sm); background: var(--ground); color: var(--ink); font: inherit; font-size: var(--text-sm); text-overflow: ellipsis; field-sizing: content; }
+.duty--on .duty__select { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 600; }
+@media (pointer: coarse) { .duty__select, .stepper-qty__n { font-size: var(--text-input); } }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+
+/* The form for what no room has. Its row follows the width the fold gives it. */
+.custom-fold .fold__body { container: custom / inline-size; }
+.custom { display: flex; flex-direction: column; gap: var(--space-4); }
+.custom__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); align-items: end; }
+.custom__row > :is(.field--grow, .error, .custom__submit) { grid-column: 1 / -1; }
+.custom__unread-clear { align-self: flex-start; min-height: var(--tap); }
+@container custom (min-width: 480px) {
+  .custom__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .custom--va .custom__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .custom__submit { justify-self: start; }
+}

@@ -6,7 +6,7 @@ import { computeProject } from './project-summary'
 import { compute } from './sizing'
 import {
   addCustom, addProject, clampHours, clearAppliances, currentProject, deleteProject, duplicateProject, initialStore, parseQty, patchCurrent, patchProject,
-  exampleItemsLeft, hasSameLoads, isSampleList, nameFirstProject, numberedName, rekeySeed, removeCustom, removeUnreadCustom, restoreProject, selectProject, setDutyIn, setElectricalIn, setHoursIn, setQty, setQtyIn,
+  hasSameLoads, isSampleList, nameFirstProject, numberedName, rekeySeed, removeCustom, removeUnreadCustom, restoreExample, restoreProject, selectProject, setDutyIn, setElectricalIn, setHoursIn, setQty, setQtyIn,
   renameProject, setSolarIn, takenLoadIds, unreadCustomCount, withSetAside, withSolarPanels, withSolarRoof, withSolarSun,
 } from './store'
 import { DEFAULT_ELECTRICAL, PROJECT_NAME_MAX, ProjectSchema, StoreSchema, type Project, type Store } from './schema'
@@ -617,12 +617,19 @@ describe('the example list', () => {
   })
 })
 
-describe('exampleItemsLeft', () => {
-  test('counts the example appliances still at their example quantity', () => {
-    const store = initialStore()
-    expect(exampleItemsLeft(currentProject(store))).toBe(6)
-    expect(exampleItemsLeft(currentProject(setQty(store, 'fridge', 2)))).toBe(5)
-    expect(exampleItemsLeft(currentProject(setQty(store, 'microwave', 1)))).toBe(6)
-    expect(exampleItemsLeft(currentProject(clearAppliances(store)))).toBe(0)
+describe('restoreExample', () => {
+  test('puts the example list back over an emptied or changed one, at its own quantities and typical running time', () => {
+    const changed = setDutyIn(setQty(initialStore(), 'fridge', 3), initialStore().currentId, 'fridge', 1)
+    for (const store of [changed, clearAppliances(initialStore())]) {
+      expect(isSampleList(currentProject(store))).toBe(false)
+      expect(isSampleList(currentProject(restoreExample(store)))).toBe(true)
+    }
+  })
+
+  test('keeps the name, the hours and the custom appliances of the open project', () => {
+    const own = addCustom(patchCurrent(initialStore(), { hours: 24 }), { id: 'custom1', name: 'Kiln', watts: 900, surge: 900, duty: 1, note: '' })
+    const restored = currentProject(restoreExample(own))
+    expect(restored.hours).toBe(24)
+    expect(restored.custom.map((c) => c.name)).toEqual(['Kiln'])
   })
 })

@@ -3,10 +3,13 @@ import { useId, type ReactNode } from 'react'
 
 interface Props {
   title: string
-  /** The values in effect, said on the closed line so the box need not be opened to read them. */
+  /** The values in effect, said under the name so the fold need not be opened to read them. */
   values?: ReactNode
-  /** Extra classes beside `elec`, the box every fold in the builder shares. */
+  /** Extra classes beside `fold`, the box every fold in the builder shares. */
   className?: string
+  /** For a fold the page also opens itself; left out, the reader alone opens and closes it. */
+  isOpen?: boolean
+  onToggle?: (isOpen: boolean) => void
   children: ReactNode
 }
 
@@ -15,16 +18,18 @@ interface Props {
  * The name is plain text named onto the box (aria-labelledby): a heading inside <summary> is flattened by its button
  * role in VoiceOver and Safari, so it never reached heading navigation anyway.
  */
-export function Fold({ title, values, className, children }: Props) {
+export function Fold({ title, values, className, isOpen, onToggle, children }: Props) {
   const titleId = useId()
   return (
-    <details className={className ? `elec ${className}` : 'elec'} aria-labelledby={titleId}>
-      <summary className="elec__summary">
-        <span className="elec__title" id={titleId}>{title}</span>
-        {values !== undefined && <span className="num elec__values">{values}</span>}
-        <ChevronDown size={16} aria-hidden="true" className="elec__chev" />
+    <details className={className ? `fold ${className}` : 'fold'} aria-labelledby={titleId} open={isOpen} onToggle={(e) => onToggle?.(e.currentTarget.open)}>
+      <summary className="fold__line">
+        <span className="fold__text">
+          <span className="fold__title" id={titleId}>{title}</span>
+          {values !== undefined && <span className="fold__values">{values}</span>}
+        </span>
+        <ChevronDown size={20} aria-hidden="true" className="fold__chev" />
       </summary>
-      {children}
+      <div className="fold__body">{children}</div>
     </details>
   )
 }

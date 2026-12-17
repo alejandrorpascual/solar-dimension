@@ -1,5 +1,4 @@
 import { Check } from 'lucide-react'
-import { Fragment } from 'react'
 import { useLocale } from '../hooks/useLocale'
 import { tr } from '../i18n'
 import { stepStates, type Step, type StepState } from '../lib/steps'
@@ -23,8 +22,7 @@ interface NavigableProps {
 
 export type StepperProps = DisplayOnlyProps | NavigableProps
 
-const dotClass = ({ isCurrent, isDone, isLocked }: StepState): string =>
-  `dot${isCurrent ? ' dot--cur' : isDone ? ' dot--done' : ''}${isLocked ? ' dot--locked' : ''}`
+const pillClass = ({ isCurrent, isDone }: StepState): string => `stepper__btn${isCurrent ? ' stepper__btn--cur' : isDone ? ' stepper__btn--done' : ''}`
 
 export function Stepper(props: StepperProps) {
   const { t } = useLocale()
@@ -32,29 +30,29 @@ export function Stepper(props: StepperProps) {
   const { onGo } = props
   // Display only: no step can be clicked, so none is drawn as locked.
   const hasAppliances = props.onGo ? props.hasAppliances : true
-  const states = stepStates(props.step, hasAppliances)
   return (
-    <nav aria-label={t.ui.steps} className="stepper">
-      {states.map((state, i) => {
-        const { step, isCurrent, isDone, isLocked, isReached } = state
-        return (
-          <Fragment key={step}>
-            {i > 0 && <div className={`stepper__line${isReached ? ' stepper__line--on' : ''}`} aria-hidden="true" />}
-            <button
-              type="button"
-              className="stepper__btn"
-              aria-current={isCurrent ? 'step' : undefined}
-              aria-label={tr(t, 'stepGo', { n: step, label: labels[step] })}
-              title={isLocked ? t.ui.stepLocked : undefined}
-              disabled={isLocked || !onGo}
-              onClick={() => { if (!isCurrent) onGo?.(step) }}
-            >
-              <span className={dotClass(state)} aria-hidden="true">{isDone ? <Check size={16} strokeWidth={3} /> : step}</span>
-              <span className={`step-label${isCurrent || isDone ? ' step-label--on' : ''}`} aria-hidden="true">{labels[step]}</span>
-            </button>
-          </Fragment>
-        )
-      })}
+    <nav aria-label={t.ui.steps}>
+      <ol className="stepper">
+        {stepStates(props.step, hasAppliances).map((state) => {
+          const { step, isCurrent, isDone, isLocked } = state
+          return (
+            <li key={step}>
+              <button
+                type="button"
+                className={pillClass(state)}
+                aria-current={isCurrent ? 'step' : undefined}
+                aria-label={tr(t, 'stepGo', { n: step, label: labels[step] })}
+                title={isLocked ? t.ui.stepLocked : undefined}
+                disabled={isLocked || !onGo}
+                onClick={() => { if (!isCurrent) onGo?.(step) }}
+              >
+                <span className="stepper__n" aria-hidden="true">{isDone ? <Check size={14} strokeWidth={3} /> : step}</span>
+                <span className="stepper__label" aria-hidden="true">{labels[step]}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
     </nav>
   )
 }

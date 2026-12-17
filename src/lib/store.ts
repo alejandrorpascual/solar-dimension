@@ -85,18 +85,17 @@ export function withSetAside(store: Store, setAside: readonly Project[], isOwn: 
   return { ...store, projects, currentId }
 }
 
-/** Whether a project still holds exactly the example list every new project starts with, unedited. */
+/** Whether a project's list is the example's: the same appliances at the same quantities and duties. Custom appliances it has but does not count do not matter. */
 export function isSampleList(p: Project): boolean {
   const added = Object.entries(p.qty).filter(([, n]) => n > 0)
-  return p.custom.length === 0
-    && Object.keys(p.dutyOverrides).length === 0
+  return Object.keys(p.dutyOverrides).length === 0
     && added.length === Object.keys(DEFAULT_QTY).length
     && added.every(([id, n]) => DEFAULT_QTY[id] === n)
 }
 
-/** How many of the example list's appliances the project still has at their example quantity. */
-export function exampleItemsLeft(p: Project): number {
-  return Object.entries(DEFAULT_QTY).filter(([id, n]) => p.qty[id] === n).length
+/** The open project with the example list in place of its own. Its custom appliances stay in the catalog, at none. */
+export function restoreExample(store: Store): Store {
+  return patchCurrent(store, { qty: { ...DEFAULT_QTY }, dutyOverrides: {} })
 }
 
 /** The open project with no appliances, to start a list of one's own. */

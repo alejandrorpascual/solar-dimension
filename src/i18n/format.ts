@@ -42,8 +42,12 @@ export function cssPercent(share: number): string {
 export function fmtDate(d: Date, locale: Locale): string {
   return d.toLocaleDateString(TAGS[locale], { day: 'numeric', month: 'short', year: 'numeric' })
 }
+/** Hours to one decimal without a unit: "16.6", "20". The word or letter for hours is the caller's. */
+export function fmtHoursNumber(h: number, locale: Locale): string {
+  return (Math.round(h * 10) / 10).toLocaleString(TAGS[locale])
+}
 export function fmtHours(h: number, locale: Locale): string {
-  return `${(Math.round(h * 10) / 10).toLocaleString(TAGS[locale])} h`
+  return `${fmtHoursNumber(h, locale)} h`
 }
 
 /**

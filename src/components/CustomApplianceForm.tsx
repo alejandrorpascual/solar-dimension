@@ -5,7 +5,7 @@ import { fmtInt } from '../i18n/format'
 import { MAX_APPLIANCE_SURGE, MAX_APPLIANCE_WATTS } from '../lib/catalog'
 import { CUSTOM_DUTY_MIN_PCT, CUSTOM_NAME_MAX, EMPTY_FORM, parseCustom, type CustomError, type CustomForm } from '../lib/custom'
 import type { Store } from '../lib/schema'
-import { addCustom, currentProject, removeUnreadCustom, takenLoadIds, unreadCustomCount } from '../lib/store'
+import { addCustom, currentProject, takenLoadIds } from '../lib/store'
 
 type FieldKey = 'name' | 'watts' | 'volts' | 'amps' | 'surge' | 'duty'
 /** Digits grouped by "." or ",", as parseCustom questions them: which of the two fields holds them. */
@@ -46,7 +46,6 @@ export function CustomApplianceForm({ store, commit, onAdded }: { store: Store; 
   const set = (patch: Partial<CustomForm>) => { setForm({ ...form, ...patch }); setError(null) }
 
   const project = currentProject(store)
-  const unread = unreadCustomCount(project)
 
   function submit() {
     const res = parseCustom(form, takenLoadIds(project))
@@ -67,38 +66,24 @@ export function CustomApplianceForm({ store, commit, onAdded }: { store: Store; 
   /** The error's link to the field it is about. */
   const invalid = (field: FieldKey) => (field === badField ? { 'aria-invalid': true, 'aria-describedby': errorId } : {})
   return (
-    <form ref={formRef} className={`custom${isVa ? ' custom--va' : ''}`} noValidate aria-labelledby={`${id}-title`} onSubmit={(e) => { e.preventDefault(); submit() }}>
-      <div className="custom__head">
-        <div>
-          <h2 id={`${id}-title`} className="custom__title">{t.ui.customTitle}</h2>
-          <div className="muted custom__hint">{t.ui.customHelp}</div>
-        </div>
-        <div className="custom__modes" role="group" aria-label={t.ui.powerEntry}>
-          <button type="button" className={`seg${!isVa ? ' seg--on' : ''}`} aria-pressed={!isVa} onClick={() => set({ mode: 'watts' })}>{t.ui.watts}</button>
-          <button type="button" className={`seg${isVa ? ' seg--on' : ''}`} aria-pressed={isVa} onClick={() => set({ mode: 'va' })}>{t.ui.voltsAmps}</button>
-        </div>
+    <form ref={formRef} className={`custom${isVa ? ' custom--va' : ''}`} noValidate aria-label={t.ui.customTitle} onSubmit={(e) => { e.preventDefault(); submit() }}>
+      <div className="seg-row" role="group" aria-label={t.ui.powerEntry}>
+        <button type="button" className={`chip chip--sm${!isVa ? ' chip--on' : ''}`} aria-pressed={!isVa} onClick={() => set({ mode: 'watts' })}>{t.ui.watts}</button>
+        <button type="button" className={`chip chip--sm${isVa ? ' chip--on' : ''}`} aria-pressed={isVa} onClick={() => set({ mode: 'va' })}>{t.ui.voltsAmps}</button>
       </div>
-      {unread > 0 && (
-        <div className="warn custom__unread" role="status">
-          <span>{tr(t, unread === 1 ? 'customUnreadOne' : 'customUnreadMany', { count: unread })}</span>
-          <button type="button" className="custom__unread-clear" onClick={() => commit(removeUnreadCustom(store))}>
-            {unread === 1 ? t.ui.customUnreadClearOne : t.ui.customUnreadClearMany}
-          </button>
-        </div>
-      )}
       <div className="custom__row">
-        <label className="field field--grow"><span className="lab">{t.ui.name}</span><input ref={nameRef} className="in" type="text" maxLength={CUSTOM_NAME_MAX} value={form.name} onChange={(e) => set({ name: e.target.value })} {...invalid('name')} /></label>
+        <label className="field field--grow"><span className="field__label">{t.ui.name}</span><input ref={nameRef} className="in" type="text" maxLength={CUSTOM_NAME_MAX} value={form.name} onChange={(e) => set({ name: e.target.value })} {...invalid('name')} /></label>
         {isVa ? (
           <>
-            <label className="field"><span className="lab">{t.ui.volts}</span><input className="in" type="number" min="0" placeholder="230" value={form.volts} onChange={(e) => set({ volts: e.target.value })} {...invalid('volts')} /></label>
-            <label className="field"><span className="lab">{t.ui.amps}</span><input className="in" type="number" min="0" step="0.1" placeholder="3.5" value={form.amps} onChange={(e) => set({ amps: e.target.value })} {...invalid('amps')} /></label>
+            <label className="field"><span className="field__label">{t.ui.volts}</span><input className="in" type="number" min="0" placeholder="230" value={form.volts} onChange={(e) => set({ volts: e.target.value })} {...invalid('volts')} /></label>
+            <label className="field"><span className="field__label">{t.ui.amps}</span><input className="in" type="number" min="0" step="0.1" placeholder="3.5" value={form.amps} onChange={(e) => set({ amps: e.target.value })} {...invalid('amps')} /></label>
           </>
         ) : (
-          <label className="field"><span className="lab">{t.ui.runningW}</span><input className="in" type="number" min="0" placeholder="750" value={form.watts} onChange={(e) => set({ watts: e.target.value })} {...invalid('watts')} /></label>
+          <label className="field"><span className="field__label">{t.ui.runningW}</span><input className="in" type="number" min="0" placeholder="750" value={form.watts} onChange={(e) => set({ watts: e.target.value })} {...invalid('watts')} /></label>
         )}
-        <label className="field field--surge"><span className="lab">{t.ui.surgeOptional}</span><input className="in" type="number" min="0" placeholder={t.ui.sameAsRunning} value={form.surge} onChange={(e) => set({ surge: e.target.value })} {...invalid('surge')} /></label>
-        <label className="field"><span className="lab">{t.ui.dutyPctLabel}</span><input className="in" type="number" min={CUSTOM_DUTY_MIN_PCT} max="100" placeholder="100" value={form.dutyPct} onChange={(e) => set({ dutyPct: e.target.value })} {...invalid('duty')} /></label>
-        {/* In the row, so on a phone it sits between the fields and Add; components.css puts it under the row when wider. */}
+        <label className="field field--surge"><span className="field__label">{t.ui.surgeOptional}</span><input className="in" type="number" min="0" placeholder={t.ui.sameAsRunning} value={form.surge} onChange={(e) => set({ surge: e.target.value })} {...invalid('surge')} /></label>
+        <label className="field"><span className="field__label">{t.ui.dutyPctLabel}</span><input className="in" type="number" min={CUSTOM_DUTY_MIN_PCT} max="100" placeholder="100" value={form.dutyPct} onChange={(e) => set({ dutyPct: e.target.value })} {...invalid('duty')} /></label>
+        {/* In the row, so on a phone it sits between the fields and Add; appliances.css puts it under the row when wider. */}
         {error && <div id={errorId} className="error" role="alert">{tr(t, error, { max: CUSTOM_NAME_MAX, min: CUSTOM_DUTY_MIN_PCT, maxW: fmtInt(MAX_APPLIANCE_WATTS, locale), maxSurge: fmtInt(MAX_APPLIANCE_SURGE, locale) })}</div>}
         <button type="submit" className="btn btn--primary custom__submit">{t.ui.addAppliance}</button>
       </div>

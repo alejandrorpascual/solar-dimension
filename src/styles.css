@@ -1,6 +1,12 @@
 @import './styles/tokens.css';
 @import './styles/base.css';
-@import './styles/components.css';
+@import './styles/shell.css';
+@import './styles/controls.css';
+@import './styles/menus.css';
+@import './styles/krail.css';
+@import './styles/appliances.css';
+@import './styles/backup.css';
 @import './styles/solar.css';
+@import './styles/kit.css';
 @import './styles/rail.css';
 @import './styles/quotes.css';

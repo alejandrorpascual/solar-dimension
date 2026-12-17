@@ -1,0 +1,47 @@
+/* The kit so far: the one lime surface, so the answer is the first thing seen. Beside the page from 1024px. Under that
+   it follows the step, or on the kit step sits inside it, right under the edits that move its figures. */
+.krail__box { padding: var(--space-4); border-radius: var(--radius-lg); background: var(--lime); }
+.krail__title, .krail__rows dt, .krail__locked, .meter__line, .meter__asked, .meter__range { color: var(--lime-ink); }
+.meter { margin-top: var(--space-3); padding: var(--space-5); border-radius: var(--radius-md); background-color: var(--lime-meter); background-image: radial-gradient(var(--lime-line) 1px, transparent 1px); background-size: 8px 8px; }
+.meter__top { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+.rtf { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
+.rtf__n { font-family: var(--font-mono); font-size: var(--text-hero); font-weight: 500; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rtf__u { font-size: var(--text-xl); font-weight: 500; }
+.meter__line { margin-top: var(--space-2); }
+.meter__line--short { display: inline-block; padding: var(--space-1) var(--space-2); border-radius: var(--radius-xs); background: var(--warn-bg); color: var(--warn-ink); }
+.meter__bar { position: relative; height: 8px; margin-top: var(--space-5); border-radius: 999px; background: var(--lime-line); }
+.meter__fill { position: absolute; inset: 0; border-radius: 999px; background: var(--ink); transform-origin: left; transition: transform var(--dur-roll) var(--ease-out); }
+/* Twice the hours asked for is the whole bar, so what was asked for is always its middle. */
+.meter__tick { position: absolute; left: calc(50% - 1px); top: -5px; width: 2px; height: 18px; background: var(--lime-ink); box-shadow: 0 0 0 1px var(--lime-meter); }
+.meter__asked { margin-top: var(--space-2); font-size: var(--text-xs); text-align: center; }
+.meter__range { margin-top: var(--space-3); font-size: var(--text-sm); }
+.meter__empty { font-size: var(--text-2xl); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
+.krail__rows { display: grid; gap: var(--space-2); margin: var(--space-5) 0 0; }
+.krail__row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-4); }
+.krail__row dt, .krail__row dd { white-space: nowrap; }
+.krail__row dd { margin: 0 0 0 auto; font-family: var(--font-mono); font-size: var(--text-md); letter-spacing: -0.02em; }
+.delta { padding: 0 var(--space-2); border-radius: var(--radius-xs); background: var(--ground); font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 500; color: var(--ink); }
+.krail__row .delta { margin-right: var(--space-2); }
+.krail .attn { margin-top: var(--space-3); }
+.krail__locked { margin-top: var(--space-2); font-size: var(--text-sm); }
+.actions { display: flex; gap: var(--space-2); }
+.actions .btn--primary { flex: 1 1 0; }
+.krail .actions { margin-top: var(--space-6); }
+@media (max-width: 1023.98px) {
+  .krail .actions, .krail__locked { display: none; }
+  .cols:has(.krail--inline) > .krail--side { display: none; }
+  .rtf__n { font-size: 44px; }
+  /* A tablet has the width for the meter and the figures side by side. */
+  @media (min-width: 640px) {
+    .krail__box { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-8); padding: var(--space-6); }
+    .krail__title { grid-column: 1 / -1; }
+    .krail .attn { grid-column: 1; grid-row: 3; justify-self: start; }
+    .krail__rows { grid-column: 2; grid-row: 2 / span 2; align-content: start; margin-top: var(--space-3); }
+  }
+}
+@media (min-width: 1024px) {
+  .krail--inline { display: none; }
+  .krail--side { position: sticky; top: var(--space-6); }
+  .krail__box { max-height: calc(100dvh - 2 * var(--space-6)); overflow-y: auto; padding: var(--space-6); }
+}
+@media (prefers-reduced-motion: reduce) { .meter__fill { transition: none; } }

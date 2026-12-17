@@ -41,13 +41,13 @@ export function ChecksList({ checks, t }: { checks: readonly KitCheck[]; t: Dict
     <section className="checks" aria-label={t.ui.checks} id={CHECKS_ID} tabIndex={-1}>
       {isAllPass ? (
         <Fold title={t.ui.checks} values={tr(t, 'checksAllPass', { count: checks.length })}>
-          <div className="checks__fold"><CheckRows checks={checks} t={t} /></div>
+          <CheckRows checks={checks} t={t} />
         </Fold>
       ) : (
-        <>
-          <h2 className="lab">{t.ui.checks}</h2>
+        <div className="tile-card">
+          <h2 className="list__title">{t.ui.checks}</h2>
           <CheckRows checks={checks} t={t} />
-        </>
+        </div>
       )}
     </section>
   )

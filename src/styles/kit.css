@@ -1,0 +1,97 @@
+/* Step 4: the edits, the battery, the parts and whether they pass. */
+.kit { display: flex; flex-direction: column; gap: var(--space-8); }
+.qedit__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.qedit__chev { transition: transform var(--dur-base); }
+.qedit__toggle[aria-expanded='true'] .qedit__chev { transform: rotate(180deg); }
+.qedit__window { display: flex; align-items: center; min-height: var(--tap); padding-left: var(--space-4); border-radius: 999px; background: var(--fill); }
+.qedit__window-label { margin-right: var(--space-1); font-weight: 500; line-height: 1; }
+.qedit__hour { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--ink); }
+.qedit__hour:hover:not(:disabled) { background: var(--fill-press); }
+.qedit__hour:disabled { color: var(--faint); cursor: default; }
+.qedit__hours { min-width: var(--tap); text-align: center; font-family: var(--font-mono); font-size: var(--text-sm); font-weight: 500; }
+.qedit__status { display: flex; align-items: center; gap: var(--space-2); padding-left: var(--space-2); font-size: var(--text-sm); color: var(--muted); }
+.qedit__panel { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-4); border-radius: var(--radius-md); background: var(--surface); animation: drop-in var(--dur-base) var(--ease-out); }
+.qedit__group { display: flex; flex-direction: column; gap: var(--space-2); }
+.qedit__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+/* The name and the quantity share a line; a cycling appliance's duty goes under them, or between them where there is width. */
+.qedit__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-height: 60px; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border-radius: var(--radius-sm); background: var(--ground); }
+.qedit__name { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.qedit__title { font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.qedit__watts { font-family: var(--font-mono); font-size: var(--text-2xs); color: var(--muted); }
+.qedit__row > .duty { order: 1; flex: 1 0 100%; }
+@container step (min-width: 600px) { .qedit__row > .duty { order: 0; flex: 0 1 auto; } }
+.qedit__add { position: relative; }
+.qedit__search { padding-left: var(--space-10); }
+.qedit__search-icon { position: absolute; left: var(--space-4); top: 16px; color: var(--muted); pointer-events: none; }
+.qedit__sugs { display: flex; flex-direction: column; margin-top: var(--space-2); padding: var(--space-2); border-radius: var(--radius-md); background: var(--ground); box-shadow: var(--shadow-pop); }
+.qedit__sug { display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: transparent; text-align: left; }
+.qedit__sug:hover { background: var(--surface); }
+.qedit__sug:focus-visible { outline-offset: -2px; }
+.qedit__sug-name { flex: 1 1 0; font-weight: 500; }
+.qedit__sug-add { font-weight: 600; color: var(--link); }
+.qedit__none { padding: var(--space-3); font-size: var(--text-sm); }
+.qedit__all { align-self: flex-start; margin: calc(-1 * var(--space-3)) 0; }
+@media (min-width: 1024px) and (pointer: fine) {
+  .qedit__window { min-height: 40px; }
+  .qedit__hour { width: 40px; height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qedit__panel { animation: none; }
+  .qedit__chev { transition: none; }
+}
+
+/* Parts. A table whose rows are laid out as cards: on a phone the name over its specification with the quantity at the right. */
+.parts { display: flex; flex-direction: column; gap: var(--space-3); }
+.parts__table, .parts__table thead, .parts__table tbody { display: block; }
+.parts__table th, .parts__table td { display: block; padding: 0; text-align: left; font-weight: 400; }
+.parts__table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); }
+.parts__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.parts__table tbody { display: flex; flex-direction: column; gap: var(--space-2); }
+.parts__table tbody + tbody { margin-top: var(--space-6); }
+.parts__table .parts__group { display: block; padding: var(--space-2) var(--space-4) 0; }
+.parts__group-title { display: block; font-weight: 600; }
+.part { padding: var(--space-4); border-radius: var(--radius-md); background: var(--surface); }
+.parts__table .part__name { font-size: var(--text-lg); font-weight: 500; line-height: 1.3; }
+.part__body { grid-column: 1 / -1; min-width: 0; }
+.part__note { margin-top: 2px; font-size: var(--text-sm); color: var(--muted); }
+.parts__table .part__qty { grid-area: 1 / 2; font-family: var(--font-mono); font-size: var(--text-lg); font-weight: 500; line-height: 1.3; white-space: nowrap; }
+.part__qty > span { color: var(--muted); }
+@container step (min-width: 600px) {
+  .parts__table tr { grid-template-columns: minmax(150px, 3fr) minmax(0, 6fr) 64px; align-items: baseline; gap: var(--space-4); }
+  .parts__table thead { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  .parts__table thead tr { padding: 0 var(--space-5) var(--space-2); }
+  .parts__table thead th { font-weight: 600; }
+  .parts__table .parts__group { padding: var(--space-2) var(--space-5) 0; }
+  .parts__group-title { display: inline; margin-right: var(--space-2); }
+  .part { padding: var(--space-4) var(--space-5); }
+  .part__body { grid-column: auto; }
+  .parts__table .part__qty { grid-area: auto; }
+  .parts__table :is(.part__qty, .parts__col-qty) { text-align: right; }
+}
+/* What the kit is, right under the parts it qualifies. */
+.estimate { padding: var(--space-5) var(--space-6); border-radius: var(--radius-md); box-shadow: inset 0 0 0 1.5px var(--fill); font-size: var(--text-sm); color: var(--muted); }
+
+/* The engineering checks: a mark, the check's name, and the line that says what passed or what to fix. */
+.checks { scroll-margin-top: var(--space-4); border-radius: var(--radius-md); }
+.checks:focus { outline: none; }
+.checks:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.checks__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.checks > .tile-card { gap: var(--space-4); }
+.check { display: flex; gap: var(--space-3); }
+.check__body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.check__name { font-weight: 500; }
+.check__line { font-size: var(--text-sm); color: var(--muted); }
+.check--warn .check__line { color: var(--warn-ink); }
+.cmark { flex-shrink: 0; display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 999px; }
+.cmark--pass { background: var(--fill); color: var(--success); }
+.cmark--warn { background: var(--warn-bg); color: var(--warn-ink); }
+/* "2 checks need attention": leads to the checks. The ::before reaches above and below it, a 44px hit area. */
+.attn { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); max-width: 100%; min-height: 28px; padding: 0 var(--space-3); border: 0; border-radius: 999px; background: var(--warn-bg); color: var(--warn-ink); font-size: var(--text-sm); font-weight: 600; text-align: left; }
+.attn::before { content: ''; position: absolute; inset: calc(-1 * var(--space-2)) 0; }
+.attn svg { flex-shrink: 0; }
+.attn:hover .attn__t { text-decoration: underline; text-underline-offset: 2px; }
+/* The glossary's terms take two columns where there is width. */
+.gloss__list { display: grid; gap: var(--space-4) var(--space-8); margin: 0; }
+.gloss__list dt { font-weight: 500; }
+.gloss__list dd { margin: 2px 0 0; font-size: var(--text-sm); }
+@container step (min-width: 600px) { .gloss__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

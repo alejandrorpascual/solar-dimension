@@ -44,7 +44,7 @@ describe('stylesheets', () => {
     const hover = base.match(/:where\(([^)]*)\)\s*\{[^}]*transition:[^}]*var\(--dur-fast\)/)
     const ring = base.match(/:where\(([^)]*)\):focus-visible\s*\{[^}]*outline: var\(--focus-ring\)/)
     const tokens = sheets.find((s) => s.file === 'tokens.css')?.css ?? ''
-    expect(tokens).toMatch(/--focus-ring: 2px solid var\(--accent\);/)
+    expect(tokens).toMatch(/--focus-ring: 2px solid var\(--link\);/)
     for (const selector of ['a', '.btn', '.chip']) expect(hover?.[1].split(/,\s*/)).toContain(selector)
     for (const selector of ['a', 'button', 'select', '.chip']) expect(ring?.[1].split(/,\s*/)).toContain(selector)
     const solar = sheets.find((s) => s.file === 'solar.css')?.css ?? ''

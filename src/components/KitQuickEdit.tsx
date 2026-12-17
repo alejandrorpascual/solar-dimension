@@ -1,4 +1,4 @@
-import { ChevronDown, ListChecks, Minus, Plus, Search } from 'lucide-react'
+import { Check, ChevronDown, Minus, Plus, Search } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useCatalog } from '../hooks/useCatalog'
 import { useLocale } from '../hooks/useLocale'
@@ -17,9 +17,10 @@ const PANEL_SHOWN_PX = 170
 /** Space left above the search field when its results bring it up. */
 const SEARCH_TOP_GAP_PX = 8
 const rowsOf = (panel: HTMLElement | null): Element[] => [...(panel?.querySelectorAll('.qedit__row') ?? [])]
-/** Where the screen stops being usable: the sticky footer's top, or the on-screen keyboard's when that sits higher. */
+/** Where the screen stops being usable: the top of the bar at its foot where there is one, or the on-screen keyboard's when that sits higher. */
 function usableBottom(): number {
-  const footerTop = document.querySelector('.footer')?.getBoundingClientRect().top ?? window.innerHeight
+  const footer = document.querySelector('.footer')?.getBoundingClientRect()
+  const footerTop = footer && footer.height > 0 ? footer.top : window.innerHeight
   const view = window.visualViewport
   return view ? Math.min(footerTop, view.offsetTop + view.height) : footerTop
 }
@@ -30,18 +31,18 @@ function scrollDownBy(px: number): void {
 
 interface BarProps {
   project: Project
-  result: SizingResult
   /** True once a quick edit changed the kit; shows "Saved" and Undo. */
   isDirty: boolean
   isOpen: boolean
   panelId: string
   onToggle: () => void
   onHours: (hours: number) => void
+  onPanels: () => void
   onUndo: () => void
 }
 
-/** The kit's edit bar: the toggle for the appliance list, the backup window stepper, and Undo. */
-export function KitQuickEditBar({ project, result, isDirty, isOpen, panelId, onToggle, onHours, onUndo }: BarProps) {
+/** The kit's edits: the toggle for the appliance list, the backup hours, the way to the panels, and Undo. */
+export function KitQuickEditBar({ project, isDirty, isOpen, panelId, onToggle, onHours, onPanels, onUndo }: BarProps) {
   const { t } = useLocale()
   const toggleRef = useRef<HTMLButtonElement>(null)
   // Undo takes its own button away: focus goes to the list it just put back.
@@ -50,31 +51,28 @@ export function KitQuickEditBar({ project, result, isDirty, isOpen, panelId, onT
     onUndo()
   }
   return (
-    <div className="qedit">
-      <div className="qedit__bar">
-        <button ref={toggleRef} type="button" className={`chip qedit__toggle${isOpen ? ' chip--on' : ''}`} aria-expanded={isOpen} aria-controls={panelId} onClick={onToggle}>
-          <ListChecks size={16} aria-hidden="true" />
-          {tr(t, 'appliancesCount', { count: result.items.length })}
-          <ChevronDown size={14} aria-hidden="true" className="qedit__chev" />
+    <div className="qedit__bar">
+      <button ref={toggleRef} type="button" className={`chip qedit__toggle${isOpen ? ' chip--on' : ''}`} aria-expanded={isOpen} aria-controls={isOpen ? panelId : undefined} onClick={onToggle}>
+        {t.ui.changeAppliances}
+        <ChevronDown size={14} aria-hidden="true" className="qedit__chev" />
+      </button>
+      <button type="button" className="chip" onClick={onPanels}>{t.ui.changePanels}</button>
+      <div className="qedit__window" role="group" aria-label={t.ui.windowLabel}>
+        <span className="qedit__window-label" aria-hidden="true">{t.ui.windowLabel}</span>
+        <button type="button" className="qedit__hour" aria-label={t.ui.hourLess} disabled={project.hours <= HOURS_MIN} onClick={() => onHours(project.hours - 1)}>
+          <Minus size={14} aria-hidden="true" />
         </button>
-        <div className="qedit__window" role="group" aria-label={t.ui.windowLabel}>
-          {/* The group's name says it in full; a phone shows the short word, so the bar keeps one row there (rail.css). */}
-          <span className="qedit__window-label" aria-hidden="true"><span className="qedit__window-long">{t.ui.windowLabel}</span><span className="qedit__window-short">{t.ui.windowLabelShort}</span></span>
-          <button type="button" className="qedit__hour" aria-label={t.ui.hourLess} disabled={project.hours <= HOURS_MIN} onClick={() => onHours(project.hours - 1)}>
-            <Minus size={14} aria-hidden="true" />
-          </button>
-          <output className="num qedit__hours" aria-live="polite">{tr(t, 'hoursShort', { hours: project.hours })}</output>
-          <button type="button" className="qedit__hour" aria-label={t.ui.hourMore} disabled={project.hours >= HOURS_MAX} onClick={() => onHours(project.hours + 1)}>
-            <Plus size={14} aria-hidden="true" />
-          </button>
-        </div>
-        {isDirty && (
-          <div className="qedit__status" role="status">
-            <span className="qedit__dot" aria-hidden="true" />{t.ui.saved}
-            <button type="button" className="linkbtn qedit__undo" onClick={undo}>{t.ui.undo}</button>
-          </div>
-        )}
+        <output className="qedit__hours" aria-live="polite">{tr(t, 'hoursShort', { hours: project.hours })}</output>
+        <button type="button" className="qedit__hour" aria-label={t.ui.hourMore} disabled={project.hours >= HOURS_MAX} onClick={() => onHours(project.hours + 1)}>
+          <Plus size={14} aria-hidden="true" />
+        </button>
       </div>
+      {isDirty && (
+        <div className="qedit__status" role="status">
+          <Check size={16} aria-hidden="true" />{t.ui.saved}
+          <button type="button" className="linkbtn" onClick={undo}>{t.ui.undo}</button>
+        </div>
+      )}
     </div>
   )
 }
@@ -89,7 +87,7 @@ interface PanelProps {
   onAllAppliances: () => void
 }
 
-/** The appliance list the bar opens. It sits under the kit's figures, so what an edit changes stays on screen. */
+/** The appliance list the bar opens. The kit's figures stay beside it, or in the bar at the foot of a narrow screen. */
 export function KitQuickEditPanel({ id, project, result, onQty, onDuty, onAllAppliances }: PanelProps) {
   const { t, locale } = useLocale()
   const appliances = useCatalog()
@@ -121,13 +119,13 @@ export function KitQuickEditPanel({ id, project, result, onQty, onDuty, onAllApp
     if (n <= 0) removedRow.current = rowsOf(panelRef.current).findIndex((row) => row.contains(document.activeElement))
     onQty(itemId, n)
   }
-  // Opened under the figures, the list can start right at the footer: bring its first row up, leaving the figures in view.
+  // Opened under the figures, the list can start right at the foot of the screen: bring its first row up, leaving the figures in view.
   useEffect(() => {
     const top = panelRef.current?.getBoundingClientRect().top ?? 0
     const hiddenPx = top + PANEL_SHOWN_PX - usableBottom()
     if (hiddenPx > 0) scrollDownBy(hiddenPx)
   }, [])
-  // Results open under the field: bring them up over the footer and the keyboard, without taking the field off screen.
+  // Results open under the field: bring them up over the bar and the keyboard, without taking the field off screen.
   const hasQuery = query.trim() !== ''
   useEffect(() => {
     if (!hasQuery) return

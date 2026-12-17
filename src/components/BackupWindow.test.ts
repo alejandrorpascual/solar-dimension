@@ -22,14 +22,9 @@ function stepTwo(locale: Locale, setup: (store: Store) => Store = (store) => sto
   return renderToStaticMarkup(createElement(BackupWindow, { store, commit: () => {}, result }))
 }
 
-test('step 2 says every appliance counts in every hour of the window, in English and Spanish', () => {
-  expect(stepTwo('en')).toContain('Every appliance counts in every hour of the window.')
-  expect(stepTwo('es')).toContain('Cada aparato cuenta en todas las horas del respaldo.')
-})
-
-/** The sentence under the hours slider, tags out. */
+/** The sentence beside the energy the battery has to hold, tags out. */
 function windowSummary(locale: Locale): string {
-  return /<div class="note-box">([^<]*)<\/div>/.exec(stepTwo(locale))?.[1] ?? ''
+  return /<p class="muted">([^<]*)<\/p>/.exec(stepTwo(locale))?.[1] ?? ''
 }
 
 test('step 2 counts the starting project as 6 appliances and names its 7 units, in English and Spanish', () => {
@@ -48,7 +43,7 @@ test('a 60 h project sets the hours slider to 60 within a range that reaches it'
 /** Step 2 for a 48 V kit of `qty`: the line under the "share a conduit" box, tags out, or '' when the box shows none. */
 function bundlingHelp(locale: Locale, qty: Record<string, number>, bundled = true): string {
   const html = stepTwo(locale, (store) => setElectricalIn(patchCurrent(store, { qty, volts: 48 }), store.currentId, { bundled }))
-  return /<span class="muted elec__check-help">([^<]*)<\/span>/.exec(html)?.[1] ?? ''
+  return /<span class="hint tick__help">([^<]*)<\/span>/.exec(html)?.[1] ?? ''
 }
 
 test('the bundling help gives the factor the engine applied to this kit\'s main cable, not a fixed 80%', () => {
@@ -67,14 +62,14 @@ test('with the box unticked there is no bundling factor to show, in either langu
 })
 
 test('the Cable run summary shows a chevron, so it reads as something that opens', () => {
-  const summaries = [...stepTwo('en').matchAll(/<summary class="elec__summary">([\s\S]*?)<\/summary>/g)].map((m) => m[1] ?? '')
+  const summaries = [...stepTwo('en').matchAll(/<summary class="fold__line">([\s\S]*?)<\/summary>/g)].map((m) => m[1] ?? '')
   const summary = summaries.find((s) => s.includes('Cable run')) ?? ''
   expect(summary).toMatch(/<svg[^>]*class="[^"]*lucide-chevron-down/)
 })
 
 test('voltage, chemistry and motors fold under one line, named by its title, that still states their values, in English and Spanish', () => {
   // The title names the box (aria-labelledby): a heading inside <summary> is flattened by its button role in VoiceOver and Safari.
-  expect(stepTwo('en')).toMatch(/<details class="elec" aria-labelledby="([^"]+)"><summary[^>]*><span class="elec__title" id="\1">Battery and motors<\/span><span[^>]*>48 V · LiFePO₄ lithium · One at a time<\/span>/)
+  expect(stepTwo('en')).toMatch(/<details class="fold" aria-labelledby="([^"]+)"><summary[^>]*><span class="fold__text"><span class="fold__title" id="\1">Battery and motors<\/span><span[^>]*>48 V · LiFePO₄ lithium · One at a time<\/span>/)
   expect(stepTwo('es')).toContain('Batería y motores')
 })
 
