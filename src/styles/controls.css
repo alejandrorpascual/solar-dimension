@@ -45,7 +45,25 @@
 .form__note { font-size: var(--text-sm); }
 .or { display: flex; align-items: center; gap: var(--space-3); color: var(--muted); font-size: var(--text-sm); }
 .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--fill-press); }
-input[type='range'] { display: block; width: 100%; min-height: var(--tap); margin: 0; accent-color: var(--ink); }
+/* A slider (RangeInput): a round track, ink up to the value, and an ink thumb. Each engine names the parts its own way, and
+   a list with a name an engine does not know is dropped whole, so each has its rules. */
+.range { --thumb: 24px; --track: 8px; --filled: calc(var(--thumb) / 2 + var(--at, 0) * (100% - var(--thumb))); appearance: none; display: block; width: 100%; min-height: var(--tap); margin: 0; background: transparent; cursor: pointer; }
+.range:focus { outline: none; }
+.range::-webkit-slider-runnable-track { height: var(--track); border-radius: 999px; background: linear-gradient(to right, var(--ink) var(--filled), var(--fill-press) 0); }
+.range::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: var(--thumb); margin-top: calc((var(--track) - var(--thumb)) / 2); border-radius: 999px; background: var(--ink); transition: background-color var(--dur-fast); }
+.range:hover::-webkit-slider-thumb { background: var(--accent-hover); }
+.range:active::-webkit-slider-thumb { background: var(--ink-press); }
+.range:focus-visible::-webkit-slider-thumb { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.range::-moz-range-track { height: var(--track); border-radius: 999px; background: var(--fill-press); }
+.range::-moz-range-progress { height: var(--track); border-radius: 999px; background: var(--ink); }
+.range::-moz-range-thumb { width: var(--thumb); height: var(--thumb); border: 0; border-radius: 999px; background: var(--ink); transition: background-color var(--dur-fast); }
+.range:hover::-moz-range-thumb { background: var(--accent-hover); }
+.range:active::-moz-range-thumb { background: var(--ink-press); }
+.range:focus-visible::-moz-range-thumb { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+@media (prefers-reduced-motion: reduce) {
+  .range::-webkit-slider-thumb { transition: none; }
+  .range::-moz-range-thumb { transition: none; }
+}
 .slider__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); font-weight: 500; }
 .slider__head .figure { white-space: nowrap; }
 .tick { display: flex; align-items: flex-start; gap: var(--space-3); min-height: var(--tap); padding: var(--space-2) 0; font-weight: 500; cursor: pointer; }

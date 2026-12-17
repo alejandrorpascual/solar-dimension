@@ -1,6 +1,6 @@
-import { ChevronLeft, X } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components'
+import { Dialog, Modal, ModalOverlay } from 'react-aria-components'
 import { useLocale } from '../hooks/useLocale'
 import { useRootData } from '../hooks/useRootData'
 import {
@@ -11,6 +11,7 @@ import { defaultCountry, emptyRequester, type Requester } from '../lib/requester
 import { resumableDraft, type DraftTarget } from '../lib/requester-draft'
 import { byRecent, matchingClient, removeClient, touchClient, upsertClient, type SavedClient } from '../lib/saved-clients'
 import { ClientList, PROJECT_CHOICE, type ClientChoice } from './ClientList'
+import { DialogHead } from './DialogHead'
 import { RequesterForm } from './RequesterForm'
 
 interface Props {
@@ -86,8 +87,7 @@ function RequesterFlow({ projectId, requester, onSave, onRemove, close }: Omit<P
     }
     return (
       <>
-        <CloseButton label={t.requester.close} onPress={close} />
-        <Heading slot="title" ref={titleRef} tabIndex={-1} className="qdialog__title">{t.requester.listTitle}</Heading>
+        <DialogHead title={t.requester.listTitle} titleRef={titleRef} closeLabel={t.requester.close} onClose={close} />
         <p className="qdialog__text">{t.requester.listHelp}</p>
         <ClientList
           clients={byRecent(clients)}
@@ -123,14 +123,13 @@ function RequesterFlow({ projectId, requester, onSave, onRemove, close }: Omit<P
 
   return (
     <>
-      <CloseButton label={t.requester.close} onPress={close} />
+      <DialogHead title={t.requester.sheetTitle} titleRef={titleRef} closeLabel={t.requester.close} onClose={close} />
       {hasList && (
         // Going back is deliberate, so the draft goes with it.
         <button type="button" className="rq-back" onClick={() => { clearRequesterDraft({ owner, projectId, target }, storage); setView(listView()) }}>
           <ChevronLeft size={18} aria-hidden="true" />{t.requester.backToClients}
         </button>
       )}
-      <Heading slot="title" ref={titleRef} tabIndex={-1} className="qdialog__title">{t.requester.sheetTitle}</Heading>
       <p className="qdialog__text">{t.requester.sheetHelp}</p>
       <RequesterForm
         key={viewKey}
@@ -150,10 +149,6 @@ function RequesterFlow({ projectId, requester, onSave, onRemove, close }: Omit<P
       />
     </>
   )
-}
-
-function CloseButton({ label, onPress }: { label: string; onPress: () => void }) {
-  return <button type="button" className="qdialog__close" aria-label={label} onClick={onPress}><X size={16} aria-hidden="true" /></button>
 }
 
 /** The list row for the project's requester: its saved client, its own row, or none. */

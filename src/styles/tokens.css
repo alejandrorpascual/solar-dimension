@@ -6,6 +6,8 @@
   --fill: #DDE8C8;
   --fill-press: #CFDDB5;
   --fill-deep: #C2D3A3;
+  /* The spec sheet: its pages, the margins drawn over them and the fade of its thumbnail. White, as it prints. */
+  --paper: #FFFFFF;
   --ink: #16291C;
   --ink-press: #0E1D13;
   --muted: #4A5E4C;

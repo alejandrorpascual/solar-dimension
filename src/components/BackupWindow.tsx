@@ -10,6 +10,7 @@ import { CableConditions, StartsPicker, startsTitle } from './ElectricalSettings
 import { Fold } from './Fold'
 import { OptionCard } from './OptionCard'
 import { OptionGroup } from './OptionGroup'
+import { RangeInput } from './RangeInput'
 
 const PRESET_HOURS = [4, 8, 10, 12, 24, 48] as const
 const CHEMISTRY_IDS = Object.keys(CHEMISTRIES) as ChemistryId[]
@@ -27,7 +28,7 @@ function HoursPicker({ hours, onHours }: { hours: number; onHours: (hours: numbe
         <label htmlFor="hours">{t.ui.hoursLabel}</label>
         <output htmlFor="hours" className="hours-value"><span className="figure figure--hero">{hours}</span> <span>{hourWord(t, hours)}</span></output>
       </div>
-      <input id="hours" type="range" min={HOURS_MIN} max={HOURS_MAX} step={1} value={hours} aria-valuetext={hoursText(t, hours)} onChange={(e) => onHours(Number(e.target.value))} />
+      <RangeInput id="hours" min={HOURS_MIN} max={HOURS_MAX} step={1} value={hours} valueText={hoursText(t, hours)} onValue={onHours} />
       <p className="hint">{t.ui[backupMeaning(hours)]}</p>
       <div className="hs presets" role="group" aria-label={t.ui.hoursPresets}>
         {PRESET_HOURS.map((h) => (

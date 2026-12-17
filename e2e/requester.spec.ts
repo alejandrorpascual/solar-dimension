@@ -407,6 +407,10 @@ test('with the phone keyboard open, the form sheet ends above it and its last fi
   await expect.poll(async () => { const b = (await sheet.boundingBox())!; return b.y + b.height }).toBeLessThanOrEqual(400)
   // The field had focus before the keyboard shrank the sheet; the sheet must bring it back into view by itself.
   await expect.poll(async () => { const f = (await form.getByLabel('Installation address').boundingBox())!; return f.y + f.height }).toBeLessThanOrEqual(400)
+  // Scrolled to its end, the sheet still has its title and the way out, and neither covers the field.
+  const close = (await sheet.locator('.qdialog__close').boundingBox())!
+  expect(close.y).toBeGreaterThanOrEqual((await sheet.boundingBox())!.y)
+  expect(close.y + close.height).toBeLessThanOrEqual((await form.getByLabel('Installation address').boundingBox())!.y)
 })
 
 test('on a touch screen the form fields are at least 16 px, so iOS Safari does not zoom in when one is tapped', PHONE, async ({ page }, info) => {

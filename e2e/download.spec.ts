@@ -268,6 +268,28 @@ test('the preview opens larger, page by page as the PDF prints, or as one image 
   await expect(view.getByText(/^Page \d of \d$/)).toHaveCount(0)
 })
 
+test('the larger preview keeps its Close on screen while the pages scroll, and the arrow keys reach their right edge on a phone', PHONE, async ({ page }, info) => {
+  await page.goto('/?step=4')
+  await showDownload(page)
+  await page.getByRole('button', { name: 'View larger' }).click()
+  const view = page.getByRole('dialog', { name: 'Preview' })
+  await expect(view.getByText('Page 2 of 2')).toBeVisible()
+  const pages = view.getByRole('region', { name: 'Preview' })
+  // Wide enough for the whole sheet, the pages have nothing to scroll and take no focus.
+  if (info.project.name !== 'phone') await expect(pages).toHaveCount(0)
+  else {
+    await view.getByRole('button', { name: 'Close' }).focus()
+    await page.keyboard.press('Tab')
+    await expect(pages).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    await expect.poll(() => pages.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+  }
+  await view.getByText('Page 2 of 2').scrollIntoViewIfNeeded()
+  await expect(view.getByRole('heading', { name: 'Preview' })).toBeInViewport()
+  await view.getByRole('button', { name: 'Close' }).click()
+  await expect(view).toBeHidden()
+})
+
 test('a CSV has no printed pages, so there is no larger view to open', async ({ page }) => {
   await page.goto('/?step=4')
   await showDownload(page)

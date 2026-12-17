@@ -7,6 +7,7 @@ import { computeProject } from '../lib/project-summary'
 import { currentProject, initialStore, patchCurrent, setElectricalIn } from '../lib/store'
 import type { Store } from '../lib/schema'
 import { BackupWindow } from './BackupWindow'
+import { RangeInput } from './RangeInput'
 
 /** The language step 2 renders in: the root route's data is not there outside the app, so the hook is stood in for. */
 const view = vi.hoisted(() => ({ locale: 'en' as Locale }))
@@ -76,6 +77,11 @@ test('voltage, chemistry and motors fold under one line, named by its title, tha
 test('the 36 V note shows outside the closed box', () => {
   const html = stepTwo('en', (store) => patchCurrent(store, { volts: 36 }))
   expect(html.indexOf('Few inverters')).toBeGreaterThan(html.indexOf('</details>'))
+})
+
+test('the hours slider is filled as far as its thumb stands, from nothing at 1 h to the whole track at 72 h', () => {
+  const filled = (hours: number) => Number(/--at:([\d.]+)/.exec(renderToStaticMarkup(createElement(RangeInput, { id: 'h', min: 1, max: 72, step: 1, value: hours, onValue: () => {} })))?.[1])
+  expect([1, 36.5, 72, 100].map(filled)).toEqual([0, 0.5, 1, 1])
 })
 
 test('the hours slider says its value in words, so a screen reader hears "10 hours", not a bare number, in English and Spanish', () => {

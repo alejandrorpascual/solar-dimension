@@ -1,4 +1,4 @@
-import { Check, TriangleAlert } from 'lucide-react'
+import { Check, Info, TriangleAlert } from 'lucide-react'
 import { tr, type Dictionary } from '../i18n'
 import type { CheckStatus, KitCheck } from '../lib/kit-checks'
 import { CHECKS_ID } from './ChecksAttention'
@@ -33,15 +33,15 @@ function CheckRows({ checks, t }: { checks: readonly KitCheck[]; t: Dictionary }
 /** A warning no check owns, ready to print. */
 export interface KitNote { key: string; text: string }
 
-/** What no check covers but a buyer should still read, marked as a failing check is. */
+/** What no check covers but a buyer should still read. Its mark is not a failing check's, which the rail counts. */
 function NoteRows({ notes, t }: { notes: readonly KitNote[]; t: Dictionary }) {
   return (
     <div className="checks__notes" role="status">
       <h2 className="list__title">{t.ui.sheetNotes}</h2>
       <ul className="checks__list">
         {notes.map((n) => (
-          <li key={n.key} className="check check--warn check--note">
-            <CheckMark status="warn" t={t} />
+          <li key={n.key} className="check check--note">
+            <span className="cmark cmark--note" role="img" aria-label={t.ui.checkNote}><Info size={18} aria-hidden="true" /></span>
             <span className="check__line">{n.text}</span>
           </li>
         ))}

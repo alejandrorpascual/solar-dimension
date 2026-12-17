@@ -315,6 +315,10 @@ test('the custom form explains what is missing on the field it is about, and Ent
   await expect(name).toHaveAttribute('aria-invalid', 'true')
   await expect(name).toHaveAccessibleDescription('Give the appliance a name.')
   await expect(name).toBeFocused()
+  // Right under its field, over the next one.
+  const [error, field, next] = [await page.locator('.custom .error').boundingBox(), await name.boundingBox(), await page.getByLabel('Running W').boundingBox()]
+  expect(error!.y).toBeGreaterThanOrEqual(field!.y + field!.height)
+  expect(error!.y + error!.height).toBeLessThanOrEqual(next!.y)
   await name.fill('Pond pump')
   await page.getByLabel('Running W').fill('400')
   await page.getByLabel('Running W').press('Enter')

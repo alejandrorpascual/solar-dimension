@@ -4,6 +4,7 @@ import { useLocale } from '../../hooks/useLocale'
 import { panelCount, tr } from '../../i18n'
 import { fmtDecimal, fmtKw } from '../../i18n/format'
 import { nextWirable, SOLAR, type SolarPick } from '../../lib/solar'
+import { RangeInput } from '../RangeInput'
 
 interface Props {
   solar: SolarPick
@@ -82,8 +83,8 @@ export function RoofPlanner({ solar: s, onRoof, onPanels, onSun }: Props) {
       </div>
       <div className="slider">
         <div className="slider__head"><label htmlFor={sunId}>{t.ui.sunHours}</label><span className="figure figure--sm">{`${fmtDecimal(s.sunHours, 1, locale)} h`}</span></div>
-        <input id={sunId} type="range" min={SOLAR.SUN_RANGE[0]} max={SOLAR.SUN_RANGE[1]} step={SOLAR.SUN_STEP} value={s.sunHours}
-          aria-valuetext={tr(t, 'sunValueText', { hours: fmtDecimal(s.sunHours, 1, locale) })} onChange={(e) => onSun(Number(e.target.value))} />
+        <RangeInput id={sunId} min={SOLAR.SUN_RANGE[0]} max={SOLAR.SUN_RANGE[1]} step={SOLAR.SUN_STEP} value={s.sunHours}
+          valueText={tr(t, 'sunValueText', { hours: fmtDecimal(s.sunHours, 1, locale) })} onValue={onSun} />
         <p className="hint">{t.ui.sunHint}</p>
       </div>
     </div>

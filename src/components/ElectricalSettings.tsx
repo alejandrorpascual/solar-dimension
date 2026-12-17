@@ -6,6 +6,7 @@ import { AMBIENTS, INSULATIONS, RUN_LENGTH, STARTS, type Electrical } from '../l
 import { Fold } from './Fold'
 import { OptionCard } from './OptionCard'
 import { OptionGroup } from './OptionGroup'
+import { RangeInput } from './RangeInput'
 
 interface Props {
   electrical: Electrical
@@ -48,7 +49,7 @@ export function CableConditions({ electrical: e, onChange, bundleFactor }: Props
     <Fold title={t.ui.cableRun} values={summary}>
       <div className="slider">
         <div className="slider__head"><label htmlFor={rangeId}>{t.ui.runLength}</label><span className="figure figure--sm">{length} m</span></div>
-        <input id={rangeId} type="range" min={RUN_LENGTH.min} max={RUN_LENGTH.max} step={RUN_LENGTH.step} value={e.runLengthM} onChange={(ev) => onChange({ runLengthM: Number(ev.target.value) })} />
+        <RangeInput id={rangeId} min={RUN_LENGTH.min} max={RUN_LENGTH.max} step={RUN_LENGTH.step} value={e.runLengthM} onValue={(runLengthM) => onChange({ runLengthM })} />
       </div>
       <OptionGroup label={t.ui.ambientLabel}>
         {AMBIENTS.map((a) => <OptionCard key={a} title={`${a} °C`} hint={t.ui[`ambient${a}`]} isOn={a === e.ambientC} onPick={() => onChange({ ambientC: a })} />)}

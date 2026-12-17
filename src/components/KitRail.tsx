@@ -37,7 +37,7 @@ interface Props {
   isKitStep: boolean
   /** Where it stands: beside the page on wide screens, or in the kit step's own column on narrower ones. */
   placement: 'side' | 'inline'
-  /** Back, Next and what keeps Next off. */
+  /** Back, Next and what keeps Next off: pinned to the foot of the window where the box runs past it. */
   children?: ReactNode
 }
 
@@ -63,7 +63,7 @@ export function KitRail({ result, baseline, isKitStep, placement, children }: Pr
             </div>
           ))}
         </dl>
-        {children}
+        {children && <div className="krail__foot">{children}</div>}
       </div>
     </aside>
   )

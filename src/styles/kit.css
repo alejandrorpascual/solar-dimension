@@ -90,8 +90,9 @@
 .cmark { flex-shrink: 0; display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 999px; }
 .cmark--pass { background: var(--fill); color: var(--success); }
 .cmark--warn { background: var(--warn-bg); color: var(--warn-ink); }
-/* A note has no name over its line: the mark centres on the line itself. */
+/* A note is for reading, not for fixing, so it has no amber. It has no name over its line: the mark centres on the line. */
 .check--note .cmark { margin-top: 0; }
+.check--note .check__line { color: var(--ink); }
 /* "2 checks need attention": leads to the checks. The ::before reaches above and below it, a 44px hit area. */
 .attn { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); max-width: 100%; min-height: 28px; padding: 0 var(--space-3); border: 0; border-radius: 999px; background: var(--warn-bg); color: var(--warn-ink); font-size: var(--text-sm); font-weight: 600; text-align: left; }
 .attn::before { content: ''; position: absolute; inset: calc(-1 * var(--space-2)) 0; }

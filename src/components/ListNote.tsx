@@ -36,7 +36,8 @@ export function ListNote({ store, commit, onReplaced }: Props) {
       {isExample && <p className="hint">{t.ui.sampleNote}</p>}
       {/* aria-disabled, not disabled: each button turns itself off when pressed, and a disabled one would drop the focus. */}
       <button ref={firstRef} type="button" className="chip chip--sm" aria-disabled={isEmpty} onClick={() => { if (!isEmpty) replace(clearAppliances(store)) }}>{t.ui.clearAll}</button>
-      <button type="button" className="chip chip--sm" aria-disabled={isExample} onClick={() => { if (!isExample) replace(restoreExample(store)) }}>{t.ui.restoreExample}</button>
+      {/* With nothing to restore a phone leaves it out, but never while Undo shows: it may be what was just pressed. */}
+      <button type="button" className={`chip chip--sm${isExample && !undoable ? ' listnote__idle' : ''}`} aria-disabled={isExample} onClick={() => { if (!isExample) replace(restoreExample(store)) }}>{t.ui.restoreExample}</button>
       {undoable && <button type="button" className="chip chip--sm" onClick={() => undo(undoable)}>{t.ui.undo}</button>}
     </div>
   )

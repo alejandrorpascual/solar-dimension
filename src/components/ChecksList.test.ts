@@ -31,6 +31,13 @@ test('notes stay out of the fold, in the area the attention line leads to, when 
   expect(passing.slice(passing.indexOf('</details>'))).toMatch(/role="status".*Notes.*a note/)
 })
 
+test('only a failing check carries the attention mark the rail counts; a note says it is a note, in English and Spanish', () => {
+  const card = withNotes([check('a', 'pass'), check('b', 'warn')], [NOTE])
+  expect(card.match(/cmark--warn/g)).toHaveLength(1)
+  expect(card).toMatch(/class="check check--note"><span class="cmark cmark--note" role="img" aria-label="Note">/)
+  expect(getDictionary('es').ui.checkNote).toBe('Nota')
+})
+
 test('notes follow the checks in one card when one needs attention, and show with no checks at all', () => {
   expect(withNotes([check('b', 'warn')], [NOTE])).toMatch(/b line.*role="status".*a note/)
   expect(withNotes([], [NOTE])).toContain('a note')

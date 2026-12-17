@@ -55,9 +55,13 @@
 .qdialog[data-exiting] { animation: qrise var(--dur-fast) var(--ease-in) reverse; }
 /* --dialog-x and --dialog-end are its side and bottom padding: a pinned action row (.rq-list__actions) cancels them. */
 .qdialog__body { --dialog-x: var(--space-8); --dialog-end: var(--space-8); position: relative; display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-6) var(--dialog-x) var(--dialog-end); outline: none; }
-.qdialog__close { position: absolute; top: var(--space-4); right: var(--space-4); width: var(--tap); height: var(--tap); border-radius: 999px; border: 0; background: var(--surface); color: var(--ink); display: grid; place-items: center; }
+/* Its title and Close (DialogHead), pinned over what scrolls. Focus stops under it: its 72px, and the label over the field. */
+.qdialog__head { position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); margin: calc(-1 * var(--space-6)) calc(-1 * var(--dialog-x)) calc(-1 * var(--space-3)); padding: var(--space-4) var(--space-4) var(--space-3) var(--dialog-x); background: var(--ground); }
+.qdialog:has(.qdialog__head) { scroll-padding-top: 100px; }
+.qdialog__close { flex-shrink: 0; width: var(--tap); height: var(--tap); border-radius: 999px; border: 0; background: var(--surface); color: var(--ink); display: grid; place-items: center; }
 .qdialog__close:hover { background: var(--fill); }
 .qdialog__title { margin: 0; padding-right: var(--tap); font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 600; letter-spacing: -0.01em; line-height: 1.1; }
+.qdialog__head .qdialog__title { padding: calc((var(--tap) - 1lh) / 2) 0 0; text-wrap: balance; }
 .qdialog__text { font-size: var(--text-md); line-height: 1.5; color: var(--muted); }
 .qdialog__tiles { list-style: none; margin: 0; padding: 0 var(--tap) 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--space-3); }
 .qdialog__rejected { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-sm); color: var(--warn-ink); }

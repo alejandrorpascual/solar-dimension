@@ -2,7 +2,13 @@
 .appliances { display: flex; flex-direction: column; gap: var(--space-6); }
 .listnote { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .listnote > .hint { margin-right: var(--space-2); }
-@media (max-width: 639.98px) { .appliances { gap: var(--space-4); } .listnote > .hint { flex-basis: 100%; } }
+/* A phone opens on the list itself: the note shares its line with Clear all, and what stands above the first row is closer set. */
+@media (max-width: 639.98px) {
+  .stage:has(> .appliances) { gap: var(--space-4); }
+  .appliances { gap: var(--space-2); }
+  .listnote > .hint { flex: 1 1 0; min-width: 160px; line-height: 1.4; text-wrap: pretty; }
+  .listnote__idle { display: none; }
+}
 .picker { display: grid; gap: var(--space-3); }
 .picker__main { min-width: 0; display: flex; flex-direction: column; gap: var(--space-5); }
 .find > .rooms-select { flex: 0 1 auto; max-width: 50%; padding-right: var(--space-2); text-overflow: ellipsis; field-sizing: content; }
@@ -27,6 +33,7 @@
 .find > .in { flex: 1 1 0; min-width: 0; }
 .list { display: flex; flex-direction: column; gap: var(--space-4); container: list / inline-size; }
 .list__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); }
+@media (max-width: 639.98px) { .list { margin-top: calc(-1 * var(--space-2)); gap: var(--space-3); } }
 .list__title { font-size: var(--text-xl); letter-spacing: -0.01em; }
 .list__sum { text-wrap: balance; font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--muted); }
 .list__rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
@@ -69,8 +76,12 @@
 /* The form for what no room has. Its row follows the width the fold gives it. */
 .custom-fold .fold__body { container: custom / inline-size; }
 .custom { display: flex; flex-direction: column; gap: var(--space-4); }
-.custom__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); align-items: end; }
-.custom__row > :is(.field--grow, .error, .custom__submit) { grid-column: 1 / -1; }
+/* A field takes three lines of the grid, its label, its input and its error, so inputs side by side stay on one line
+   whichever label wraps or field is wrong. An empty error line leaves its two gaps: the space between fields. */
+.custom__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); }
+.custom__row > .field { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+.custom__row .field__label { align-self: end; }
+.custom__row > :is(.field--grow, .custom__submit) { grid-column: 1 / -1; }
 .custom__unread-clear { align-self: flex-start; min-height: var(--tap); }
 @container custom (min-width: 480px) {
   .custom__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }

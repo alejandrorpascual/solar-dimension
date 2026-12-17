@@ -31,10 +31,12 @@ test('a first visit says the list is an example, and Clear all starts an empty o
   await expect(next).toBeEnabled()
 })
 
-test('after an edit the example can be brought back, and Undo puts the edited list in its place', PHONE, async ({ page }) => {
+test('after an edit the example can be brought back, and Undo puts the edited list in its place', PHONE, async ({ page }, info) => {
   await page.goto('/')
   const restore = page.getByRole('button', { name: 'Restore the example' })
-  await expect(restore).toHaveAttribute('aria-disabled', 'true')
+  // With nothing to restore yet it is off, and a phone leaves it out to open on the list itself.
+  if (info.project.name === 'phone') await expect(restore).toBeHidden()
+  else await expect(restore).toHaveAttribute('aria-disabled', 'true')
   await addAppliance(page, 'Chest freezer')
   await expect(page.getByText(EXAMPLE_NOTE)).toHaveCount(0)
   await restore.click()
@@ -43,6 +45,22 @@ test('after an edit the example can be brought back, and Undo puts the edited li
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(page.getByLabel('Quantity of Chest freezer')).toHaveValue('1')
 })
+
+/** What iPhone Safari leaves of a 390 x 844 screen with its bars showing. */
+const SAFARI_SCREEN = { width: 390, height: 664 }
+for (const lang of ['en', 'es']) {
+  test(`step 1 opens on a phone with the list's heading and its first appliance whole above the bar, in ${lang}`, async ({ page, context, baseURL }) => {
+    await page.setViewportSize(SAFARI_SCREEN)
+    await context.addCookies([{ name: 'lang', value: lang, url: baseURL! }])
+    await page.goto('/')
+    await page.evaluate(() => document.fonts.ready)
+    const bar = (await page.locator('footer.footer').boundingBox())!
+    await expect(page.locator('.list__title')).toBeInViewport()
+    const row = (await page.locator('.card').first().boundingBox())!
+    expect(row.y + row.height).toBeLessThanOrEqual(bar.y)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(SAFARI_SCREEN.width)
+  })
+}
 
 test('searching air finds the air conditioners and not the hair dryer', async ({ page }) => {
   await page.goto('/')

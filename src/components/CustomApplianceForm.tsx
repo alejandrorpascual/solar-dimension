@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useLocale } from '../hooks/useLocale'
 import { tr } from '../i18n'
 import { fmtInt } from '../i18n/format'
@@ -23,6 +23,19 @@ function fieldOf(error: CustomError, form: CustomForm): FieldKey {
     case 'errSurge': return 'surge'
     case 'errDuty': return 'duty'
   }
+}
+
+interface FieldProps { id: string; label: string; error: ReactNode; isWide?: boolean; children: ReactNode }
+
+/** A label over its input, and under it what is wrong with it. */
+function Field({ id, label, error, isWide = false, children }: FieldProps) {
+  return (
+    <div className={`field${isWide ? ' field--grow' : ''}`}>
+      <label className="field__label" htmlFor={id}>{label}</label>
+      {children}
+      {error}
+    </div>
+  )
 }
 
 export function CustomApplianceForm({ store, commit, onAdded }: { store: Store; commit: (s: Store) => void; onAdded: (name: string) => void }) {
@@ -63,8 +76,16 @@ export function CustomApplianceForm({ store, commit, onAdded }: { store: Store; 
 
   const isVa = form.mode === 'va'
   const badField = error ? fieldOf(error, form) : null
-  /** The error's link to the field it is about. */
-  const invalid = (field: FieldKey) => (field === badField ? { 'aria-invalid': true, 'aria-describedby': errorId } : {})
+  /** A field's input: its id for the label, and while it is the one at fault, its link to the error. */
+  const input = (field: FieldKey) => ({ id: `${id}-${field}`, className: 'in', ...(field === badField ? { 'aria-invalid': true, 'aria-describedby': errorId } : {}) })
+  /** What the label and the error of a field need. The error is outside the label, so it is never part of the field's name. */
+  const field = (key: FieldKey, label: string) => ({
+    id: `${id}-${key}`,
+    label,
+    error: error && key === badField && (
+      <div id={errorId} className="error" role="alert">{tr(t, error, { max: CUSTOM_NAME_MAX, min: CUSTOM_DUTY_MIN_PCT, maxW: fmtInt(MAX_APPLIANCE_WATTS, locale), maxSurge: fmtInt(MAX_APPLIANCE_SURGE, locale) })}</div>
+    ),
+  })
   return (
     <form ref={formRef} className={`custom${isVa ? ' custom--va' : ''}`} noValidate aria-label={t.ui.customTitle} onSubmit={(e) => { e.preventDefault(); submit() }}>
       <div className="seg-row" role="group" aria-label={t.ui.powerEntry}>
@@ -72,19 +93,17 @@ export function CustomApplianceForm({ store, commit, onAdded }: { store: Store; 
         <button type="button" className={`chip chip--sm${isVa ? ' chip--on' : ''}`} aria-pressed={isVa} onClick={() => set({ mode: 'va' })}>{t.ui.voltsAmps}</button>
       </div>
       <div className="custom__row">
-        <label className="field field--grow"><span className="field__label">{t.ui.name}</span><input ref={nameRef} className="in" type="text" maxLength={CUSTOM_NAME_MAX} value={form.name} onChange={(e) => set({ name: e.target.value })} {...invalid('name')} /></label>
+        <Field {...field('name', t.ui.name)} isWide><input ref={nameRef} type="text" maxLength={CUSTOM_NAME_MAX} value={form.name} onChange={(e) => set({ name: e.target.value })} {...input('name')} /></Field>
         {isVa ? (
           <>
-            <label className="field"><span className="field__label">{t.ui.volts}</span><input className="in" type="number" min="0" placeholder="230" value={form.volts} onChange={(e) => set({ volts: e.target.value })} {...invalid('volts')} /></label>
-            <label className="field"><span className="field__label">{t.ui.amps}</span><input className="in" type="number" min="0" step="0.1" placeholder="3.5" value={form.amps} onChange={(e) => set({ amps: e.target.value })} {...invalid('amps')} /></label>
+            <Field {...field('volts', t.ui.volts)}><input type="number" min="0" placeholder="230" value={form.volts} onChange={(e) => set({ volts: e.target.value })} {...input('volts')} /></Field>
+            <Field {...field('amps', t.ui.amps)}><input type="number" min="0" step="0.1" placeholder="3.5" value={form.amps} onChange={(e) => set({ amps: e.target.value })} {...input('amps')} /></Field>
           </>
         ) : (
-          <label className="field"><span className="field__label">{t.ui.runningW}</span><input className="in" type="number" min="0" placeholder="750" value={form.watts} onChange={(e) => set({ watts: e.target.value })} {...invalid('watts')} /></label>
+          <Field {...field('watts', t.ui.runningW)}><input type="number" min="0" placeholder="750" value={form.watts} onChange={(e) => set({ watts: e.target.value })} {...input('watts')} /></Field>
         )}
-        <label className="field field--surge"><span className="field__label">{t.ui.surgeOptional}</span><input className="in" type="number" min="0" placeholder={t.ui.sameAsRunning} value={form.surge} onChange={(e) => set({ surge: e.target.value })} {...invalid('surge')} /></label>
-        <label className="field"><span className="field__label">{t.ui.dutyPctLabel}</span><input className="in" type="number" min={CUSTOM_DUTY_MIN_PCT} max="100" placeholder="100" value={form.dutyPct} onChange={(e) => set({ dutyPct: e.target.value })} {...invalid('duty')} /></label>
-        {/* In the row, so on a phone it sits between the fields and Add; appliances.css puts it under the row when wider. */}
-        {error && <div id={errorId} className="error" role="alert">{tr(t, error, { max: CUSTOM_NAME_MAX, min: CUSTOM_DUTY_MIN_PCT, maxW: fmtInt(MAX_APPLIANCE_WATTS, locale), maxSurge: fmtInt(MAX_APPLIANCE_SURGE, locale) })}</div>}
+        <Field {...field('surge', t.ui.surgeOptional)}><input type="number" min="0" placeholder={t.ui.sameAsRunning} value={form.surge} onChange={(e) => set({ surge: e.target.value })} {...input('surge')} /></Field>
+        <Field {...field('duty', t.ui.dutyPctLabel)}><input type="number" min={CUSTOM_DUTY_MIN_PCT} max="100" placeholder="100" value={form.dutyPct} onChange={(e) => set({ dutyPct: e.target.value })} {...input('duty')} /></Field>
         <button type="submit" className="btn btn--primary custom__submit">{t.ui.addAppliance}</button>
       </div>
     </form>
