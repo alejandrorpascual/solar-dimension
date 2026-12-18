@@ -153,3 +153,12 @@ export async function renameOpenProject(page: Page, name: string): Promise<void>
   await field.fill(name)
   await field.press('Enter')
 }
+
+/** Step 1's form for a meter reading, closed until asked for. Retried: a click before hydration can be undone by it. */
+export async function openReadingForm(page: Page): Promise<void> {
+  const fold = page.locator('.reading-fold')
+  await expect(async () => {
+    await openDetails(fold)
+    await expect(fold.getByRole('form')).toBeVisible({ timeout: RETRY_AFTER_MS })
+  }).toPass()
+}

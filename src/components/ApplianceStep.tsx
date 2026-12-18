@@ -2,19 +2,20 @@ import { useEffect, useRef, useState } from 'react'
 import { useCatalog } from '../hooks/useCatalog'
 import { useHeightProperty } from '../hooks/useHeightProperty'
 import { useLocale } from '../hooks/useLocale'
-import { applianceCount, tr, type Dictionary } from '../i18n'
+import { loadCount, tr, type Dictionary } from '../i18n'
 import { fmtW } from '../i18n/format'
 import { rowsOf, type GridEntry } from '../lib/appliance-groups'
 import { matchesQuery, searchTexts } from '../lib/appliance-search'
 import { CATEGORIES, forPicker, type CatalogItem, type Category, type CompressorType } from '../lib/catalog'
 import { dutyHint } from '../lib/load-kinds'
-import type { Store } from '../lib/schema'
+import type { Project, Store } from '../lib/schema'
 import { catalog } from '../lib/sizing'
 import { selectItems } from '../lib/sizing/loads'
-import { currentProject, removeCustom, setDutyIn, setQty } from '../lib/store'
+import { currentProject, hasSameLoads, removeCustom, restoreProject, setDutyIn, setQty } from '../lib/store'
 import { ApplianceCard } from './ApplianceCard'
 import { CustomApplianceForm } from './CustomApplianceForm'
 import { Fold } from './Fold'
+import { HomeReadingFold } from './HomeReadingFold'
 import { ListNote } from './ListNote'
 import { RoomNav, roomName, RoomSelect, type Room } from './RoomNav'
 import { UnreadCustomNote } from './UnreadCustomNote'
@@ -57,6 +58,18 @@ export function ApplianceStep({ store, commit, onAnnounce }: Props) {
   const added = allItems.filter(isAdded)
   // A row taken off the list stays in it, at none, until another room is opened: a slip is one press to put right.
   const [kept, setKept] = useState<ReadonlySet<string>>(NO_IDS)
+  // The list before it was emptied or replaced, and the one that took its place: Undo lasts until the next edit.
+  const [swap, setSwap] = useState<{ before: Project; after: Project } | null>(null)
+  const replaceList = (next: Store) => {
+    setSwap({ before: project, after: currentProject(next) })
+    setKept(NO_IDS)
+    commit(next)
+  }
+  const undoSwap = swap && hasSameLoads(swap.after, project) ? () => {
+    setSwap(null)
+    setKept(NO_IDS)
+    commit(restoreProject(store, swap.before))
+  } : null
   const setCount = (id: string, n: number) => {
     if (n <= 0) setKept(new Set([...kept, id]))
     commit(setQty(store, id, n))
@@ -111,7 +124,7 @@ export function ApplianceStep({ store, commit, onAnnounce }: Props) {
         qty={qty}
         onInc={() => setCount(item.id, qty + 1)}
         onSet={(n) => setCount(item.id, n)}
-        onRemove={item.isCustom ? () => commit(removeCustom(store, item.id)) : undefined}
+        onRemove={item.isCustom || item.reading ? () => commit(removeCustom(store, item.id)) : undefined}
         duty={dutyHint(item, project.dutyOverrides)}
         selected={selectedById.get(item.id)}
         onDuty={(d) => commit(setDutyIn(store, project.id, item.id, d))}
@@ -122,7 +135,8 @@ export function ApplianceStep({ store, commit, onAnnounce }: Props) {
   return (
     <div className="appliances">
       <UnreadCustomNote store={store} commit={commit} />
-      <ListNote store={store} commit={commit} onReplaced={() => setKept(NO_IDS)} />
+      <HomeReadingFold store={store} onUse={(next, name) => { pickRoom('list'); replaceList(next); onAnnounce(tr(t, 'measureUsed', { name })) }} />
+      <ListNote store={store} onReplace={replaceList} onUndo={undoSwap} />
       <div className="picker">
         <RoomNav room={isSearch ? null : room} counts={counts} onPick={pickRoom} />
         <div className="picker__main">
@@ -135,7 +149,7 @@ export function ApplianceStep({ store, commit, onAnnounce }: Props) {
               <h2 className="list__title">{isSearch ? t.ui.searchResults : roomName(t, room)}</h2>
               {shown.length > 0 && (
                 <span className="list__sum">
-                  {tr(t, 'listSum', { appliances: applianceCount(t, shown.length, shown.reduce((n, i) => n + i.qty, 0)), w: fmtW(shown.reduce((n, i) => n + i.totalWatts, 0), locale) })}
+                  {tr(t, 'listSum', { appliances: loadCount(t, shown), w: fmtW(shown.reduce((n, i) => n + i.totalWatts, 0), locale) })}
                 </span>
               )}
             </div>
