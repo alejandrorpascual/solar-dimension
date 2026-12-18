@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, X } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { useState } from 'react'
-import { Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components'
+import { Dialog, Modal, ModalOverlay } from 'react-aria-components'
 import { useLocale } from '../../hooks/useLocale'
 import { useProjectJobs, useQuoteJobs } from '../../hooks/useQuoteJobs'
 import { useRootData } from '../../hooks/useRootData'
@@ -12,6 +12,7 @@ import { SECONDS_PER_QUOTE } from '../../lib/quote-jobs'
 import { handoffRowState, handoffSummary } from '../../lib/quote-progress'
 import { rejectionText } from '../../lib/quote-text'
 import { deleteQuote, retryQuote } from '../../server/quotes/api'
+import { DialogHead } from '../DialogHead'
 import { HandoffRow } from './HandoffRow'
 
 interface Props { isOpen: boolean; onOpenChange: (open: boolean) => void; items: UploadItem[]; projectId: string; projectName: string }
@@ -67,8 +68,7 @@ export function HandoffDialog({ isOpen, onOpenChange, items, projectId, projectN
         <Dialog className="qdialog__body">
           {({ close }) => (
             <>
-              <button type="button" className="qdialog__close" aria-label={t.ui.close} onClick={close}><X size={16} aria-hidden="true" /></button>
-              <Heading slot="title" className="qdialog__title">{kept.length > 0 ? t.quotes.handoffTitle : t.quotes.handoffNone}</Heading>
+              <DialogHead title={kept.length > 0 ? t.quotes.handoffTitle : t.quotes.handoffNone} closeLabel={t.ui.close} onClose={close} />
               {kept.length > 0 && (
                 <p className="qdialog__text">
                   {kept.length === 1

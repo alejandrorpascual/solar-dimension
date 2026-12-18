@@ -2,83 +2,98 @@ import { expect, test, type Page } from '@playwright/test'
 import { PHONE } from './phone'
 import { RETRY_AFTER_MS } from './projects'
 
-const footerButton = (page: Page, name: string) => page.locator('footer.footer').getByRole('button', { name, exact: true })
+/** The step's actions, wherever this width shows them: in the rail beside the page, or in the bar at the foot of it. */
+const action = (page: Page, name: string) => page.locator('.actions').filter({ visible: true }).getByRole('button', { name, exact: true })
 const PRIMARY = /\bbtn--primary\b/
+/** Where the rail stands beside the page and the bar goes away (krail.css, shell.css). */
+const RAIL_FROM = 1024
+const STORAGE_KEY = 'solar-dimension.projects.v1'
 
-test('on the kit step Download is the footer\'s primary button and Start over a secondary one, at this device\'s width', PHONE, async ({ page }) => {
+test('on the kit step Download is the primary action and Back a secondary one, at this device\'s width', PHONE, async ({ page }) => {
   await page.goto('/?step=4')
-  await expect(footerButton(page, 'Download')).toBeVisible()
-  await expect(footerButton(page, 'Download')).toHaveClass(PRIMARY)
-  await expect(footerButton(page, 'Start over')).toBeVisible()
-  await expect(footerButton(page, 'Start over')).not.toHaveClass(PRIMARY)
+  await expect(action(page, 'Download the kit')).toBeVisible()
+  await expect(action(page, 'Download the kit')).toHaveClass(PRIMARY)
+  await expect(action(page, 'Back')).toBeVisible()
+  await expect(action(page, 'Back')).not.toHaveClass(PRIMARY)
 })
 
-// 1440 px is the width the ticket names. 1280 px is where the rail starts to show (rail.css), and Download checks the
-// same width (RAIL_SHOWN in src/routes/index.tsx) to pick the rail over the sheet; the 1279 px test below is its other side.
-for (const width of [1440, 1280]) test.describe(`at ${width} px, where the rail shows beside the page`, () => {
-  test.use({ viewport: { width, height: 900 } })
-
-  test('the footer\'s primary Download opens the rail\'s Download tab, and Start over is secondary', async ({ page }) => {
-    await page.goto('/?step=4')
-    const download = footerButton(page, 'Download')
-    await expect(download).toBeVisible()
-    await expect(download).toHaveClass(PRIMARY)
-    await expect(footerButton(page, 'Start over')).not.toHaveClass(PRIMARY)
-    const rail = page.getByRole('complementary', { name: 'Projects' })
-    const tab = rail.getByRole('tab', { name: 'Download' })
-    await expect(tab).toHaveAttribute('aria-selected', 'false')
-    // A click before the page hydrates does nothing: click until the tab is selected.
-    await expect(async () => {
-      await download.click()
-      await expect(tab).toHaveAttribute('aria-selected', 'true', { timeout: RETRY_AFTER_MS })
-    }).toPass()
-    await expect(tab).toBeFocused()
-    await expect(rail.getByRole('button', { name: 'Download PDF' })).toBeVisible()
-    await expect(page.getByRole('dialog')).toHaveCount(0)
-  })
+for (const width of [1440, RAIL_FROM, RAIL_FROM - 1]) test(`at ${width} px the actions show once, and Download opens the panel on its Download tab`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 })
+  await page.goto('/?step=4')
+  const download = page.getByRole('button', { name: 'Download the kit' })
+  await expect(download).toHaveCount(1)
+  if (width < RAIL_FROM) await expect(page.locator('footer.footer')).toBeVisible()
+  else await expect(page.locator('footer.footer')).toBeHidden()
+  const panel = page.getByRole('dialog', { name: 'Download' })
+  // A click before the page hydrates does nothing: click until the panel opens. Once open, it covers the button.
+  await expect(async () => {
+    if (!(await panel.isVisible())) await download.click()
+    await expect(panel).toBeVisible({ timeout: RETRY_AFTER_MS })
+  }).toPass()
+  await expect(panel.getByRole('tab', { name: 'Download' })).toHaveAttribute('aria-selected', 'true')
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
+  await expect(download).toBeFocused()
 })
 
-test.describe('at 1279 px, one below where the rail shows', () => {
-  test.use({ viewport: { width: 1279, height: 900 } })
-
-  test('the footer\'s Download opens the download sheet on its Download tab', async ({ page }) => {
-    await page.goto('/?step=4')
-    await expect(page.getByRole('complementary', { name: 'Projects' })).toBeHidden()
-    const sheet = page.getByRole('dialog', { name: 'Download' })
-    // A click before the page hydrates does nothing: click until the sheet opens. Once open, it covers the button.
-    await expect(async () => {
-      if (!(await sheet.isVisible())) await footerButton(page, 'Download').click()
-      await expect(sheet).toBeVisible({ timeout: RETRY_AFTER_MS })
-    }).toPass()
-    await expect(sheet.getByRole('tab', { name: 'Download' })).toHaveAttribute('aria-selected', 'true')
-  })
-})
+/** A 12 V AGM kit with three failing checks, so the rail has its attention pill too: its tallest. */
+const FAILING_KIT = { name: 'Garita', qty: { micro: 1, fridge: 2, ac3c: 2 }, hours: 8, volts: 12, chemistry: 'agm', batteryUnit: '12-100' }
+// What a laptop's browser leaves of its screen. From 1024 to about 1250 px the header takes two rows and the rail starts lower.
+for (const [width, height] of [[1366, 650], [1280, 620], [1152, 600]] as const) {
+  for (const lang of ['en', 'es']) {
+    test(`in a ${width} x ${height} window the rail shows Back and Download whole before and after scrolling, in ${lang}`, async ({ page, context, baseURL }) => {
+      await page.setViewportSize({ width, height })
+      await context.addCookies([{ name: 'lang', value: lang, url: baseURL! }])
+      await page.addInitScript(({ key, kit }) => {
+        const project = { id: 'p1', custom: [], updatedAt: 1, ...kit }
+        localStorage.setItem(key, JSON.stringify({ version: 1, projects: [project], currentId: 'p1' }))
+      }, { key: STORAGE_KEY, kit: FAILING_KIT })
+      await page.goto('/?step=4')
+      const rail = page.locator('.krail--side')
+      const pill = rail.locator('.attn')
+      await expect(pill).toBeVisible()
+      const expectActionsWhole = async () => {
+        for (const button of await rail.locator('.actions .btn').all()) await expect(button).toBeInViewport({ ratio: 1 })
+        const [mark, foot] = [(await pill.boundingBox())!, (await rail.locator('.krail__foot').boundingBox())!]
+        expect(mark.y + mark.height).toBeLessThanOrEqual(foot.y)
+      }
+      await expectActionsWhole()
+      // Once it sticks the whole box fits, so no figure is left under the buttons.
+      await page.evaluate(() => window.scrollTo(0, 400))
+      await expect.poll(async () => (await rail.boundingBox())!.y).toBeLessThan(30)
+      await expectActionsWhole()
+      const [last, foot] = [(await rail.locator('.krail__row').last().boundingBox())!, (await rail.locator('.krail__foot').boundingBox())!]
+      expect(last.y + last.height).toBeLessThanOrEqual(foot.y)
+    })
+  }
+}
 
 test('the Cable run summary on step 2 shows a chevron', PHONE, async ({ page }) => {
   await page.goto('/?step=2')
-  await expect(page.locator('summary', { hasText: 'Cable run' }).locator('svg.elec__chev')).toBeVisible()
+  await expect(page.locator('summary', { hasText: 'Cable run' }).locator('svg.fold__chev')).toBeVisible()
 })
 
-// The phone footer's summary used to stay on one line and end in an ellipsis, which cut "start-up power" off.
+// Under 1024 px the bar keeps the runtime and what it means to one line each, whole, so step 1's list has the screen.
+const LINE_MAX_PX = 48
 for (const lang of ['en', 'es']) {
-  test(`the step 1 footer summary shows its start-up power label in full at 375 px in ${lang}`, async ({ page, context }) => {
+  test(`the step 1 bar says the runtime whole at 375 px in ${lang}`, async ({ page, context }) => {
     await page.setViewportSize({ width: 375, height: 667 })
     await context.addCookies([{ name: 'lang', value: lang, url: 'http://localhost:3000' }])
     await page.goto('/?step=1')
-    const summary = page.locator('footer.footer .footer__summary')
-    await expect(summary).toContainText(lang === 'en' ? 'start-up power' : 'potencia de arranque')
-    const { clipped, sideways } = await summary.evaluate((el) => ({
+    const line = page.locator('footer.footer .footer__line')
+    await expect(line).toContainText(lang === 'en' ? 'Covers the 10 hours you asked for.' : 'Cubre las 10 horas que pediste.')
+    expect((await line.boundingBox())!.height).toBeLessThanOrEqual(LINE_MAX_PX)
+    const { clipped, sideways } = await line.evaluate((el) => ({
       clipped: el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight,
       sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     }))
     expect(clipped).toBe(false)
     expect(sideways).toBe(false)
-    await expect(page.locator('footer.footer').getByRole('button', { name: lang === 'en' ? 'Next: backup window' : /Siguiente/ })).toBeVisible()
+    await expect(page.locator('footer.footer').getByRole('button', { name: lang === 'en' ? 'Next: backup hours' : /Siguiente/ })).toBeVisible()
   })
 }
 
 // The footer's height follows its summary, so the room the page keeps under it must follow too (--footer-h).
-const STORAGE_KEY = 'solar-dimension.projects.v1'
 const LONG_NAME = 'N'.repeat(60) // PROJECT_NAME_MAX
 
 for (const { title, lang, step, name, patch } of [

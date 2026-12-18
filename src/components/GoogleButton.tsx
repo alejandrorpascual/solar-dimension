@@ -23,17 +23,27 @@ export function GoogleButton({ label, step }: { label: string; step: Step }) {
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
 
-  async function start() {
-    setBusy(true)
-    const res = await signIn.social({ provider: 'google', callbackURL: `/?step=${step}`, errorCallbackURL: `/login?step=${step}` })
-    if (res.error) {
-      setBusy(false)
-      await navigate({ to: '/login', search: { error: 'google', step } })
+  /** Whether Google's page is on its way. A request that never got an answer counts as one that failed. */
+  async function isStarted(): Promise<boolean> {
+    try {
+      const res = await signIn.social({ provider: 'google', callbackURL: `/?step=${step}`, errorCallbackURL: `/login?step=${step}` })
+      return !res.error
+    } catch (cause) {
+      console.error('[login] the Google sign-in request failed', cause)
+      return false
     }
   }
 
+  async function start() {
+    if (busy) return
+    setBusy(true)
+    if (await isStarted()) return
+    setBusy(false)
+    await navigate({ to: '/login', search: { error: 'google', step } })
+  }
+
   return (
-    <button type="button" className="btn btn--google" disabled={busy} aria-busy={busy} onClick={start}>
+    <button type="button" className="btn btn--google" aria-disabled={busy} aria-busy={busy} onClick={start}>
       <GoogleMark />
       {label}
     </button>

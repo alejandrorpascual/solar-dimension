@@ -23,7 +23,7 @@ export function dutyOptions(item: SelectedItem): number[] {
 /**
  * How much of each hour a cycling appliance runs, as a native select: a short list with nothing to compare. It sits
  * on an appliance card in step 1 and in the kit's quick-edit panel; both can be narrower than its longest option, so
- * the `.qedit__duty` rules let the label wrap and cap the select. Choosing the catalog value is the reset, so there is
+ * the `.duty` rules let the label wrap and cap the select. Choosing the catalog value is the reset, so there is
  * no extra button.
  */
 export function DutyControl({ item, name, onDuty }: Props) {
@@ -39,9 +39,9 @@ export function DutyControl({ item, name, onDuty }: Props) {
     onDuty(dutyPct(d) === dutyPct(item.duty) ? null : d)
   }
   return (
-    <span className={`qedit__duty${item.overridden ? ' qedit__duty--on' : ''}`}>
-      <span className="qedit__duty-label">{t.ui.runsLabel}</span>
-      <select className="qedit__duty-select" aria-label={tr(t, 'dutyOf', { name })} value={String(current)} onChange={(e) => choose(e.target.value)}>
+    <span className={`duty${item.overridden ? ' duty--on' : ''}`}>
+      <span className="duty__label">{t.ui.runsLabel}</span>
+      <select className="duty__select" aria-label={tr(t, 'dutyOf', { name })} value={String(current)} onChange={(e) => choose(e.target.value)}>
         {!options.includes(current) && <option value={String(current)}>{label(current)}</option>}
         {options.map((d) => <option key={d} value={String(d)}>{label(d)}</option>)}
       </select>

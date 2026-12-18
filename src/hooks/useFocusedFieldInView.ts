@@ -16,7 +16,10 @@ export function useFocusedFieldInView(container: RefObject<HTMLElement | null>, 
     const reveal = () => {
       const field = document.activeElement
       if (!(field instanceof HTMLElement) || !root.contains(field)) return
-      const offset = revealOffset(field.getBoundingClientRect(), scroller.getBoundingClientRect(), FIELD_MARGIN)
+      const box = scroller.getBoundingClientRect()
+      // Its scroll-padding is the head pinned over the top: a field under that is not in view.
+      const top = box.top + (parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0)
+      const offset = revealOffset(field.getBoundingClientRect(), { top, bottom: box.bottom }, FIELD_MARGIN)
       if (offset !== 0) scroller.scrollTop += offset
     }
     // A frame later, so the scroller's new size (and the browser's own scroll) has settled.

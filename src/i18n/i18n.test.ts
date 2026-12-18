@@ -120,8 +120,7 @@ describe('dictionaries', () => {
     expect(es.privacy.sections[0]?.body).toContain('datos del solicitante para la ficha')
   })
   test("step 3's help text and coverage line promise no covered outage or day, in both languages", () => {
-    for (const d of [en, es]) expect([d.ui.q3Help, d.ui.coverHead].join(' ')).not.toMatch(/cover|cubr|cubi/i)
-    expect([en.ui.coverHead, es.ui.coverHead].every(Boolean)).toBe(true)
+    for (const d of [en, es]) expect([d.ui.q3Help, d.ui.coverOf, d.ui.coverSentenceOne, d.ui.coverSentenceMany].join(' ')).not.toMatch(/cover|cubr|cubi/i)
   })
   test('the roof warning names what fits and what is needed in both languages', () => {
     expect(en.warnings.roofLimited({ fit: 6, need: 10 })).toContain('6')
@@ -193,6 +192,8 @@ describe('applianceCount', () => {
   test('counts appliances first and names the units when they differ, in both languages', () => {
     expect(applianceCount(en, 6, 7)).toBe('6 appliances (7 units)')
     expect(applianceCount(es, 6, 7)).toBe('6 aparatos (7 unidades)')
+    expect(applianceCount(en, 1, 32)).toBe('1 appliance (32 units)')
+    expect(applianceCount(es, 1, 32)).toBe('1 aparato (32 unidades)')
   })
 })
 
@@ -225,15 +226,14 @@ describe('isLocale', () => {
 
 describe('tr', () => {
   test('replaces placeholders and blanks missing params', () => {
-    expect(tr(en, 'stepOf', { n: 2 })).toBe('Step 2 of 4')
-    expect(tr(es, 'kitFor', { name: 'Casa' })).toBe('Kit para Casa')
-    expect(tr(en, 'kitFor')).toBe('Kit for ')
+    expect(tr(en, 'hoursShort', { hours: 2 })).toBe('2 h')
+    expect(tr(en, 'hoursShort')).toBe(' h')
     expect(tr(en, 'back')).toBe('Back')
   })
 
   test('step 2 says every appliance counts in every hour of the window, in both languages', () => {
-    expect(en.ui.q2Help).toBe('The bank is sized for this many hours of your selected load, at the voltage you pick. Every appliance counts in every hour of the window.')
-    expect(es.ui.q2Help).toBe('El banco se dimensiona para estas horas de tu carga, al voltaje que elijas. Cada aparato cuenta en todas las horas del respaldo.')
+    expect(en.ui.q2Help).toBe('The battery is sized to carry your list for this many hours. Every appliance counts in every hour.')
+    expect(es.ui.q2Help).toBe('La batería se dimensiona para sostener tu lista durante estas horas. Cada aparato cuenta en todas las horas.')
   })
 
   test('the custom form duty error names the 5% floor and 100% in both languages', () => {
@@ -357,10 +357,5 @@ describe('inverterSize', () => {
     expect(inverterSize(es, { count: 2, unitW: 10000 }, 'es')).toBe('2 inversores de 10.0 kW')
     // The same line as the project card's short form draws: more than one is a set, anything else one inverter.
     expect(inverterSize(en, { count: 0, unitW: 3000 }, 'en')).toBe('3,000 W inverter')
-    const pair = { count: 2, unitW: 10000 }
-    expect(tr(en, 'footer3', { batteries: '4 batteries', inverter: inverterSize(en, pair, 'en'), gauge: '1/0 AWG' })).toBe('4 batteries · 2 × 10.0 kW inverters · 1/0 AWG')
-    expect(tr(es, 'footer3', { batteries: '4 baterías', inverter: inverterSize(es, pair, 'es'), gauge: '1/0 AWG' })).toBe('4 baterías · 2 inversores de 10.0 kW · 1/0 AWG')
-    expect(tr(en, 'footer4Solar', { batteries: '4 batteries', inverter: inverterSize(en, pair, 'en'), gauge: '1/0 AWG', panels: '5 panels' })).toBe('4 batteries · 2 × 10.0 kW inverters · 1/0 AWG · 5 panels')
-    expect(tr(es, 'footer4Solar', { batteries: '4 baterías', inverter: inverterSize(es, { count: 1, unitW: 5000 }, 'es'), gauge: '2 AWG', panels: '5 paneles' })).toBe('4 baterías · inversor de 5,000 W · 2 AWG · 5 paneles')
   })
 })

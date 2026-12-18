@@ -21,7 +21,7 @@ import stylesheet from '../styles.css?url'
 const SEARCH_CONSOLE_TOKEN = 'G9yqTKOqSP1tOS4jjC6xGCcsVFT7J3iZC5AzXQ2LNFY'
 
 const FONTS_URL =
-  'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600;700&display=swap'
+  'https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Martian+Mono:wght@400;500&display=swap'
 
 /**
  * The signed-in user, or nobody. Sizing needs no account, so a session that cannot be read (the database is down) opens

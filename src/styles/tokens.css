@@ -1,43 +1,105 @@
 :root {
-  --ground: #F2F4F7;
-  --surface: #FFFFFF;
-  --ink: #12161C;
-  --muted: #5C6470;
-  --fill: #E6EAF0;
-  --faint: #8A93A0;
-  --line: #DDE2E9;
-  --line-strong: #C9D0DA;
-  /* The edge of a text field or select: 3.6:1 on white and 3.2:1 on --ground, where --line is 1.3:1 and 1.2:1 (WCAG 1.4.11 asks 3:1). */
-  --field-line: #7F8896;
-  --accent: #2447E6;
-  --accent-hover: #1A36B8;
-  --accent-tint: #EEF2FF;
-  --accent-ring: rgba(36, 71, 230, 0.12);
-  --success: #1F7A45;
-  --success-tint: #E6F4EC;
-  --sun-tint: #FFF8E1;
-  --sun-line: #EBCB6A;
-  --sun-ink: #7A5200;
+  /* One green, four tones. Depth is a step of tone, never an edge: the page, a card on it, what sits on a card, and
+     that when pressed. The steps between unselected surfaces are small on purpose (1.1 to 1.2:1). */
+  --ground: #F6F9EF;
+  --surface: #ECF2DF;
+  --fill: #DDE8C8;
+  --fill-press: #CFDDB5;
+  --fill-deep: #C2D3A3;
+  /* The spec sheet: its pages, the margins drawn over them and the fade of its thumbnail. White, as it prints. */
+  --paper: #FFFFFF;
+  /* Google's sign-in button: its brand asks for a white face, whatever the page tone. */
+  --google-surface: #FFFFFF;
+  --ink: #16291C;
+  --ink-press: #0E1D13;
+  --muted: #4A5E4C;
+  /* Text of a disabled control, on --surface. */
+  --faint: #93AD7C;
+  --line: #DDE8C8;
+  --line-strong: #CFDDB5;
+  /* The edge of a text field, a select or a free roof tile: 3.6:1 on the page and 3.4:1 on a card (WCAG 1.4.11 asks 3:1). */
+  --field-line: #6E8A5B;
+  /* The one filled colour of buttons, chips and marks is the ink itself. */
+  --accent: #16291C;
+  --accent-hover: #24402C;
+  --accent-tint: #DDE8C8;
+  /* Links and the keyboard focus ring. */
+  --link: #2F6B3F;
+  /* Text and marks on an ink fill. */
+  --on-accent: #FFFFFF;
+  /* The sun's lime: the kit rail and the runtime meter in it, and nothing else. */
+  --lime: #D3F36B;
+  --lime-meter: #C6E95A;
+  --lime-line: #B4D74C;
+  --lime-ink: #3A4D22;
+  --success: #2F6B3F;
+  --success-tint: #DDE8C8;
+  /* A solar panel on the roof. */
   --panel: #1C2B4A;
+  --panel-hover: #23365C;
   --panel-line: #2E4370;
-  --warn-bg: #FFF4E0;
-  --warn-border: #F0C36B;
-  --warn-ink: #6B4A00;
-  --error: #B3261E;
-  --error-tint: #FDECEA;
-  --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
-  --font-body: 'Figtree', system-ui, sans-serif;
+  --panel-edge: #0F1A33;
+  /* Amber is the one colour off the green, so it always means "look at this". */
+  --warn-bg: #FCEBC4;
+  --warn-border: #E3B35A;
+  --warn-ink: #7A4A00;
+  --error: #A32A1C;
+  --error-tint: #FBE6DF;
+  --font-body: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-display: var(--font-body);
+  /* Figures read off an instrument: the meter, the rail's rows, specs. Never a sentence. */
+  --font-mono: 'Martian Mono', ui-monospace, monospace;
+  --radius-xs: 6px;
   --radius-sm: 10px;
-  --radius-md: 14px;
+  --radius-md: 16px;
   --radius-lg: 24px;
-  --shadow-card: 0 12px 40px rgba(18, 22, 28, 0.06);
+  --shadow-card: none;
+  /* A piece lifted a hair off its tray: a preview page, a floating chip. */
+  --shadow-raise: 0 1px 3px rgba(22, 41, 28, 0.14);
+  /* Menus, popovers and suggestion lists that float over the page. */
+  --shadow-pop: 0 18px 48px rgba(22, 41, 28, 0.18), 0 2px 6px rgba(22, 41, 28, 0.08);
+  /* The dimmed page behind a sheet. */
+  --scrim: rgba(22, 41, 28, 0.45);
+  /* One keyboard focus ring for every control. */
+  --focus-ring: 2px solid var(--link);
+  --focus-offset: 2px;
+  /* Type scale: nothing on screen under 12px and no half sizes. Body is 16; 56 is the meter's figure. */
+  --text-2xs: 12px;
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-input: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 28px;
+  --text-3xl: 40px;
+  --text-hero: 56px;
+  /* Spacing scale, on a 4px grid. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-18: 72px;
+  /* Side gutter of every page. */
+  --page-x: var(--space-4);
+  --page-max: 1296px;
   --tap: 44px;
-  /* Motion: hover and small pops, panels and dialogs, phone sheets, spinners. */
-  --dur-fast: 120ms;
-  --dur-base: 160ms;
-  --dur-sheet: 220ms;
+  /* Motion: hover and presses, a step or a fold opening, a figure rolling, phone sheets, spinners. */
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+  --dur-roll: 320ms;
+  --dur-sheet: 240ms;
   --dur-spin: 900ms;
-  --ease-out: ease-out;
-  --ease-in: ease-in;
-  --ease-sheet: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* The cross a search field clears itself with, as a mask. */
+  --icon-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+  /* The beat between one roof panel and the next. */
+  --dur-stagger: 18ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.64, 0, 0.78, 0);
+  --ease-sheet: cubic-bezier(0.22, 1, 0.36, 1);
 }

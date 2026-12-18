@@ -2,10 +2,10 @@ import { expect, test, type Page } from '@playwright/test'
 
 /** Each step's level-1 heading for the Home project, in English. */
 const HEADINGS = {
-  1: 'Which appliances need to stay on?',
-  2: 'How long should the backup last?',
+  1: 'Which things need to stay on?',
+  2: 'How long should it run without the grid?',
   3: 'Do you have roof space for panels?',
-  4: 'Kit for Home',
+  4: 'Here is what it takes',
 } as const
 
 /** The page has one level-1 heading, it reads `name`, and it holds focus, so a screen reader announces the step. */
@@ -28,7 +28,7 @@ async function clickToStep(page: Page, button: string, step: number): Promise<vo
 test('Next and Back put focus on the new step heading', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: HEADINGS[1] })).toBeVisible()
-  await clickToStep(page, 'Next: backup window', 2)
+  await clickToStep(page, 'Next: backup hours', 2)
   await expectStepFocused(page, HEADINGS[2])
   await page.getByRole('button', { name: 'Next: solar panels' }).click()
   await expectStepFocused(page, HEADINGS[3])
@@ -48,7 +48,7 @@ test('a stepper click puts focus on the new step heading, on every step', async 
   await clickToStep(page, 'Step 4: Your kit', 4)
   await expectStepFocused(page, HEADINGS[4])
   for (const step of [1, 3, 2] as const) {
-    const label = { 1: 'Step 1: Appliances', 2: 'Step 2: Backup window', 3: 'Step 3: Solar panels' }[step]
+    const label = { 1: 'Step 1: Appliances', 2: 'Step 2: Backup hours', 3: 'Step 3: Solar panels' }[step]
     await page.getByRole('button', { name: label }).click()
     await expectStepFocused(page, HEADINGS[step])
   }
