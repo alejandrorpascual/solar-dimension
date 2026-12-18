@@ -1,10 +1,13 @@
 import type { BmsComms, CatalogItem, ChemistryId, FuseClass, InsulationC, LoadKind, SurgeClass, Voltage } from '../catalog'
+import type { HomeReading } from '../home-reading'
 import type { SolarChoice, SolarPick } from '../solar'
 
 export interface CustomLoadLike {
   id: string; name: string; watts: number; surge: number; note: string
   /** Share of each hour it runs; absent means nonstop. Under 1 it cycles, so a duty override applies. */
   duty?: number
+  /** Set when this is a meter reading of the home, not an appliance. */
+  reading?: HomeReading
 }
 
 /** How many motors may start in the same instant: a count, or every one at once (a grid drop with nothing staged). */
@@ -251,7 +254,7 @@ export interface ControllerFeed {
 }
 
 export type WarningCode =
-  | 'inverterVoltage' | 'highCurrent' | 'parallelStrings' | 'dominantLoad' | 'splitPhase' | 'lockedRotor'
+  | 'inverterVoltage' | 'highCurrent' | 'parallelStrings' | 'homeReading' | 'dominantLoad' | 'splitPhase' | 'lockedRotor'
   | 'inverterUndersized' | 'surgeDuration' | 'bankDischarge' | 'bankPeak' | 'fuseAboveBank' | 'fuseAboveCable' | 'fuseSurge' | 'fuseInterrupt' | 'cableDrop' | 'startupDrop' | 'cableAmbient'
   | 'cableUndersized' | 'fuseVoltage'
   | 'missingAppliances'
@@ -310,6 +313,9 @@ export interface WarningParams {
   /** Whether a short cable row would cover its design current in a cool room, and on 90 °C cable. */
   canCool?: boolean
   canRaiseInsulation?: boolean
+  /** For a home reading: whether start-up amps were read, and the heavier wire's watts when they pass half the inverter's. */
+  hasStart?: boolean
+  wireW?: number
   fit?: number
   need?: number
   /** The kit's chemistry, filled in when the warning is shown: the bank wording names a BMS only where there is one. */

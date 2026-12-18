@@ -35,7 +35,7 @@ export function csvFor(result: SizingResult, parts: readonly Part[], include: Cs
       parts: [t.ui.part, t.ui.specification, t.ui.note, t.ui.quantity],
     },
     appliances: groupByKind(result.items).flatMap((g) =>
-      g.items.map((i) => ({ name: applianceName(t, i), kind: t.kinds[i.kind], qty: i.qty, eachW: i.watts, runningW: i.totalWatts, averageW: averageWatts(i), wh: i.wh })),
+      g.items.map((i) => ({ name: applianceName(t, i), kind: t.kinds[g.kind], qty: i.qty, eachW: i.watts, runningW: i.totalWatts, averageW: averageWatts(i), wh: i.wh })),
     ),
     parts: parts.map((p) => ({ name: p.name, spec: p.spec, note: p.note, qty: p.qty })),
     include,

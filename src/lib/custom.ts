@@ -63,7 +63,7 @@ function num(v: string): number {
   return Number.isFinite(n) ? n : 0
 }
 
-function nextId(existingIds: readonly string[]): string {
+export function nextId(existingIds: readonly string[]): string {
   let n = 1
   while (existingIds.includes(`${ID_PREFIX}${n}`)) n++
   return `${ID_PREFIX}${n}`

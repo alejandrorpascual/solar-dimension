@@ -1,3 +1,5 @@
+import type { HomeReading } from './home-reading'
+
 export type Category =
   | 'Kitchen' | 'Living' | 'Climate' | 'Air conditioning' | 'Work' | 'Utility' | 'Security' | 'Personal' | 'Custom'
 export type Voltage = 12 | 24 | 36 | 48
@@ -29,6 +31,8 @@ export interface CatalogItem {
   tons?: number
   acType?: CompressorType
   isCustom?: boolean
+  /** Set when the load is not an appliance but what a meter read at the home's panel. */
+  reading?: HomeReading
   /** Per-locale name and note; catalog items have them, custom loads do not. */
   labels?: ApplianceLabels
   /** Hidden from the picker; still counted in projects that use it. */
@@ -229,9 +233,12 @@ export const DEFAULT_HARDWARE: HardwareCatalog = { chemistries: CHEMISTRIES, inv
 /** What the appliance picker offers: the catalog without retired items. The engine still counts retired ones. */
 export const forPicker = (items: readonly CatalogItem[]): CatalogItem[] => items.filter((i) => !i.retired)
 
-/** Whether an appliance needs a 240 V split-phase inverter: 3 kW or more, or an air conditioner of 1.5 tons or more. */
-export const needsSplitPhase = (item: { watts: number; tons?: number }): boolean =>
-  item.watts >= SIZING.SPLIT_PHASE_W || (item.tons ?? 0) >= SIZING.SPLIT_PHASE_TONS
+/**
+ * Whether a load needs a 240 V split-phase inverter: an appliance of 3 kW or more, an air conditioner of 1.5 tons or
+ * more, or a home read on two live wires. A home read on one wire has no 240 V to run, whatever it draws.
+ */
+export const needsSplitPhase = (item: { watts: number; tons?: number; reading?: HomeReading }): boolean =>
+  item.reading ? item.reading.amps.length === 2 : item.watts >= SIZING.SPLIT_PHASE_W || (item.tons ?? 0) >= SIZING.SPLIT_PHASE_TONS
 
 /** The well pump is sold for 120 V and for 240 V alike, so only its nameplate says which one the user has. */
 const NAMEPLATE_240V_ID = 'well'
