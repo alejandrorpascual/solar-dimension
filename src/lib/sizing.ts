@@ -1,4 +1,5 @@
 import { DEFAULT_HARDWARE, SIZING, VOLTAGES, type CatalogItem, type HardwareCatalog, type Voltage } from './catalog'
+import { readingItem } from './home-reading'
 import { ambientFactor, ampsAt, bundleFactor } from './nec'
 import { autoPick, batteryCandidates, toBatteryPick, type BankCandidate, type BankDemand } from './sizing/battery'
 import { canInterruptFault, maxStringAmps, sizeBankWiring, sizeControllerFeed, sizeMainCable, undersized } from './sizing/cable'
@@ -25,7 +26,7 @@ const sum = <T>(list: readonly T[], f: (x: T) => number) => list.reduce((a, x) =
 const tenth = (n: number) => Math.round(n * 10) / 10
 
 export function catalog(appliances: readonly CatalogItem[], custom: readonly CustomLoadLike[] = []): CatalogItem[] {
-  const extra: CatalogItem[] = custom.map((c) => ({
+  const extra: CatalogItem[] = custom.map((c) => (c.reading ? readingItem(c, c.reading) : {
     id: c.id, name: c.name, cat: 'Custom', watts: c.watts, surge: c.surge, duty: c.duty ?? 1, note: c.note, isCustom: true,
   }))
   return [...appliances, ...extra]

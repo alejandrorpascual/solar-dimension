@@ -2,15 +2,19 @@ import type { CatalogItem, LoadKind } from './catalog'
 import { effectiveDuty, loadKindOf } from './sizing/loads'
 import type { SelectedItem } from './sizing'
 
-/** The order the schedule lists kinds in: what is always on first, then what cycles, then what runs in bursts. */
-export const KIND_ORDER: readonly LoadKind[] = ['continuous', 'cycling', 'momentary']
+/** How the schedule labels a load: by how it draws, or as a home reading, which is many loads at once. */
+export type ScheduleKind = LoadKind | 'measured'
+const scheduleKind = (i: SelectedItem): ScheduleKind => (i.reading ? 'measured' : i.kind)
 
-export interface KindGroup { kind: LoadKind; items: SelectedItem[] }
+/** The order the schedule lists kinds in: a home reading, then what is always on, what cycles and what runs in bursts. */
+export const KIND_ORDER: readonly ScheduleKind[] = ['measured', 'continuous', 'cycling', 'momentary']
 
-/** Selected items grouped by load kind in KIND_ORDER, keeping each group's catalog order; empty groups are dropped. */
+export interface KindGroup { kind: ScheduleKind; items: SelectedItem[] }
+
+/** Selected items grouped by schedule kind in KIND_ORDER, keeping each group's catalog order; empty groups are dropped. */
 export function groupByKind(items: readonly SelectedItem[]): KindGroup[] {
   return KIND_ORDER
-    .map((kind) => ({ kind, items: items.filter((i) => i.kind === kind) }))
+    .map((kind) => ({ kind, items: items.filter((i) => scheduleKind(i) === kind) }))
     .filter((g) => g.items.length > 0)
 }
 

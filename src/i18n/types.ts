@@ -1,4 +1,5 @@
-import type { Category, ChemistryId, LoadKind, Voltage } from '../lib/catalog'
+import type { Category, ChemistryId, Voltage } from '../lib/catalog'
+import type { ScheduleKind } from '../lib/load-kinds'
 import type { ItemId } from '../lib/quote-items'
 import type { InverterNote, ParallelNote, WarningCode, WarningParams } from '../lib/sizing'
 import type { quotesEn } from './quotes-en'
@@ -15,7 +16,7 @@ export interface Dictionary {
   warnings: Record<WarningCode, (p: WarningParams) => string>
   parts: Record<'inverter' | 'batteries' | 'mainCable' | 'interconnects' | 'stringLeads' | 'fuse' | 'stringFuses' | 'solarPanels' | 'chargeController' | 'controllerBattery' | 'pvCable' | 'pvDisconnect' | 'mounting', string>
   /** Load kinds as the schedule groups them. */
-  kinds: Record<LoadKind, string>
+  kinds: Record<ScheduleKind, string>
   /** Installation notes a bank with parallel strings carries. */
   parallelNotes: Record<ParallelNote, string>
   inverterNotes: Record<InverterNote, string>
@@ -47,6 +48,9 @@ export type UiKey =
   | 'clearDayRow' | 'howCounted' | 'railTitle' | 'coversOne' | 'coversMany' | 'shortOne' | 'shortMany' | 'askedFor' | 'runtimeStatus'
   | 'noLoadTitle' | 'noLoadText' | 'railBattery' | 'railVoltage' | 'railBackup' | 'railSolar' | 'none' | 'downloadKit' | 'nextLocked'
   | 'openProjects'
+  | 'measureTitle' | 'measureHelp' | 'measureWires' | 'measureTwo' | 'measureOne' | 'measureTwoHint' | 'measureOneHint' | 'measureVoltsTwo' | 'measureAmps1' | 'measureAmps2'
+  | 'measureStart' | 'measureShare' | 'measureShareAll' | 'measureShareSome' | 'measureShareHint' | 'measureTotal' | 'measureKeep' | 'measureUse' | 'measureUpdate' | 'measureUsed'
+  | 'errReadVolts' | 'errReadAmps' | 'errReadBig' | 'errReadStart' | 'measuredLoad' | 'measuredPlus' | 'step2SummaryMeasured'
   | 'siteDescription'
   | 'steps' | 'step1' | 'step2' | 'step3' | 'step4'
   | 'project' | 'projectName' | 'newProject' | 'duplicate' | 'delete' | 'untitled' | 'loadShare'

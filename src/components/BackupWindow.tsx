@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocale } from '../hooks/useLocale'
-import { applianceCount, batteryCount, hoursText, hourWord, tr, type Dictionary, type Locale } from '../i18n'
+import { batteryCount, hoursText, hourWord, loadCount, tr, type Dictionary, type Locale } from '../i18n'
 import { fmtKwh, fmtW } from '../i18n/format'
 import { backupMeaning } from '../lib/backup-meaning'
 import { CHEMISTRIES, FEW_INVERTERS_VOLTAGE, VOLTAGES, type ChemistryId, type Voltage } from '../lib/catalog'
@@ -54,8 +54,8 @@ function NeedCard({ result: r, t, locale }: { result: SizingResult; t: Dictionar
     <div className="tile-card">
       <p className="need"><span className="figure figure--md">{fmtKwh(r.requiredWh, locale)}</span> <span className="need__label">{t.ui.needLabel}</span></p>
       <p className="muted">
-        {keepUnits(tr(t, 'step2Summary', {
-          appliances: applianceCount(t, r.items.length, r.units), running: fmtW(r.runningW, locale), load: fmtKwh(r.loadWh, locale), hours: hoursText(t, r.hours),
+        {keepUnits(tr(t, r.items.some((i) => i.reading) ? 'step2SummaryMeasured' : 'step2Summary', {
+          appliances: loadCount(t, r.items), running: fmtW(r.runningW, locale), load: fmtKwh(r.loadWh, locale), hours: hoursText(t, r.hours),
           dod: usablePct(r.chemistry), need: fmtKwh(r.requiredWh, locale), batteries: batteryCount(t, r.battery.count), unit: r.battery.unitLabel,
         }))}
       </p>

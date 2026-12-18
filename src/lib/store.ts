@@ -93,14 +93,17 @@ export function isSampleList(p: Project): boolean {
     && added.every(([id, n]) => DEFAULT_QTY[id] === n)
 }
 
+/** A project's custom appliances, without the meter reading: a reading is only kept while it counts. */
+const withoutReading = (p: Project): CustomLoad[] => p.custom.filter((c) => !c.reading)
+
 /** The open project with the example list in place of its own. Its custom appliances stay in the catalog, at none. */
 export function restoreExample(store: Store): Store {
-  return patchCurrent(store, { qty: { ...DEFAULT_QTY }, dutyOverrides: {} })
+  return patchCurrent(store, { qty: { ...DEFAULT_QTY }, custom: withoutReading(currentProject(store)), dutyOverrides: {} })
 }
 
 /** The open project with no appliances, to start a list of one's own. */
 export function clearAppliances(store: Store): Store {
-  return patchCurrent(store, { qty: {}, dutyOverrides: {} })
+  return patchCurrent(store, { qty: {}, custom: withoutReading(currentProject(store)), dutyOverrides: {} })
 }
 
 export function currentProject(store: Store): Project {
@@ -220,11 +223,14 @@ const activeQty = (qty: Record<string, number>) =>
   Object.entries(qty).filter(([, n]) => n > 0).sort(([a], [b]) => a.localeCompare(b))
 const sortedEntries = (o: Record<string, number>) => Object.entries(o).sort(([a], [b]) => a.localeCompare(b))
 
+/** What sizes a custom load: a meter reading can change its figures under the same id. */
+const loadKey = (c: CustomLoad) => [c.id, c.watts, c.surge, c.duty ?? 1, c.reading?.amps.length ?? 0]
+
 /** Whether two versions of a project size the same kit: same window, same non-zero quantities, custom loads and duties. */
 export function hasSameLoads(a: Project, b: Project): boolean {
   return a.hours === b.hours
     && JSON.stringify(activeQty(a.qty)) === JSON.stringify(activeQty(b.qty))
-    && JSON.stringify(a.custom.map((c) => c.id)) === JSON.stringify(b.custom.map((c) => c.id))
+    && JSON.stringify(a.custom.map(loadKey)) === JSON.stringify(b.custom.map(loadKey))
     && JSON.stringify(sortedEntries(a.dutyOverrides)) === JSON.stringify(sortedEntries(b.dutyOverrides))
 }
 
@@ -238,6 +244,22 @@ export function restoreProject(store: Store, snapshot: Project): Store {
 export function addCustom(store: Store, item: CustomLoad): Store {
   const p = currentProject(store)
   return patchCurrent(store, { custom: [...p.custom, item], qty: { ...p.qty, [item.id]: 1 } })
+}
+
+/** The meter reading the project is sized from, if it has one. */
+export const readingOf = (p: Project): CustomLoad | undefined => p.custom.find((c) => c.reading)
+
+/**
+ * The open project sized from a meter reading, in place of an earlier one. A reading of the whole home already has in it
+ * what was running, so the appliance list goes unless `keepsList` says those loads were not in it.
+ */
+export function setReading(store: Store, item: CustomLoad, keepsList: boolean): Store {
+  const p = currentProject(store)
+  return patchCurrent(store, {
+    custom: [...withoutReading(p), item],
+    qty: { ...(keepsList ? p.qty : {}), [item.id]: 1 },
+    dutyOverrides: keepsList ? p.dutyOverrides : {},
+  })
 }
 
 export function removeCustom(store: Store, itemId: string): Store {
