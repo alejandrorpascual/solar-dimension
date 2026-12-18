@@ -33,7 +33,7 @@ for (const { from, link } of SIGN_IN_LINKS) {
     await page.getByRole('button', { name: 'Sign in', exact: true }).click()
     await expect(page.getByRole('button', { name: `Signed in as ${email}` })).toBeVisible()
     await expect(page).toHaveURL(/\/\?step=4$/)
-    await expect(page.getByRole('heading', { name: /^Kit for / })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Here is what it takes' })).toBeVisible()
     // Already signed in, the sign-in page sends you straight back to the step it was given.
     await page.goto('/login?step=4')
     await expect(page).toHaveURL(/\/\?step=4$/)

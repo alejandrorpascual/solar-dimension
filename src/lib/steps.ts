@@ -27,8 +27,6 @@ export interface StepState {
   isDone: boolean
   /** Waiting for an appliance: the stepper will not open it, whether it is ahead of the current step or behind it. */
   isLocked: boolean
-  /** The current step or one before it: the line leading to it is lit, across any locked step on the way. */
-  isReached: boolean
 }
 
 /**
@@ -40,6 +38,6 @@ export function stepStates(current: Step, hasAppliances: boolean): readonly Step
   return STEPS.map((step) => {
     const isCurrent = step === current
     const isLocked = !isCurrent && !isStepReachable(step, hasAppliances)
-    return { step, isCurrent, isDone: step < current && !isLocked, isLocked, isReached: step <= current }
+    return { step, isCurrent, isDone: step < current && !isLocked, isLocked }
   })
 }

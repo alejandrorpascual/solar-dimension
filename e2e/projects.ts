@@ -3,24 +3,72 @@ import { expect, type Locator, type Page } from '@playwright/test'
 /** How long one try of a first interaction waits before trying again: a click that lands before the page hydrates does nothing. */
 export const RETRY_AFTER_MS = 1000
 
-/** Shows the project cards: always there in the desktop rail, behind the "Projects · N" button on narrower screens. */
+/** Shows the project cards: the open project's button in the header opens them in the side panel, a sheet on a phone. */
 export async function showProjects(page: Page): Promise<void> {
-  const open = page.getByRole('button', { name: /^Projects · \d+$/ })
+  const open = page.getByRole('button', { name: /(Projects|Proyectos) · \d+$/ })
   await expect(async () => {
-    // Already open: the button behind the sheet is still visible but the sheet covers it.
+    // Already open: the button behind the panel is still visible but the panel covers it.
     if (!(await page.getByRole('dialog').isVisible()) && (await open.isVisible())) await open.click()
     await expect(page.getByRole('article').first()).toBeVisible({ timeout: RETRY_AFTER_MS })
   }).toPass()
 }
 
-/**
- * Shows the Download tab: the rail's tab on desktop, the footer's Download button on step 3 elsewhere. `label` is the
- * tab's name in the page's language.
- */
+/** Shows the Download tab: from the kit step's main action, or beside the project cards on the steps before it. `label` is the tab's name in the page's language. */
 export async function showDownload(page: Page, label = 'Download'): Promise<void> {
-  const open = page.getByRole('button', { name: label, exact: true })
-  if (await open.isVisible()) await open.click()
-  await page.getByRole('tab', { name: label }).click()
+  const tab = page.getByRole('tab', { name: label })
+  if (!(await tab.isVisible())) {
+    const kitAction = page.getByRole('button', { name: /^(Download the kit|Descargar el kit)$/ })
+    if (await kitAction.isVisible()) {
+      await expect(async () => {
+        if (!(await tab.isVisible())) await kitAction.click({ timeout: RETRY_AFTER_MS })
+        await expect(tab).toBeVisible({ timeout: RETRY_AFTER_MS })
+      }).toPass()
+    } else await showProjects(page)
+  }
+  await tab.click()
+}
+
+/** Opens a closed disclosure and leaves an open one alone. */
+async function openDetails(box: Locator): Promise<void> {
+  if ((await box.getAttribute('open')) === null) await box.locator('summary').click()
+}
+
+/** Step 2's voltage, chemistry and motors: the first fold under the hours, closed until asked for. */
+export const openBatterySettings = (page: Page) => openDetails(page.locator('.window details').first())
+
+/** Step 1's form for what no room has, closed until asked for. */
+export const openCustomForm = (page: Page) => openDetails(page.locator('.custom-fold'))
+
+/** The Download tab's Include boxes, closed until asked for. Over the rail and the sheet, the one that shows. */
+export const openInclude = (page: Page) => openDetails(page.locator('.dl__include').filter({ visible: true }))
+
+/** The kit's checks fold to one line while they all pass; a list with one that needs attention is already out. */
+export async function openChecks(page: Page, name = 'Checks'): Promise<void> {
+  const fold = page.getByRole('region', { name }).locator('details')
+  if ((await fold.count()) > 0) await openDetails(fold)
+}
+
+/** Shows one of step 1's rooms: a list beside the appliances, a select over them where the step is narrow. Retried: a change before hydration does nothing. */
+export async function pickRoom(page: Page, name: string): Promise<void> {
+  const select = page.getByLabel(/^(Category|Categoría)$/)
+  const room = page.getByRole('button', { name: new RegExp(`^${name}( \\d+)?$`) })
+  await expect(async () => {
+    if (await select.isVisible()) await select.selectOption((await select.locator('option').filter({ hasText: name }).getAttribute('value'))!)
+    else await room.click({ timeout: RETRY_AFTER_MS })
+    await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible({ timeout: RETRY_AFTER_MS })
+  }).toPass()
+}
+
+/** Adds an appliance step 1 is not showing: found by its name, with the search left empty and the list back in view after it. */
+export async function addAppliance(page: Page, name: string): Promise<void> {
+  const search = page.getByLabel('Search appliances')
+  const add = page.getByRole('button', { name: `Add ${name}`, exact: true })
+  await expect(async () => {
+    await search.fill(name)
+    await expect(add).toBeVisible({ timeout: RETRY_AFTER_MS })
+  }).toPass()
+  await add.click()
+  await search.fill('')
 }
 
 /** Closes the projects sheet if one is open, so the page underneath can be used. */
@@ -41,7 +89,7 @@ export const openProjectTitle = (page: Page) => openProjectCard(page).getByRole(
 export const openProjectMore = (page: Page) => openProjectCard(page).getByRole('button', { name: /^More actions for / })
 
 /** The field a project's name is edited in, on its card. */
-export const projectNameField = (page: Page) => page.getByLabel('Project name')
+export const projectNameField = (page: Page) => page.getByLabel(/^(Project name|Nombre del proyecto)$/)
 
 /** Clicks `trigger` until `shown` appears, and never while it is already showing, so it is safe right after a load. */
 async function clickUntilShown(trigger: Locator, shown: Locator): Promise<void> {

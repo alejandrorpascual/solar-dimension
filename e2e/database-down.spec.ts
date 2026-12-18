@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { OWNER_KEY, STORAGE_KEY } from '../src/lib/persistence'
-import { openProjectTitle, renameOpenProject, RETRY_AFTER_MS, showDownload } from './projects'
+import { addAppliance, openProjectTitle, renameOpenProject, RETRY_AFTER_MS, showDownload } from './projects'
 import { signUp } from './quotes'
 import { DOWN_PORT } from './servers'
 
@@ -28,9 +28,11 @@ const unreachableNotice = (page: Page) =>
   page.getByRole('status').filter({ hasText: 'Could not reach your account. You can keep building the kit; changes stay on this page only.' })
 
 async function expectBuilderWithNotice(page: Page): Promise<void> {
-  await expect(page.getByRole('heading', { name: 'Which appliances need to stay on?' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Which things need to stay on?' })).toBeVisible()
   await expect(unreachableNotice(page)).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Something interrupted the kit builder.' })).toHaveCount(0)
+  // Someone may be signed in: the header offers no Sign in next to a notice that says the account is unreachable.
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveCount(0)
 }
 
 test('with the database down, a signed-in browser keeps sizing and leaves the account copy it holds as it was', async ({ page }) => {
@@ -57,7 +59,7 @@ test('with the database down, a signed-in browser keeps sizing and leaves the ac
   await expect(freezers).toHaveCount(0)
   // A click that lands before the page hydrates does nothing, so it is tried again until the freezer is in.
   await expect(async () => {
-    if ((await freezers.count()) === 0) await page.getByRole('button', { name: 'Add Chest freezer' }).click()
+    if ((await freezers.count()) === 0) await addAppliance(page, 'Chest freezer')
     await expect(freezers).toHaveValue('1', { timeout: RETRY_AFTER_MS })
   }).toPass()
   expect(await storedCopy(page)).toEqual(copy)

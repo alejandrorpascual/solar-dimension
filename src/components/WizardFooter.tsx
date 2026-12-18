@@ -1,65 +1,37 @@
-import { Download } from 'lucide-react'
-import { useEffect, useRef, type RefObject } from 'react'
+import { useRef } from 'react'
+import { useHeightProperty } from '../hooks/useHeightProperty'
 import { useLocale } from '../hooks/useLocale'
-import { ChecksAttention } from './ChecksAttention'
-import type { Step } from './Stepper'
-
-interface Props {
-  step: Step; summary: string
-  /** "2 checks need attention" on the kit step, or null when every check passes. */
-  attention: string | null
-  onBack: () => void; onNext: () => void; onStartOver: () => void
-  /** The kit step's main action: opens the Download tab, in the side rail where it shows and in a sheet elsewhere. */
-  onDownload: () => void
-}
-
-/** Read by base.css and quotes.css, which leave that much room under the page and above the footer for it. */
-const FOOTER_HEIGHT_PROPERTY = '--footer-h'
+import { coversAsked, runtimeHours, runtimeVerdict } from '../lib/runtime-text'
+import type { SizingResult } from '../lib/sizing'
+import { keepUnits } from './keep-units'
+import { RuntimeFigure } from './RuntimeMeter'
+import { StepActions, type StepActionsProps } from './StepActions'
 
 /**
- * Keeps the footer's height in FOOTER_HEIGHT_PROPERTY. It is not a constant on a phone: the summary wraps, so a long
- * project name or the attention pill beside it makes the footer taller.
+ * Read by shell.css and quotes.css, which leave that much room under the page and above the bar for it. It is not a
+ * constant: the line wraps on a narrow phone and makes the bar taller. Zero where the rail takes the bar's place.
  */
-function useFooterHeight(element: RefObject<HTMLElement | null>): void {
-  useEffect(() => {
-    const footer = element.current
-    if (!footer) return
-    const root = document.documentElement
-    const publish = () => root.style.setProperty(FOOTER_HEIGHT_PROPERTY, `${footer.offsetHeight}px`)
-    publish()
-    const observer = new ResizeObserver(publish)
-    observer.observe(footer)
-    return () => {
-      observer.disconnect()
-      root.style.removeProperty(FOOTER_HEIGHT_PROPERTY)
-    }
-  }, [element])
-}
+const FOOTER_HEIGHT_PROPERTY = '--footer-h'
 
-export function WizardFooter({ step, summary, attention, onBack, onNext, onStartOver, onDownload }: Props) {
+/** The rail's short form on screens too narrow to keep it beside the page: the runtime, and the way on. */
+export function WizardFooter({ result, ...actions }: StepActionsProps & { result: SizingResult }) {
   const { t } = useLocale()
   const element = useRef<HTMLElement>(null)
-  useFooterHeight(element)
+  useHeightProperty(element, FOOTER_HEIGHT_PROPERTY)
+  const hours = runtimeHours(result)
   return (
     <footer className="footer" ref={element}>
       <div className="footer__line">
-        {step === 4 && <ChecksAttention text={attention} />}
-        <div className="num muted footer__summary">{summary}</div>
+        {hours === null
+          ? <span className="footer__note">{t.ui.stepLocked}</span>
+          : (
+            <>
+              <RuntimeFigure hours={hours} />
+              <span className={`footer__note${coversAsked(hours, result.hours) ? '' : ' footer__note--short'}`}>{keepUnits(runtimeVerdict(t, hours, result.hours))}</span>
+            </>
+          )}
       </div>
-      <div className="footer__actions">
-        {(step === 2 || step === 3) && <button type="button" className="btn" onClick={onBack}>{t.ui.back}</button>}
-        {step < 4 && (
-          <button type="button" className="btn btn--primary" onClick={onNext}>
-            {step === 1 ? t.ui.next : step === 2 ? t.ui.nextSolar : t.ui.buildKit}
-          </button>
-        )}
-        {step === 4 && <button type="button" className="btn" onClick={onStartOver}>{t.ui.startOver}</button>}
-        {step === 4 && (
-          <button type="button" className="btn btn--primary footer__download" onClick={onDownload}>
-            <Download size={18} aria-hidden="true" />{t.ui.download}
-          </button>
-        )}
-      </div>
+      <StepActions {...actions} />
     </footer>
   )
 }

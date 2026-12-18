@@ -88,7 +88,7 @@ test('a kit with solar panels asks quotes for them, and panels can be made a nic
   await page.goto('/?step=3')
   await page.getByRole('button', { name: /^Yes, add panels/ }).click()
   // A click before the page hydrates does nothing: the planner shows the kit has panels before the step is left.
-  await expect(page.getByRole('group', { name: /Roof planner/ })).toBeVisible()
+  await expect(page.getByRole('group', { name: /^Your roof/ })).toBeVisible()
   await uploadQuotes(page, [await quotePdf('solartec')])
   await page.getByRole('button', { name: 'Ok, got it' }).click()
   await openVerdictFromTray(page)
@@ -494,7 +494,7 @@ test('a verdict that finished while away shows once in the tray', async ({ page 
   await tray(page).getByRole('button', { name: 'Dismiss' }).click()
   await expect(tray(page)).toBeHidden()
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Kit for Home' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Here is what it takes' })).toBeVisible()
   await expect(tray(page)).toBeHidden()
 })
 

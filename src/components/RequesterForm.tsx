@@ -44,7 +44,7 @@ function Field({ id, label, isOptional = false, error, children }: { id: string;
 export function RequesterForm({ owner, projectId, target, base, resumed, canRemember, onSave, onRemove, onDelete }: RequesterFormProps) {
   const { t } = useLocale()
   // While the account cannot be read the draft stays in this page, so the form does not say it is on this device.
-  const { isAccountUnreachable } = useRootData()
+  const isAccountUnreachable = useRootData().session.status === 'unreachable'
   const storage = requesterStorage(isAccountUnreachable)
   const id = useId()
   const formRef = useRef<HTMLFormElement>(null)
@@ -114,14 +114,14 @@ export function RequesterForm({ owner, projectId, target, base, resumed, canReme
           <div className="rq-resume__text">
             <strong>{t.requester.resumeTitle}</strong>
             <span>{t.requester.resumeBody}</span>
-            <button type="button" className="rq-linkbtn" onClick={startOver}>{t.requester.startOver}</button>
+            <button type="button" className="linkbtn rq-start-over" onClick={startOver}>{t.requester.startOver}</button>
           </div>
         </div>
       )}
 
       <div className="rq-kinds" role="group" aria-label={t.requester.kindLabel}>
         {REQUESTER_KINDS.map((kind) => (
-          <button key={kind} type="button" className={`seg${draft.kind === kind ? ' seg--on' : ''}`} aria-pressed={draft.kind === kind} onClick={() => setDraft(withKind(draft, kind))}>
+          <button key={kind} type="button" className={`chip chip--sm${draft.kind === kind ? ' chip--on' : ''}`} aria-pressed={draft.kind === kind} onClick={() => setDraft(withKind(draft, kind))}>
             {t.requester[kind]}
           </button>
         ))}
@@ -140,7 +140,7 @@ export function RequesterForm({ owner, projectId, target, base, resumed, canReme
 
       <Field id={ids.name} label={isCompany ? t.requester.nameCompany : t.requester.namePerson} error={errors.name && t.requester[errors.name]}>
         <input
-          id={ids.name} className="in" type="text" maxLength={REQUESTER_MAX.name} autoComplete={isCompany ? 'organization' : 'name'}
+          id={ids.name} className="in" type="text" aria-required="true" maxLength={REQUESTER_MAX.name} autoComplete={isCompany ? 'organization' : 'name'}
           placeholder={isCompany ? t.requester.nameCompanyHint : t.requester.namePersonHint}
           value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} {...invalid('name', ids.name)}
         />
@@ -172,7 +172,7 @@ export function RequesterForm({ owner, projectId, target, base, resumed, canReme
         </Field>
       )}
 
-      <Field id={ids.phone} label={t.requester.phone}>
+      <Field id={ids.phone} label={t.requester.phone} isOptional>
         <input
           id={ids.phone} className="in" type="tel" maxLength={REQUESTER_MAX.phone} autoComplete="tel" placeholder={t.requester[`phonePh${draft.country}`]}
           value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
@@ -201,7 +201,7 @@ export function RequesterForm({ owner, projectId, target, base, resumed, canReme
         {onRemove && <button type="button" className="btn" onClick={leave(onRemove)}>{t.requester.remove}</button>}
         <button type="submit" className="btn btn--primary">{t.requester.save}</button>
       </div>
-      {onDelete && <button type="button" className="rq-linkbtn rq-linkbtn--danger" onClick={leave(onDelete)}>{t.requester.deleteClient}</button>}
+      {onDelete && <button type="button" className="linkbtn linkbtn--danger rq-delete" onClick={leave(onDelete)}>{t.requester.deleteClient}</button>}
     </form>
   )
 }

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { PHONE } from './phone'
-import { hideProjects, showDownload } from './projects'
+import { hideProjects, openInclude, showDownload, showProjects } from './projects'
 
 const STORAGE_KEY = 'solar-dimension.projects.v1'
 const LOS_SAMANES = {
@@ -49,6 +49,7 @@ test('the spec sheet prints the requester band, and Include takes it off', async
   // Page 1: header, client, figures and parts; the load schedule gets page 2.
   expect(bytes.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(2)
 
+  await openInclude(page)
   await page.getByRole('checkbox', { name: 'Client details' }).uncheck()
   await expect(band).toHaveCount(0)
   await page.getByRole('radio', { name: /^Parts list \(CSV\)/ }).check()
@@ -80,6 +81,9 @@ test('a client added in the Download panel prints on the sheet and stays after a
   const form = await openForm(page)
   await form.getByRole('button', { name: 'Company' }).click()
   await form.getByLabel('Country').selectOption('VE')
+  // What may stay empty says so, and the name says it may not.
+  for (const label of ['Phone (optional)', 'Email (optional)', 'Installation address (optional)']) await expect(form.getByLabel(label, { exact: true })).toBeVisible()
+  await expect(form.getByLabel('Business name')).toHaveAttribute('aria-required', 'true')
   await form.getByLabel('Business name').fill('Junta de Condominio Res. Los Samanes')
   await form.getByLabel('RIF (tax ID)').fill('J-40123456-7')
   await expect(form.getByLabel('RIF type')).toHaveValue('J')
@@ -131,10 +135,7 @@ test('a person in the United States is not asked for an ID', async ({ page }) =>
 /** Starts a new project from the Projects tab and comes back to the Download panel. */
 async function newProject(page: Page) {
   await hideProjects(page)
-  // The rail is on its Download tab (desktop); the phone opens the sheet first.
-  const projectsButton = page.getByRole('button', { name: /^Projects · \d+$/ })
-  if (await projectsButton.isVisible()) await projectsButton.click()
-  await page.getByRole('tab', { name: /^Projects/ }).click()
+  await showProjects(page)
   await page.getByRole('button', { name: '+ New project' }).click()
   await hideProjects(page)
   await showDownload(page)
@@ -409,6 +410,10 @@ test('with the phone keyboard open, the form sheet ends above it and its last fi
   await expect.poll(async () => { const b = (await sheet.boundingBox())!; return b.y + b.height }).toBeLessThanOrEqual(400)
   // The field had focus before the keyboard shrank the sheet; the sheet must bring it back into view by itself.
   await expect.poll(async () => { const f = (await form.getByLabel('Installation address').boundingBox())!; return f.y + f.height }).toBeLessThanOrEqual(400)
+  // Scrolled to its end, the sheet still has its title and the way out, and neither covers the field.
+  const close = (await sheet.locator('.qdialog__close').boundingBox())!
+  expect(close.y).toBeGreaterThanOrEqual((await sheet.boundingBox())!.y)
+  expect(close.y + close.height).toBeLessThanOrEqual((await form.getByLabel('Installation address').boundingBox())!.y)
 })
 
 test('on a touch screen the form fields are at least 16 px, so iOS Safari does not zoom in when one is tapped', PHONE, async ({ page }, info) => {

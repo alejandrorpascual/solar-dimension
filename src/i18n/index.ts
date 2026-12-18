@@ -88,7 +88,19 @@ export function inverterSize(t: Dictionary, inverter: { count: number; unitW: nu
  * count of kinds is the one number every screen shows, and the units are named wherever they differ.
  */
 export function applianceCount(t: Dictionary, appliances: number, units: number): string {
-  return tr(t, units === appliances ? 'appliancesOnly' : 'appliancesAndUnits', { count: appliances, units })
+  const isOne = appliances === 1
+  if (units === appliances) return tr(t, isOne ? 'applianceOne' : 'appliancesOnly', { count: appliances })
+  return tr(t, isOne ? 'applianceOneAndUnits' : 'appliancesAndUnits', { count: appliances, units })
+}
+
+/** "hour" / "hours" in the active language, for a figure that stands beside its unit. */
+export function hourWord(t: Dictionary, hours: number): string {
+  return hours === 1 ? t.ui.hourWordOne : t.ui.hourWordMany
+}
+
+/** "1 hour" / "10 hours" in the active language. */
+export function hoursText(t: Dictionary, hours: number): string {
+  return hours === 1 ? t.ui.hoursValueTextOne : tr(t, 'hoursValueText', { hours })
 }
 
 /** The kit glossary, with the hard and light day figures filled in from the runtime scenarios the engine sizes with. */

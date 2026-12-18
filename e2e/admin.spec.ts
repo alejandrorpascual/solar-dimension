@@ -5,6 +5,7 @@ import { catalogAuthHeader, writeHeaders } from './catalog-token'
 import { deleteTestAppliance, deleteTestProduct, firstProjectName, markEmailVerified } from './db'
 import { quotePdf, signUp, uploadQuotes } from './quotes'
 import { E2E_ADMIN as ADMIN } from './servers'
+import { pickRoom } from './projects'
 
 // The admin tests share the run's one admin account, which the first of them to sign in creates: one at a time, in order.
 test.describe.configure({ mode: 'default' })
@@ -93,6 +94,7 @@ test('an admin adds an appliance, sees it in the picker, and retires it', async 
     await expect(page.getByRole('table', { name: 'Catalog' }).getByRole('row', { name: new RegExp(name) })).toBeVisible()
 
     await page.goto('/?step=1')
+    await pickRoom(page, 'Kitchen')
     await expect(page.getByText(name)).toBeVisible()
 
     await page.goto('/admin/appliances')
@@ -108,6 +110,7 @@ test('an admin adds an appliance, sees it in the picker, and retires it', async 
     await expect(logged.nth(1)).toContainText('Created')
     await expect(logged.nth(1)).toContainText(ADMIN.email)
     await page.goto('/?step=1')
+    await pickRoom(page, 'Kitchen')
     await expect(page.getByText(name)).toHaveCount(0)
   } finally {
     // Runs even if an assertion above throws midway, so no run leaves its e2e appliance behind.
@@ -345,7 +348,7 @@ test('a token change shows in the admin log, and Revert puts a saved project\'s 
       localStorage.setItem(key, JSON.stringify({ version: 1, projects: [project], currentId: 'p1' }))
     }, { key: 'solar-dimension.projects.v1', applianceId: id })
     await kit.goto('/?step=4')
-    const runningLoad = kit.locator('.stat').filter({ hasText: 'Running load' }).locator('.stat__v')
+    const runningLoad = kit.locator('.krail__row').filter({ hasText: 'Running load', visible: true }).getByRole('definition')
     await expect(runningLoad).toHaveText('800 W')
 
     await signInAsAdmin(page)

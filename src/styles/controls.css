@@ -1,0 +1,129 @@
+/* Chips: small choices and small actions. Chosen is ink, the rest a tone. inline-flex, so a link styled as one gets the same box. */
+.chip { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: 999px; background: var(--fill); color: var(--ink); font-size: var(--text-md); font-weight: 500; line-height: 1; white-space: nowrap; text-decoration: none; }
+.chip:hover { background: var(--fill-press); color: var(--ink); }
+.chip:active { background: var(--fill-deep); }
+.chip--on, .chip--on:hover, .chip--on:active { background: var(--ink); color: var(--on-accent); }
+.chip--sm { font-size: var(--text-sm); }
+.chip--num { font-family: var(--font-mono); font-size: var(--text-sm); }
+.chip:disabled, .chip[aria-disabled='true'], .chip[aria-disabled='true']:hover { background: var(--surface); color: var(--faint); cursor: default; }
+/* Buttons: ink for the one main action, a tone for the rest, the page's own colour where they sit on a card or on lime. */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 52px; padding: 0 var(--space-5); border: 0; border-radius: var(--radius-sm); background: var(--fill); color: var(--ink); font-size: var(--text-md); font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; }
+.btn:hover { background: var(--fill-press); color: var(--ink); }
+.btn:active { background: var(--fill-deep); }
+.btn--primary { background: var(--ink); color: var(--on-accent); }
+.btn--primary:hover { background: var(--accent-hover); color: var(--on-accent); }
+.btn--primary:active { background: var(--ink-press); }
+.btn--onlime, .btn--plain { background: var(--ground); }
+.btn--onlime:hover, .btn--plain:hover { background: var(--surface); }
+.btn--onlime:active, .btn--plain:active { background: var(--fill); }
+.btn:disabled, .btn[aria-disabled='true'] { opacity: 0.45; cursor: default; }
+.btn--primary:disabled, .btn--primary[aria-disabled='true'] { background: var(--ink); }
+.btn--google { width: 100%; background: var(--google-surface); box-shadow: inset 0 0 0 1px var(--field-line); }
+.btn--google svg { flex-shrink: 0; }
+/* − and +, and other lone icons. */
+.st, .x { flex-shrink: 0; display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-sm); background: var(--fill); color: var(--ink); }
+.st:hover, .x:hover { background: var(--fill-press); }
+.st:active, .x:active { background: var(--fill-deep); }
+.st:disabled { background: var(--surface); color: var(--faint); cursor: default; }
+/* A button that reads as a link. */
+.linkbtn { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0; border: 0; background: transparent; color: var(--link); font: inherit; font-size: var(--text-md); font-weight: 600; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; cursor: pointer; }
+.linkbtn:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
+.linkbtn--danger, .linkbtn--danger:hover { color: var(--error); }
+
+/* Fields */
+.in { width: 100%; min-height: 48px; padding: 0 var(--space-4); border: 1px solid var(--field-line); border-radius: var(--radius-sm); background: var(--ground); color: var(--ink); font-size: var(--text-md); }
+/* The browser's own clear button is blue and unmarked by the theme: the same cross as every other one here. */
+.in[type='search']::-webkit-search-cancel-button { appearance: none; width: 16px; height: 16px; margin-right: calc(-1 * var(--space-1)); cursor: pointer; background: var(--muted); mask: var(--icon-cross) center / contain no-repeat; }
+.in::placeholder { color: var(--muted); opacity: 1; }
+.in:focus { outline: var(--focus-ring); outline-offset: 1px; }
+.in[aria-invalid='true'] { border-color: var(--error); }
+/* iOS Safari zooms the page in when a field under 16px gets focus; zoomed, it scrolls the page under any open dialog. */
+@media (pointer: coarse) { .in { font-size: var(--text-input); } }
+.field { display: flex; flex-direction: column; gap: var(--space-2); }
+.field__label { font-size: var(--text-sm); font-weight: 500; }
+.form { display: flex; flex-direction: column; gap: var(--space-4); }
+.form__note { font-size: var(--text-sm); }
+.or { display: flex; align-items: center; gap: var(--space-3); color: var(--muted); font-size: var(--text-sm); }
+.or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--fill-press); }
+/* A slider (RangeInput): a round track, ink up to the value, and an ink thumb. Each engine names the parts its own way, and
+   a list with a name an engine does not know is dropped whole, so each has its rules. */
+.range { --thumb: 24px; --track: 8px; --filled: calc(var(--thumb) / 2 + var(--at, 0) * (100% - var(--thumb))); appearance: none; display: block; width: 100%; min-height: var(--tap); margin: 0; background: transparent; cursor: pointer; }
+.range:focus { outline: none; }
+.range::-webkit-slider-runnable-track { height: var(--track); border-radius: 999px; background: linear-gradient(to right, var(--ink) var(--filled), var(--fill-press) 0); }
+.range::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: var(--thumb); margin-top: calc((var(--track) - var(--thumb)) / 2); border-radius: 999px; background: var(--ink); transition: background-color var(--dur-fast); }
+.range:hover::-webkit-slider-thumb { background: var(--accent-hover); }
+.range:active::-webkit-slider-thumb { background: var(--ink-press); }
+.range:focus-visible::-webkit-slider-thumb { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.range::-moz-range-track { height: var(--track); border-radius: 999px; background: var(--fill-press); }
+.range::-moz-range-progress { height: var(--track); border-radius: 999px; background: var(--ink); }
+.range::-moz-range-thumb { width: var(--thumb); height: var(--thumb); border: 0; border-radius: 999px; background: var(--ink); transition: background-color var(--dur-fast); }
+.range:hover::-moz-range-thumb { background: var(--accent-hover); }
+.range:active::-moz-range-thumb { background: var(--ink-press); }
+.range:focus-visible::-moz-range-thumb { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+@media (prefers-reduced-motion: reduce) {
+  .range::-webkit-slider-thumb { transition: none; }
+  .range::-moz-range-thumb { transition: none; }
+}
+.slider__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); font-weight: 500; }
+.slider__head .figure { white-space: nowrap; }
+.tick { display: flex; align-items: flex-start; gap: var(--space-3); min-height: var(--tap); padding: var(--space-2) 0; font-weight: 500; cursor: pointer; }
+.tick input { flex-shrink: 0; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ink); }
+.tick__help { display: block; font-weight: 400; }
+/* A row of chips wraps rather than scrolling sideways, so every choice shows at any width. */
+.hs, .seg-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* Option cards: one of a few, each with what it means. Picked is a ring and a filled check, never the colour alone. */
+.opts > .lab { margin-bottom: var(--space-2); }
+.opts__note { margin-top: var(--space-2); }
+.opt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: var(--space-2); }
+/* Four options are two pairs or one row, never three and a leftover. */
+.opt-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container step (min-width: 600px) { .opt-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.opt { position: relative; display: flex; flex-direction: column; gap: 2px; min-height: 64px; padding: var(--space-3) var(--space-10) var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-sm); background: var(--ground); color: var(--ink); text-align: left; }
+.opt:hover { background: var(--fill); }
+.opt:active { background: var(--fill-press); }
+.opt--on, .opt--on:hover { background: var(--ground); box-shadow: inset 0 0 0 2px var(--ink); }
+.opt__t { font-weight: 500; }
+.opt__h { font-size: var(--text-sm); line-height: 1.4; color: var(--muted); }
+.opt__check { position: absolute; top: var(--space-3); right: var(--space-3); display: none; place-items: center; width: 22px; height: 22px; border-radius: 999px; background: var(--ink); color: var(--on-accent); }
+.opt--on .opt__check { display: grid; }
+
+/* Surfaces */
+.tile-card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5); border-radius: var(--radius-md); background: var(--surface); }
+.need { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+.need__label { font-size: var(--text-lg); font-weight: 500; }
+.warn { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--warn-bg); color: var(--warn-ink); font-size: var(--text-sm); line-height: 1.5; }
+.error { font-size: var(--text-sm); font-weight: 500; color: var(--error); }
+/* A button of a note or a card stands on its text's edge, no taller than a target needs to be. */
+:is(.warn, .tile-card) > .btn { align-self: flex-start; min-height: var(--tap); }
+@media (min-width: 640px) { .tile-card { padding: var(--space-6); } }
+
+/* A fold: its name over the values in effect, opening to what it holds. */
+.folds { display: flex; flex-direction: column; gap: var(--space-2); }
+.fold { interpolate-size: allow-keywords; border-radius: var(--radius-md); background: var(--surface); }
+.fold__line { display: flex; align-items: center; gap: var(--space-4); min-height: 72px; padding: var(--space-3) var(--space-5); border-radius: var(--radius-md); cursor: pointer; list-style: none; transition: background-color var(--dur-fast); }
+.fold__line::-webkit-details-marker { display: none; }
+.fold__line:hover { background: var(--fill); }
+.fold__line:active { background: var(--fill-press); }
+.fold__text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fold__title { font-size: var(--text-lg); font-weight: 500; line-height: 1.3; }
+.fold__values { font-size: var(--text-sm); color: var(--muted); }
+.fold__chev { flex-shrink: 0; transition: transform var(--dur-base) var(--ease-out); }
+.fold[open] > .fold__line .fold__chev { transform: rotate(180deg); }
+.fold__body { display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-2) var(--space-5) var(--space-6); }
+.fold::details-content { block-size: 0; overflow: clip; transition: block-size var(--dur-base) var(--ease-out), content-visibility var(--dur-base) allow-discrete; }
+.fold[open]::details-content { block-size: auto; }
+/* Inside a card: a line of text that opens, not a box in a box. */
+.fold--plain { background: none; }
+.fold--plain > .fold__line { min-height: var(--tap); padding: 0 var(--space-2); margin: 0 calc(-1 * var(--space-2)); border-radius: var(--radius-sm); }
+.fold--plain .fold__title { font-size: var(--text-sm); }
+.fold--plain > .fold__body { padding: var(--space-1) 0 0; }
+@media (prefers-reduced-motion: reduce) {
+  .fold::details-content, .fold__line, .fold__chev { transition: none; }
+}
+
+/* Every control is a 44px (--tap) target. Only a wide screen with a mouse compacts the small ones. */
+@media (min-width: 1024px) and (pointer: fine) {
+  .chip { min-height: 40px; }
+  .chip--sm { min-height: 36px; padding: 0 14px; }
+}

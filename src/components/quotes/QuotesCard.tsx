@@ -6,6 +6,7 @@ import { useProjectJobs } from '../../hooks/useQuoteJobs'
 import { useQuoteUpload } from '../../hooks/useQuoteUpload'
 import { useRootData } from '../../hooks/useRootData'
 import { trq } from '../../i18n'
+import { signedInUser } from '../../lib/account-session'
 import { MAX_MB } from '../../lib/quote-limits'
 import { projectLine } from '../../lib/quote-text'
 import type { Project } from '../../lib/schema'
@@ -23,7 +24,8 @@ interface Props { project: Project; isSaving: boolean }
  */
 export function QuotesCard({ project, isSaving }: Props) {
   const { t } = useLocale()
-  const { user } = useRootData()
+  const { session } = useRootData()
+  const user = signedInUser(session)
   const jobs = useProjectJobs(project.id)
   const upload = useQuoteUpload(project.id)
   const [isDragging, setDragging] = useState(false)
@@ -36,11 +38,12 @@ export function QuotesCard({ project, isSaving }: Props) {
       <section className="qcard" aria-labelledby={titleId}>
         <span className="qcard__icon" aria-hidden="true"><FileText size={20} /></span>
         <div className="qcard__body">
-          <h3 className="qcard__title" id={titleId}>{t.quotes.cardTitle}</h3>
+          <h2 className="qcard__title" id={titleId}>{t.quotes.cardTitle}</h2>
           <p className="qcard__meta">{t.quotes.cardBody}</p>
         </div>
-        {/* The card lives on the kit step, so signing in comes back to step 4. */}
-        <div className="qcard__actions"><Link className="qbtn" to="/login" search={{ step: 4 }}>{t.quotes.cardSignIn}</Link></div>
+        {/* The card lives on the kit step, so signing in comes back to step 4. Not offered while the account is
+            unreachable: whoever is here may be signed in already. */}
+        {session.status === 'signed-out' && <div className="qcard__actions"><Link className="qbtn" to="/login" search={{ step: 4 }}>{t.quotes.cardSignIn}</Link></div>}
       </section>
     )
   }
@@ -67,7 +70,7 @@ export function QuotesCard({ project, isSaving }: Props) {
       onDragOver={(e) => { e.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
       <span className="qcard__icon" aria-hidden="true">{jobs && jobs.pending > 0 ? <Spinner size={20} /> : <FileText size={20} />}</span>
       <div className="qcard__body">
-        <h3 className="qcard__title" id={titleId}>{jobs ? projectLine(t, jobs) : t.quotes.cardTitle}</h3>
+        <h2 className="qcard__title" id={titleId}>{jobs ? projectLine(t, jobs) : t.quotes.cardTitle}</h2>
         <p className="qcard__meta">{meta}</p>
         {user.canUseQuotes && <p className="qcard__meta" id={hintId}>{t.quotes.oneFilePerQuote}</p>}
       </div>

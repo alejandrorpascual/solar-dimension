@@ -1,81 +1,79 @@
-import { useState } from 'react'
+import { X } from 'lucide-react'
+import { Fragment, useEffect, useRef } from 'react'
 import { useLocale } from '../hooks/useLocale'
-import { applianceName, applianceNote, tr } from '../i18n'
-import { fmtInt, fmtW } from '../i18n/format'
+import { applianceName, applianceNote, tr, type Dictionary, type Locale } from '../i18n'
+import { fmtW } from '../i18n/format'
 import { mayRunOn240V, needsSplitPhase, type CatalogItem } from '../lib/catalog'
 import type { DutyHint } from '../lib/load-kinds'
 import type { SelectedItem } from '../lib/sizing'
-import { clampQty, parseQty } from '../lib/store'
-import { DutyHintLine, DutyMeter } from './DutyMeter'
+import { DutyControl } from './DutyControl'
+import { QtyStepper } from './QtyStepper'
 
 interface Props {
   item: CatalogItem; title?: string; qty: number
-  onInc: () => void; onDec: () => void; onSet: (n: number) => void; onRemove?: () => void
+  onInc: () => void; onSet: (n: number) => void; onRemove?: () => void
   /** How much of each hour it runs; null for an always-on load, which shows nothing extra. */
   duty?: DutyHint | null
-  /** The appliance as sized for this project, once added; the duty bar needs it. */
+  /** The appliance as sized for this project, once added; the duty picker needs it. */
   selected?: SelectedItem
   onDuty?: (duty: number | null) => void
 }
 
-/** The count between − and +, typeable for large numbers (a condo's 40 cameras). Commits on blur or Enter. */
-export function QtyField({ qty, label, onSet }: { qty: number; label: string; onSet: (n: number) => void }) {
-  const [draft, setDraft] = useState(String(qty))
-  const [shown, setShown] = useState(qty)
-  if (shown !== qty) {
-    setShown(qty)
-    setDraft(String(qty))
-  }
-  const commit = () => {
-    const n = parseQty(draft)
-    const next = n === null ? qty : clampQty(n)
-    setDraft(String(next))
-    if (next !== qty) onSet(next)
-  }
-  return (
-    <input
-      className="num stepper-qty__n"
-      type="text"
-      inputMode="numeric"
-      pattern="[0-9]*"
-      aria-label={label}
-      value={draft}
-      onChange={(e) => setDraft(e.target.value)}
-      onFocus={(e) => e.currentTarget.select()}
-      onBlur={commit}
-      onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
-    />
-  )
+/** "150 W", "800 W start-up", "runs 35% of the time". The share is left out where the row's picker already says it. */
+function specs(item: CatalogItem, duty: DutyHint | null, hasDutyPicker: boolean, t: Dictionary, locale: Locale): string[] {
+  const runs = !duty || hasDutyPicker ? ''
+    : duty.kind === 'cycling' ? tr(t, 'specRuns', { pct: duty.pct }) : tr(t, 'specBursts', { min: duty.minutesPerHour })
+  return [fmtW(item.watts, locale), item.surge > item.watts ? tr(t, 'specStart', { surge: fmtW(item.surge, locale) }) : '', runs].filter(Boolean)
 }
 
-export function ApplianceCard({ item, title, qty, onInc, onDec, onSet, onRemove, duty = null, selected, onDuty }: Props) {
+/** One appliance: what it draws, and either Add or how many are on the list. */
+export function ApplianceCard({ item, title, qty, onInc, onSet, onRemove, duty = null, selected, onDuty }: Props) {
   const { t, locale } = useLocale()
   const on = qty > 0
   const name = applianceName(t, item)
+  const addRef = useRef<HTMLButtonElement>(null)
+  const plusRef = useRef<HTMLButtonElement>(null)
+  // Add and the quantity buttons replace each other, and a button that unmounts drops focus to the page.
+  const isSwapping = useRef(false)
+  useEffect(() => {
+    if (!isSwapping.current) return
+    isSwapping.current = false
+    const isFocusLost = !document.activeElement || document.activeElement === document.body
+    if (isFocusLost) (on ? plusRef : addRef).current?.focus()
+  }, [on])
+  const change = (run: () => void, swaps: boolean) => {
+    isSwapping.current = swaps
+    run()
+  }
+  /** Removing a custom appliance takes its row away: focus goes to the next row, or the search when none is left. */
+  const remove = (from: HTMLElement) => {
+    const card = from.closest('.card')
+    const neighbour = card?.nextElementSibling ?? card?.previousElementSibling
+    const next = neighbour?.querySelector('button') ?? document.querySelector<HTMLElement>('.find input')
+    next?.focus()
+    onRemove?.()
+  }
+  const picker = duty?.kind === 'cycling' && selected && onDuty ? <DutyControl item={selected} name={name} onDuty={onDuty} /> : null
   return (
-    <div className={`card${on ? ' card--on' : ''}`}>
+    <li className={`card${on ? ' card--on' : ''}`}>
       <div className="card__body">
-        <div className="card__name">{title ?? name}</div>
-        <div className="card__spec num">{tr(t, 'runningSurgeLine', { watts: fmtInt(item.watts, locale), surge: fmtW(item.surge, locale) })}</div>
-        {needsSplitPhase(item) && <div className="card__spec card__spec--warn">{t.ui.splitPhase}</div>}
-        {mayRunOn240V(item) && <div className="card__spec card__spec--warn">{t.ui.checkNameplate240}</div>}
-        {item.isCustom && <div className="card__spec">{applianceNote(t, item)}</div>}
-        {duty && !on && <DutyHintLine hint={duty} />}
+        <span className="card__name">{title ?? name}</span>
+        <span className="card__spec">
+          {specs(item, duty, picker !== null, t, locale).map((s, i) => <Fragment key={s}>{i > 0 && ' · '}<span>{s}</span></Fragment>)}
+        </span>
+        {needsSplitPhase(item) && <span className="card__note">{t.ui.splitPhase}</span>}
+        {mayRunOn240V(item) && <span className="card__note">{t.ui.checkNameplate240}</span>}
+        {item.isCustom && <span className="hint">{applianceNote(t, item)}</span>}
       </div>
-      {/* A sibling of the body: in the row layout the meter then gets the card's width, not what the buttons leave of it. */}
-      {duty && on && selected && onDuty && <DutyMeter hint={duty} item={selected} name={name} onDuty={onDuty} />}
+      {picker}
       {onRemove && (
-        <button type="button" className="x" aria-label={tr(t, 'remove', { name })} onClick={onRemove}>×</button>
+        <button type="button" className="x" aria-label={tr(t, 'remove', { name })} onClick={(e) => remove(e.currentTarget)}><X size={16} aria-hidden="true" /></button>
       )}
       {on ? (
-        <div className="stepper-qty">
-          <button type="button" className="st" aria-label={tr(t, 'removeOne', { name })} onClick={onDec}>−</button>
-          <QtyField qty={qty} label={tr(t, 'qtyOf', { name })} onSet={onSet} />
-          <button type="button" className="st" aria-label={tr(t, 'addOne', { name })} onClick={onInc}>+</button>
-        </div>
+        <QtyStepper name={name} qty={qty} hasBinAtOne={false} plusRef={plusRef} onSet={(n) => change(() => onSet(n), n === 0)} />
       ) : (
-        <button type="button" className="add" aria-label={tr(t, 'addOne', { name })} onClick={onInc}>{t.ui.add}</button>
+        <button ref={addRef} type="button" className="btn btn--tone add" aria-label={tr(t, 'addOne', { name })} onClick={() => change(onInc, true)}>{t.ui.add}</button>
       )}
-    </div>
+    </li>
   )
 }
