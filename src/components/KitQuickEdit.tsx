@@ -108,7 +108,10 @@ export function KitQuickEditPanel({ id, project, result, onQty, onDuty, onAllApp
   const listed = searchAppliances(all.filter((a) => listedIds.has(a.id)), query, textsOf, new Set())
   const goToRow = (itemId: string) => {
     const rows = rowsOf(panelRef.current)
-    rows.find((row) => row.getAttribute('data-item-id') === itemId)?.querySelector<HTMLElement>('.stepper-qty__n')?.focus()
+    const row = rows.find((r) => r.getAttribute('data-item-id') === itemId)
+    // A home reading has no quantity to land on: its row takes the focus.
+    const target = row?.querySelector('.stepper-qty__n') ?? row
+    if (target instanceof HTMLElement) target.focus()
   }
   // A suggestion is gone once added: focus stays where the next one is typed.
   const add = (itemId: string) => {

@@ -6,6 +6,10 @@
 @media (max-width: 639.98px) {
   .stage:has(> .appliances) { gap: var(--space-4); }
   .appliances { gap: var(--space-2); }
+  /* The meter reading keeps to one line until opened, and takes the room of the intro, which the note under it repeats. */
+  .stage:has(> .appliances) .step-head__intro { display: none; }
+  .reading-fold:not([open]) > .fold__line { min-height: var(--tap); padding-block: 0; }
+  .reading-fold:not([open]) .fold__values { display: none; }
   .listnote > .hint { flex: 1 1 0; min-width: 160px; line-height: 1.4; text-wrap: pretty; }
 }
 /* Where the note and both chips do not fit one line, a chip with nothing to do yet does not take a second one. */
@@ -89,8 +93,8 @@
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
 
 /* The form for what no room has. Its row follows the width the fold gives it. */
-.custom-fold .fold__body { container: custom / inline-size; }
-.custom { display: flex; flex-direction: column; gap: var(--space-4); }
+:is(.custom-fold, .reading-fold) .fold__body { container: custom / inline-size; }
+:is(.custom, .reading) { display: flex; flex-direction: column; gap: var(--space-4); }
 /* A field takes three lines of the grid, its label, its input and its error, so inputs side by side stay on one line
    whichever label wraps or field is wrong. An empty error line leaves its two gaps: the space between fields. */
 .custom__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); }
@@ -106,3 +110,8 @@
   .custom--va .custom__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .custom__submit { justify-self: start; }
 }
+
+/* The meter reading: the same grid, its boxes two to a row and its sentences the full width. */
+.reading .custom__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.reading__total { font-size: var(--text-lg); font-weight: 500; font-variant-numeric: tabular-nums; }
+.reading > .btn { align-self: flex-start; }

@@ -5,7 +5,7 @@ import { useCatalog } from '../hooks/useCatalog'
 import { useLocale } from '../hooks/useLocale'
 import { useProjectRename, type CurrentActions } from '../hooks/useProjectRename'
 import { useProjectJobs, useProjectQuoteCount } from '../hooks/useQuoteJobs'
-import { applianceCount, applianceName, batteryCount, deleteProjectText, tr, type Dictionary } from '../i18n'
+import { applianceName, batteryCount, deleteProjectText, loadCount, tr, type Dictionary } from '../i18n'
 import { heaviestLine } from './heaviest-line'
 import { fmtHours, fmtInverter, fmtKwh, fmtW } from '../i18n/format'
 import { projectLine } from '../lib/quote-text'
@@ -95,7 +95,7 @@ function CardQuickEdit({ id, items, onQty }: { id: string; items: readonly Selec
       {items.map((item) => (
         <li key={item.id} className="pcard__row">
           <span className="pcard__row-name">{applianceName(t, item)}</span>
-          <QtyStepper size="sm" name={applianceName(t, item)} qty={item.qty} onSet={(n) => onQty(item.id, n)} />
+          {!item.reading && <QtyStepper size="sm" name={applianceName(t, item)} qty={item.qty} onSet={(n) => onQty(item.id, n)} />}
         </li>
       ))}
     </ul>
@@ -123,7 +123,7 @@ function ProjectCard({ summary: s, isCompared, isEditing, current, onOpen, onTog
           <ProjectMenu name={p.name} canDelete={current.canDelete} onRename={current.onRename} onDuplicate={current.onDuplicate} onDelete={current.onAskDelete} />
         )}
       </div>
-      <p className="pcard__meta num">{tr(t, 'projectMeta', { volts: p.volts, hours: p.hours, appliances: applianceCount(t, r.items.length, r.items.length) })}</p>
+      <p className="pcard__meta num">{tr(t, 'projectMeta', { volts: p.volts, hours: p.hours, appliances: loadCount(t, r.items.map((i) => ({ ...i, qty: 1 }))) })}</p>
       {/* Deleting also removes the project's quotes and their files for good, so the question says how many go. */}
       {current?.isConfirmingDelete && (
         <InlineConfirm look="card" question={deleteProjectText(t, p.name, quoteCount)} yes={t.ui.deleteProjectYes} onYes={current.onDelete} onCancel={current.onCancelDelete} />
