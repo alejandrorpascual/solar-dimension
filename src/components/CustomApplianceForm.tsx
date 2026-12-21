@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useLocale } from '../hooks/useLocale'
 import { tr } from '../i18n'
 import { fmtInt } from '../i18n/format'
@@ -6,6 +6,7 @@ import { MAX_APPLIANCE_SURGE, MAX_APPLIANCE_WATTS } from '../lib/catalog'
 import { CUSTOM_DUTY_MIN_PCT, CUSTOM_NAME_MAX, EMPTY_FORM, parseCustom, type CustomError, type CustomForm } from '../lib/custom'
 import type { Store } from '../lib/schema'
 import { addCustom, currentProject, takenLoadIds } from '../lib/store'
+import { Field } from './Field'
 
 type FieldKey = 'name' | 'watts' | 'volts' | 'amps' | 'surge' | 'duty'
 /** Digits grouped by "." or ",", as parseCustom questions them: which of the two fields holds them. */
@@ -23,28 +24,6 @@ function fieldOf(error: CustomError, form: CustomForm): FieldKey {
     case 'errSurge': return 'surge'
     case 'errDuty': return 'duty'
   }
-}
-
-interface FieldProps {
-  id: string
-  label: string
-  error: ReactNode
-  /** The whole row at any width. */
-  isWide?: boolean
-  /** The whole row while the form is narrow: its placeholder is a sentence. */
-  isLong?: boolean
-  children: ReactNode
-}
-
-/** A label over its input, and under it what is wrong with it. */
-function Field({ id, label, error, isWide = false, isLong = false, children }: FieldProps) {
-  return (
-    <div className={`field${isWide ? ' field--grow' : ''}${isLong ? ' field--long' : ''}`}>
-      <label className="field__label" htmlFor={id}>{label}</label>
-      {children}
-      {error}
-    </div>
-  )
 }
 
 export function CustomApplianceForm({ store, commit, onAdded }: { store: Store; commit: (s: Store) => void; onAdded: (name: string) => void }) {
