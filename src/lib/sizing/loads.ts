@@ -35,7 +35,7 @@ export function surgeClassOf(item: CatalogItem): SurgeClass | null {
  */
 export function hasRuleOfThumbStart(item: SelectedItem): boolean {
   const ratio = item.surge / item.watts
-  return item.startClass !== 'inrush' && item.watts >= LOCKED_ROTOR_MIN_W && ratio > MOTOR_RATIO && ratio <= COMPRESSOR_RATIO
+  return !item.reading && item.startClass !== 'inrush' && item.watts >= LOCKED_ROTOR_MIN_W && ratio > MOTOR_RATIO && ratio <= COMPRESSOR_RATIO
 }
 
 /** The share of each hour the appliance runs: the user's override, the momentary burst math, or the catalog duty. */

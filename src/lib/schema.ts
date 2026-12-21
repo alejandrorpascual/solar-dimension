@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { MAX_APPLIANCE_SURGE, MAX_APPLIANCE_WATTS, SIZING } from './catalog'
 import { CUSTOM_NAME_MAX } from './custom'
+import { HomeReadingSchema } from './home-reading'
 import { RequesterSchema } from './requester'
 import { SOLAR } from './solar'
 
@@ -47,6 +48,8 @@ export const CustomLoadSchema = z.object({
   note: z.string(),
   /** Share of each hour it runs, set on the form below 100%; a load saved without one runs nonstop, as it always did. */
   duty: z.number().gt(0).lte(1).optional(),
+  /** Set when the load is a meter reading of the whole home; a build that does not know the field keeps its watts. */
+  reading: HomeReadingSchema.optional(),
 })
 
 /**
