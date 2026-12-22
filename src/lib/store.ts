@@ -2,7 +2,7 @@ import { DEFAULT_LOCALE, getDictionary, LOCALES, tr, type Dictionary } from '../
 import { SIZING } from './catalog'
 import { isCustomLoadId } from './custom'
 import { DEFAULT_ELECTRICAL, HOURS_MAX, HOURS_MIN, PROJECT_NAME_MAX, type CustomLoad, type Electrical, type Project, type Solar, type Store } from './schema'
-import { SOLAR } from './solar'
+import { MOST_PANELS, SOLAR } from './solar'
 import { newestById } from './sync'
 
 export const DEFAULT_QTY: Record<string, number> = { fridge: 1, lights: 1, router: 1, tv: 1, phone: 2, laptop: 1 }
@@ -295,7 +295,7 @@ export function removeUnreadCustom(store: Store): Store {
   return patchCurrent(store, { qty: kept(p.qty), dutyOverrides: kept(p.dutyOverrides) })
 }
 
-const DEFAULT_SOLAR: Solar = { roofM2: DEFAULT_ROOF_M2, panels: null, sunHours: SOLAR.DEFAULT_SUN_HOURS }
+const DEFAULT_SOLAR: Solar = { roofM2: DEFAULT_ROOF_M2, panels: null, sunHours: SOLAR.DEFAULT_SUN_HOURS, place: 'roof', unit: 'm2', aim: 'battery', budget: null, pricePerW: null }
 
 const snap = (n: number, step: number, lo: number, hi: number) => {
   if (!Number.isFinite(n)) return lo
@@ -315,15 +315,29 @@ function patchSolar(store: Store, id: string, patch: Partial<Solar>): Store {
   return patchProject(store, id, { solar: { ...p.solar, ...patch } })
 }
 
-export function withSolarRoof(store: Store, id: string, roofM2: number): Store {
-  return patchSolar(store, id, { roofM2: snap(roofM2, SOLAR.ROOF_STEP, SOLAR.ROOF_RANGE[0], SOLAR.ROOF_RANGE[1]) })
+/** Fine enough that a space typed in square feet reads back as typed. */
+const SPACE_STEP_M2 = 0.0001
+
+export function withSolarSpace(store: Store, id: string, m2: number): Store {
+  const [lo, hi] = SOLAR.SPACE_RANGE
+  return Number.isFinite(m2) ? patchSolar(store, id, { roofM2: Math.max(lo, Math.min(hi, Math.round(m2 / SPACE_STEP_M2) * SPACE_STEP_M2)) }) : store
+}
+
+/** Where the panels go, the unit their space is typed in, and the budget: stored as picked. */
+export function withSolarDetails(store: Store, id: string, patch: Partial<Pick<Solar, 'place' | 'unit' | 'budget' | 'pricePerW'>>): Store {
+  return patchSolar(store, id, patch)
+}
+
+/** Lets an aim set the count again, dropping one that was tapped or typed. */
+export function withSolarAim(store: Store, id: string, aim: Solar['aim']): Store {
+  return patchSolar(store, id, { aim, panels: null })
 }
 
 export function withSolarSun(store: Store, id: string, sunHours: number): Store {
   return patchSolar(store, id, { sunHours: snap(sunHours, SOLAR.SUN_STEP, SOLAR.SUN_RANGE[0], SOLAR.SUN_RANGE[1]) })
 }
 
-/** A tapped count, or null to go back to the recommended one. The engine clamps it to the roof. */
+/** A tapped count, or null to go back to the recommended one. The engine clamps it to the space. */
 export function withSolarPanels(store: Store, id: string, panels: number | null): Store {
-  return patchSolar(store, id, { panels: panels === null ? null : Math.max(0, Math.trunc(panels)) })
+  return patchSolar(store, id, { panels: panels === null ? null : Math.max(0, Math.min(MOST_PANELS, Math.trunc(panels))) })
 }

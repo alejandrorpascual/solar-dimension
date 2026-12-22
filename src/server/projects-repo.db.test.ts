@@ -69,7 +69,7 @@ describe('saveForUser on the test database', () => {
   })
 
   it('keeps the stored solar settings when a save leaves the solar field out, and writes the fields it carries', async () => {
-    const withPanels: Project = { ...project('With panels', EARLIER), solar: { roofM2: 40, panels: 6, sunHours: 5 } }
+    const withPanels: Project = { ...project('With panels', EARLIER), solar: { roofM2: 40, panels: 6, sunHours: 5, place: 'land', unit: 'acre', aim: 'budget', budget: 5000, pricePerW: 1.2 } }
     await saveForUser(userId, [withPanels])
     // A build older than solar: it sends the project without the field, and the schema reads it as battery-only.
     const { solar: _solar, ...sent } = { ...withPanels, hours: 12, updatedAt: LATER }
@@ -187,7 +187,7 @@ describe('saveForUser on the test database', () => {
   })
 
   it('keeps the stamp of a field a whole save left out, so an edit to it made after its last write still lands', async () => {
-    const start: Project = { ...project('Home', EARLIER), solar: { roofM2: 40, panels: 6, sunHours: 5 } }
+    const start: Project = { ...project('Home', EARLIER), solar: { roofM2: 40, panels: 6, sunHours: 5, place: 'land', unit: 'acre', aim: 'budget', budget: 5000, pricePerW: 1.2 } }
     await saveForUser(userId, [start])
     await saveNamed({ ...start, solar: { ...start.solar!, panels: 8 }, updatedAt: EARLIER + 1 }, ['solar'])
     // A build older than solar saves the project whole without it; an edit to solar made before that save lands after.

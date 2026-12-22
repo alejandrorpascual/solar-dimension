@@ -258,7 +258,7 @@ export type WarningCode =
   | 'inverterUndersized' | 'surgeDuration' | 'bankDischarge' | 'bankPeak' | 'fuseAboveBank' | 'fuseAboveCable' | 'fuseSurge' | 'fuseInterrupt' | 'cableDrop' | 'startupDrop' | 'cableAmbient'
   | 'cableUndersized' | 'fuseVoltage'
   | 'missingAppliances'
-  | 'roofLimited' | 'stringTooShort'
+  | 'roofLimited' | 'stringTooShort' | 'solarBeyondKit'
 
 export interface WarningParams {
   /** The inverter's rating: the whole set's when units work in parallel, with how many there are and one unit's rating. */

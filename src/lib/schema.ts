@@ -3,7 +3,8 @@ import { MAX_APPLIANCE_SURGE, MAX_APPLIANCE_WATTS, SIZING } from './catalog'
 import { CUSTOM_NAME_MAX } from './custom'
 import { HomeReadingSchema } from './home-reading'
 import { RequesterSchema } from './requester'
-import { SOLAR } from './solar'
+import { MOST_PANELS, SOLAR, SOLAR_AIMS } from './solar'
+import { SPACE_UNIT_IDS } from './space'
 
 export const HOURS_MIN = 1
 export const HOURS_MAX = 72
@@ -12,9 +13,17 @@ export const PROJECT_NAME_MAX = 60
 
 /** The solar choice from step 3. `panels: null` means the recommended count; the whole object is null for a battery-only kit. */
 export const SolarSchema = z.object({
-  roofM2: z.number().min(SOLAR.ROOF_RANGE[0]).max(SOLAR.ROOF_RANGE[1]),
-  panels: z.number().int().min(0).max(SOLAR.ROOF_RANGE[1] / SOLAR.M2_PER_PANEL).nullable(),
+  /** The space for panels, on a roof or on open land. */
+  roofM2: z.number().min(SOLAR.SPACE_RANGE[0]).max(SOLAR.SPACE_RANGE[1]),
+  panels: z.number().int().min(0).max(MOST_PANELS).nullable(),
   sunHours: z.number().min(SOLAR.SUN_RANGE[0]).max(SOLAR.SUN_RANGE[1]),
+  // A choice saved before these fields reads as the roof in square metres it was.
+  place: z.enum(['roof', 'land']).default('roof').catch('roof'),
+  /** The unit the space was typed in, so it reads back the same. */
+  unit: z.enum(SPACE_UNIT_IDS).default('m2').catch('m2'),
+  aim: z.enum(SOLAR_AIMS).default('battery').catch('battery'),
+  budget: z.number().positive().finite().nullable().default(null).catch(null),
+  pricePerW: z.number().positive().finite().nullable().default(null).catch(null),
 })
 
 /** Duty presets a user can pick for a cycling appliance, on top of the catalog value; the lowest is the engine's floor. */

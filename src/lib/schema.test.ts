@@ -51,12 +51,23 @@ test('a saved requester with a malformed ID is dropped, and the project still lo
   expect(parsed.projects[0]?.requester).toBeNull()
 })
 
-const solar = { roofM2: 40, panels: null, sunHours: 4.8 }
+const solar = { roofM2: 40, panels: null, sunHours: 4.8, place: 'land', unit: 'acre', aim: 'budget', budget: 5000, pricePerW: 1.2 }
 
 test('a project has no solar choice until one is made, and keeps a valid one', () => {
   expect(StoreSchema.parse({ version: 1, projects: [project], currentId: 'p1' }).projects[0]?.solar).toBeNull()
   expect(StoreSchema.parse({ version: 1, projects: [{ ...project, solar }], currentId: 'p1' }).projects[0]?.solar).toEqual(solar)
   expect(StoreSchema.parse({ version: 1, projects: [{ ...project, solar: { ...solar, panels: 12 } }], currentId: 'p1' }).projects[0]?.solar?.panels).toBe(12)
+})
+
+test('a solar choice saved before the map reads as a roof in square metres, sized to refill the battery', () => {
+  const old = { roofM2: 40, panels: 6, sunHours: 5 }
+  expect(StoreSchema.parse({ version: 1, projects: [{ ...project, solar: old }], currentId: 'p1' }).projects[0]?.solar)
+    .toEqual({ ...old, place: 'roof', unit: 'm2', aim: 'battery', budget: null, pricePerW: null })
+})
+
+test('an unreadable unit, aim or price falls back alone: the space and the count stay', () => {
+  const parsed = StoreSchema.parse({ version: 1, projects: [{ ...project, solar: { ...solar, unit: 'league', aim: 'moon', budget: -5 } }], currentId: 'p1' })
+  expect(parsed.projects[0]?.solar).toMatchObject({ roofM2: 40, place: 'land', unit: 'm2', aim: 'battery', budget: null, pricePerW: 1.2 })
 })
 
 test('an unreadable solar choice is dropped instead of losing every saved project', () => {
@@ -66,7 +77,7 @@ test('an unreadable solar choice is dropped instead of losing every saved projec
 })
 
 test('solar values outside their ranges are dropped', () => {
-  for (const bad of [{ ...solar, roofM2: 0 }, { ...solar, roofM2: 501 }, { ...solar, sunHours: 2 }, { ...solar, sunHours: 7 }, { ...solar, panels: -1 }, { ...solar, panels: 1.5 }]) {
+  for (const bad of [{ ...solar, roofM2: 0 }, { ...solar, roofM2: 20_000_001 }, { ...solar, sunHours: 2 }, { ...solar, sunHours: 7 }, { ...solar, panels: -1 }, { ...solar, panels: 1.5 }]) {
     expect(StoreSchema.parse({ version: 1, projects: [{ ...project, solar: bad }], currentId: 'p1' }).projects[0]?.solar).toBeNull()
   }
 })

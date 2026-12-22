@@ -7,6 +7,8 @@ const BANK_WH = 19_200
 const AVERAGE_W = 1_100
 /** A bank that gives back all it holds and keeps all it is given, so the wiring tests read in plain panel arithmetic. */
 const LOSSLESS = { dod: 1, chargeEff: 1 }
+/** The largest roof the kit lists every part for: 166 panels. */
+const LARGEST_ROOF_M2 = 500
 const VOLTAGES = [12, 24, 36, 48] as const
 /** Charge voltage plus the 5 V an MPPT controller needs above it, per bank voltage. */
 const NEEDS_V = { 12: 19.4, 24: 33.8, 36: 48.2, 48: 62.6 } as const
@@ -173,8 +175,8 @@ describe('sizeSolar', () => {
   })
 
   test('clamps roof and sun hours to their ranges', () => {
-    const s = sizeSolar({ ...base, solar: { roofM2: 9999, panels: null, sunHours: 99 } })!
-    expect(s.roofM2).toBe(SOLAR.ROOF_RANGE[1])
+    const s = sizeSolar({ ...base, solar: { roofM2: 1e12, panels: null, sunHours: 99 } })!
+    expect(s.roofM2).toBe(20_000_000)
     expect(s.sunHours).toBe(SOLAR.SUN_RANGE[1])
   })
 })
@@ -206,7 +208,7 @@ describe('string length against the charge voltage', () => {
 
   test('across every voltage and 1–166 panels, the shortest string charges or there is no yield', () => {
     for (const volts of VOLTAGES) {
-      for (let panels = 1; panels <= panelsFit(SOLAR.ROOF_RANGE[1]); panels++) {
+      for (let panels = 1; panels <= panelsFit(LARGEST_ROOF_M2); panels++) {
         for (const roofM2 of [5, 500]) {
           const s = sizeSolar({ ...base, volts, solar: { roofM2, panels, sunHours: 5 } })!
           if (s.panels === 0) {
@@ -221,7 +223,7 @@ describe('string length against the charge voltage', () => {
 
   test('across 1–166 panels, every string has the same length and they add up to the panel count', () => {
     for (const volts of VOLTAGES) {
-      for (let panels = 1; panels <= panelsFit(SOLAR.ROOF_RANGE[1]); panels++) {
+      for (let panels = 1; panels <= panelsFit(LARGEST_ROOF_M2); panels++) {
         const s = sizeSolar({ ...base, volts, solar: { roofM2: 500, panels, sunHours: 5 } })!
         expect(s.strings * s.perString, `${volts} V · ${panels} panels`).toBe(s.panels)
         expect(s.perString).toBeLessThanOrEqual(SOLAR.MAX_PER_STRING)
@@ -236,7 +238,7 @@ describe('string length against the charge voltage', () => {
       const most = MOST_ON_ONE[volts]
       // n / len strings, at most 2 to a controller and `most` panels on it, on no more controllers than n panels need.
       const wires = (n: number) => n === 0 || lengths[volts].some((len) => n % len === 0 && Math.ceil(n / len / Math.min(2, Math.floor(most / len))) === Math.ceil(n / most))
-      for (let roofM2 = SOLAR.ROOF_RANGE[0]; roofM2 <= SOLAR.ROOF_RANGE[1]; roofM2 += SOLAR.ROOF_STEP) {
+      for (let roofM2 = SOLAR.SPACE_RANGE[0]; roofM2 <= LARGEST_ROOF_M2; roofM2 += 5) {
         const fit = panelsFit(roofM2)
         const wirable = Array.from({ length: fit + 1 }, (_, n) => n).filter(wires)
         for (let tapped = 0; tapped <= fit; tapped++) {
@@ -260,7 +262,7 @@ describe('controllers, breakers and taps', () => {
 
   test('across every voltage and 1–166 panels, the fewest controllers carry them, each with its breaker covering the strings on it, never more than 2', () => {
     for (const volts of VOLTAGES) {
-      for (let panels = 1; panels <= panelsFit(SOLAR.ROOF_RANGE[1]); panels++) {
+      for (let panels = 1; panels <= panelsFit(LARGEST_ROOF_M2); panels++) {
         const s = pick(volts, 500, panels)
         const at = `${volts} V · ${s.strings} strings of ${s.perString} on ${s.controllers}`
         const onFullest = Math.ceil(s.strings / s.controllers)
@@ -281,7 +283,7 @@ describe('controllers, breakers and taps', () => {
 
   test('adding panel n lights it and removing it leaves the most panels below n that wire; every tile can light, on every voltage and roof', () => {
     // Up to its wired fit a roof changes no count that wires, so the largest roof walks every tile once; each roof adds only its own top tile.
-    const largest = SOLAR.ROOF_RANGE[1]
+    const largest = LARGEST_ROOF_M2
     for (const volts of VOLTAGES) {
       const { wiredFit } = pick(volts, largest, null)
       for (let n = 1; n <= wiredFit; n++) {
@@ -291,7 +293,7 @@ describe('controllers, breakers and taps', () => {
         // No count between what is left and n would have stayed as asked.
         for (let k = left + 1; k < n; k++) expect(pick(volts, largest, k).panels, `${at} · ${k}`).not.toBe(k)
       }
-      for (let roofM2 = SOLAR.ROOF_RANGE[0]; roofM2 <= largest; roofM2 += SOLAR.ROOF_STEP) {
+      for (let roofM2 = SOLAR.SPACE_RANGE[0]; roofM2 <= largest; roofM2 += 5) {
         const top = pick(volts, roofM2, null).wiredFit
         expect(pick(volts, roofM2, nextWirable(top - 1, 1, volts)).panels, `${volts} V · top tile ${top} on ${roofM2} m²`).toBe(top)
       }
@@ -304,7 +306,7 @@ describe('controllers, breakers and taps', () => {
 
   test('the roof reads as the limit exactly when the recommendation falls short of the need', () => {
     for (const volts of VOLTAGES) {
-      for (let roofM2 = SOLAR.ROOF_RANGE[0]; roofM2 <= 150; roofM2 += SOLAR.ROOF_STEP) {
+      for (let roofM2 = SOLAR.SPACE_RANGE[0]; roofM2 <= 150; roofM2 += 5) {
         for (let need = 1; need <= 40; need++) {
           const s = pick(volts, roofM2, null, need * SOLAR.PANEL_W * 5 * SOLAR.SYSTEM_EFF)
           expect(s.isRoofLimited, `${volts} V · ${s.recommended} recommended for ${need} on ${roofM2} m²`).toBe(s.recommended < need)
@@ -355,5 +357,53 @@ describe('the figures the solar flow prints', () => {
     const s = sizeSolar({ solar: { roofM2: 40, panels: null, sunHours: 5 }, bankWh: BANK_WH, chemistry: LOSSLESS, volts: 48, averageW: AVERAGE_W })!
     // 0.703 of a day's use on a clear day; 40% of that is 0.281.
     expect(s.cloudyCoverRatio).toBeCloseTo(0.281, 3)
+  })
+})
+
+describe('open land, large sites and what sets the count', () => {
+  const ACRE_M2 = 4046.8564224
+  const HOME = { bankWh: 19_200, chemistry: CHEMISTRIES.lifepo4, volts: 48 as const, averageW: 1_188 }
+  const farm = { roofM2: 1000 * ACRE_M2, panels: null, sunHours: 4.5, place: 'land' as const }
+
+  test('a panel on open land takes 6.5 m², so 80 m² holds 26 on a roof and 12 on land', () => {
+    expect([panelsFit(80, 'roof'), panelsFit(80, 'land')]).toEqual([26, 12])
+  })
+
+  test('each aim gives its own count on an 80 m² roof', () => {
+    // Refill: 17,739 Wh / 1,856 Wh a panel = 9.6 → 10. A day: 28,512 / 0.9 / 1,856 = 17.1 → 18, and the next count that wires is 20.
+    // Budget: 10,000 / (1 × 550) = 18.2, and 16 is the most under it that wires. The roof holds 26 and wires 25.
+    const s = sizeSolar({ ...HOME, solar: { roofM2: 80, panels: null, sunHours: 4.5, budget: 10_000, pricePerW: 1 } })!
+    expect(s.aims).toEqual({ battery: 10, day: 20, budget: 16, space: 25 })
+    expect([s.aim, s.panels]).toEqual(['battery', 10])
+  })
+
+  test('the count follows the picked aim, and a tapped count overrides it', () => {
+    const pick = (aim: 'day' | 'space', panels: number | null) => sizeSolar({ ...HOME, solar: { roofM2: 80, panels, sunHours: 4.5, aim } })!
+    expect([pick('day', null), pick('space', null), pick('space', 4)].map((s) => [s.aim, s.panels])).toEqual([['day', 20], ['space', 25], [null, 4]])
+  })
+
+  test('a million at 1 a watt buys 1,815 panels, 11,797.5 m² of 1,000 acres, past what the kit lists parts for', () => {
+    // 1,000,000 / 550 = 1,818.2; at 48 V large counts wire in fives.
+    const s = sizeSolar({ ...HOME, solar: { ...farm, aim: 'budget', budget: 1_000_000, pricePerW: 1 } })!
+    expect([s.panels, s.arrayW, s.roofUsedM2, s.isBeyondKit]).toEqual([1_815, 998_250, 11_797.5, true])
+  })
+
+  test('a budget with no price yet keeps the recommended count', () => {
+    const s = sizeSolar({ ...HOME, solar: { ...farm, aim: 'budget', budget: 1_000_000, pricePerW: null } })!
+    expect([s.aims.budget, s.panels]).toEqual([null, 10])
+  })
+
+  test('a budget too small for a string buys no panels, without blaming the roof', () => {
+    const s = sizeSolar({ ...HOME, solar: { roofM2: 80, panels: null, sunHours: 4.5, aim: 'budget', budget: 500, pricePerW: 1 } })!
+    expect([s.panels, s.isTooShort]).toEqual([0, false])
+  })
+
+  test('filling 1,000 acres takes 622,590 panels', () => {
+    expect(sizeSolar({ ...HOME, solar: { ...farm, aim: 'space' } })!.panels).toBe(622_590)
+  })
+
+  test('the kit lists parts up to 166 panels', () => {
+    const beyond = (panels: number) => sizeSolar({ ...HOME, solar: { roofM2: 1000, panels, sunHours: 4.5 } })!
+    expect([beyond(165), beyond(170)].map((s) => [s.panels, s.isBeyondKit])).toEqual([[165, false], [170, true]])
   })
 })

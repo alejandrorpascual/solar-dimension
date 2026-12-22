@@ -9,6 +9,7 @@ export function fmtInt(n: number, locale: Locale): string {
 /** Watts as kilowatts with one decimal from 1 kW ("5.5 kW"), whole watts below it ("550 W"). For arrays sized in kW. */
 export function fmtKw(w: number, locale: Locale): string {
   if (w < 1000) return `${fmtInt(w, locale)} W`
+  if (w >= 1e6) return `${fmtDecimal(w / 1e6, 1, locale)} MW`
   return `${(w / 1000).toLocaleString(TAGS[locale], { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kW`
 }
 export function fmtW(w: number, locale: Locale): string {
@@ -20,11 +21,17 @@ export function fmtInverter(inverter: { count: number; unitW: number }, locale: 
   return inverter.count > 1 ? `${inverter.count} × ${unit}` : unit
 }
 export function fmtKwh(wh: number, locale: Locale): string {
+  if (wh >= 1e9) return `${fmtDecimal(wh / 1e9, 1, locale)} GWh`
+  if (wh >= 1e6) return `${fmtDecimal(wh / 1e6, 1, locale)} MWh`
   return `${(wh / 1000).toLocaleString(TAGS[locale], { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kWh`
 }
 /** A count or a unit's rating as a datasheet writes it, with up to two decimals: "8", "5.12", "2.4". */
 export function fmtNumber(n: number, locale: Locale): string {
-  return n.toLocaleString(TAGS[locale], { maximumFractionDigits: 2 })
+  return fmtNumberUpTo(n, 2, locale)
+}
+/** A number with at most `digits` decimals. */
+export function fmtNumberUpTo(n: number, digits: number, locale: Locale): string {
+  return n.toLocaleString(TAGS[locale], { maximumFractionDigits: digits })
 }
 /** A number with exactly `digits` decimals in the locale's notation: "3.1", "1.15". */
 export function fmtDecimal(n: number, digits: number, locale: Locale): string {
