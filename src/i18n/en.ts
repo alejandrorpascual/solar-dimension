@@ -85,6 +85,8 @@ export const en: Dictionary = {
     lowContinuous: 'Continuous current too low', lowPeak: 'Peak current too low',
     batteryCountOne: '{count} battery', batteryCountMany: '{count} batteries', panelCountOne: '{count} panel', panelCountMany: '{count} panels',
     inverterSizeOne: '{w} inverter', inverterSizeMany: '{count} × {w} inverters',
+    sceneLabel: 'Your kit, drawn', sceneLithiumOne: 'Lithium battery', sceneLithiumMany: '{count} lithium batteries', sceneAgmOne: 'AGM battery', sceneAgmMany: '{count} AGM batteries',
+    scenePanelOne: 'Solar panel', sceneInverterMany: 'Inverters', sceneEach: '{unit} each', sceneInTotal: '{count} in total',
     legal: 'Legal',
     estimateNotice: 'An estimate for requesting quotes, not an installation design. Have a licensed electrician verify it against the actual equipment and your local electrical code before you buy or install anything.',
     fine: 'Every appliance counts in every hour of the window. Assumes {efficiency}% inverter efficiency, {headroom}% inverter headroom, {dod}% depth of discharge, {perTon} per ton of cooling, {starts}, copper cable with {insulation} °C insulation at {ambient} °C{bundled}. NEC ampacity tables; verify against local code. Inverter sizes are continuous watts, not VA, at room temperature; the {headroom}% headroom covers power factor and heat.',

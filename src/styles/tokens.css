@@ -27,7 +27,7 @@
   --link: #2F6B3F;
   /* Text and marks on an ink fill. */
   --on-accent: #FFFFFF;
-  /* The sun's lime: the kit rail and the runtime meter in it, and nothing else. */
+  /* The sun's lime: the kit rail and the runtime meter in it, the lit displays in the drawing of the kit, and nothing else. */
   --lime: #D3F36B;
   --lime-meter: #C6E95A;
   --lime-line: #B4D74C;

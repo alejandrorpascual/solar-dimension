@@ -85,6 +85,8 @@ export const es: Dictionary = {
     lowContinuous: 'Corriente continua insuficiente', lowPeak: 'Corriente pico insuficiente',
     batteryCountOne: '{count} batería', batteryCountMany: '{count} baterías', panelCountOne: '{count} panel', panelCountMany: '{count} paneles',
     inverterSizeOne: 'inversor de {w}', inverterSizeMany: '{count} inversores de {w}',
+    sceneLabel: 'Tu kit en dibujo', sceneLithiumOne: 'Batería de litio', sceneLithiumMany: '{count} baterías de litio', sceneAgmOne: 'Batería AGM', sceneAgmMany: '{count} baterías AGM',
+    scenePanelOne: 'Panel solar', sceneInverterMany: 'Inversores', sceneEach: '{unit} cada una', sceneInTotal: '{count} en total',
     legal: 'Legal',
     estimateNotice: 'Una estimación para pedir cotizaciones, no un diseño de instalación. Pide a un electricista matriculado que la verifique con los equipos reales y la normativa eléctrica local antes de comprar o instalar nada.',
     fine: 'Cada aparato cuenta en todas las horas del respaldo. Supone {efficiency}% de eficiencia del inversor, {headroom}% de margen, {dod}% de profundidad de descarga, {perTon} por tonelada de refrigeración, {starts}, cable de cobre con aislamiento de {insulation} °C a {ambient} °C{bundled}. Tablas de ampacidad NEC; verifica con la normativa local. Los tamaños de inversor son vatios continuos, no VA, a temperatura ambiente; el margen de {headroom}% cubre el factor de potencia y el calor.',
