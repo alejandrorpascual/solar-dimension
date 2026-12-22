@@ -5,10 +5,10 @@ import type { Project } from '../schema'
 import { compute } from '../sizing'
 import { currentProject, initialStore } from '../store'
 import { applyTurn } from './apply-turn'
-import { hearTurn, parseEntry, rejectTurn, settle, settleEdit, startFlow, type HouseFlow } from './flow'
+import { dropHeld, hearTurn, parseEntry, rejectTurn, settle, settleEdit, startFlow, type HouseFlow } from './flow'
 import { heardLines } from './heard-lines'
 import { houseSpots } from './spots'
-import { EMPTY_TURN, type HouseTurn } from './turn'
+import { EMPTY_TURN, EMPTY_USE, type HouseTurn } from './turn'
 
 const EXAMPLE = currentProject(initialStore())
 const turn = (part: Partial<HouseTurn>): HouseTurn => ({ ...EMPTY_TURN, ...part })
@@ -40,10 +40,29 @@ test('the example list is nobody\'s house: hours alone leave it dark, and the ki
 test('a house that happens to match the example is kept by the next message', () => {
   const asExample = Object.entries(EXAMPLE.qty).filter(([, n]) => n > 0)
   const acs = asExample.filter(([id]) => CATALOG_SNAPSHOT.find((i) => i.id === id)?.acType)
-  const own = { ...startFlow(EXAMPLE, 'ask'), pending: { acs: [], needsHours: false, needsSolar: false, isExample: false } }
+  const own = { ...startFlow(EXAMPLE, 'ask'), pending: { held: null, acs: [], needsHours: false, needsSolar: false, isExample: false } }
   const next = say(EXAMPLE, own, { appliances: [{ id: 'laptop', qty: 3 }] })
   expect(next.project.qty).toMatchObject({ ...Object.fromEntries(asExample), laptop: 3 })
   expect(acs.length).toBeLessThanOrEqual(asExample.length)
+})
+
+test('letting go of the whole home goes back to naming things, and too little of it says what is missing', () => {
+  const own = { ...EXAMPLE, qty: { tv: 1 } }
+  const asked = say(own, startFlow(own, 'kit'), { homeUse: { ...EMPTY_USE, averageKwh: 4.7 } })
+  expect(asked.flow.phase).toEqual({ name: 'question' })
+  expect(asked.project).toBe(own)
+  expect(dropHeld(asked.flow)).toMatchObject({ phase: { name: 'ask' }, pending: { held: null } })
+
+  const unknown = say(own, asked.flow, { homeUse: { ...EMPTY_USE, peakUnknown: true } })
+  expect(unknown.flow).toMatchObject({ phase: { name: 'kit' }, notes: [{ kind: 'needs_use' }] })
+  expect(unknown.project.qty).toEqual({ tv: 1 })
+})
+
+test('every whole-home figure read off a picture is shown before it is used', () => {
+  const lines = heardLines(turn({ homeUse: { ...EMPTY_USE, averageKwh: 4.7, byHour: [{ from: 0, to: 6, kwh: 5.8 }], busiestKwh: 6.6, outageKwh: 3.5, peakKw: 9 } }), CATALOG_SNAPSHOT, getDictionary('en'), 'en')
+  expect(lines.map((l) => `${l.name}: ${l.figure.replace(/\s/g, ' ')}`)).toEqual([
+    'On average: 4.7 kWh an hour', '00:00–06:00: 5.8 kWh an hour', 'Busiest hours: 6.6 kWh an hour', 'In a power cut: 3.5 kWh an hour', 'Highest power: 9,000 W',
+  ])
 })
 
 test('figures from a file wait for a yes, and a no goes back to where it was', () => {

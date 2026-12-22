@@ -1,4 +1,5 @@
 import { SIZING, type CatalogItem, type LoadKind, type SurgeClass } from '../catalog'
+import { isWholeHome, windowWatts } from '../home-use'
 import type { SelectedItem, SimultaneousStarts, SurgeProfile, SurgeStarter } from './types'
 
 const SECONDS_PER_HOUR = 3600
@@ -35,7 +36,7 @@ export function surgeClassOf(item: CatalogItem): SurgeClass | null {
  */
 export function hasRuleOfThumbStart(item: SelectedItem): boolean {
   const ratio = item.surge / item.watts
-  return !item.reading && item.startClass !== 'inrush' && item.watts >= LOCKED_ROTOR_MIN_W && ratio > MOTOR_RATIO && ratio <= COMPRESSOR_RATIO
+  return !isWholeHome(item) && item.startClass !== 'inrush' && item.watts >= LOCKED_ROTOR_MIN_W && ratio > MOTOR_RATIO && ratio <= COMPRESSOR_RATIO
 }
 
 /** The share of each hour the appliance runs: the user's override, the momentary burst math, or the catalog duty. */
@@ -61,7 +62,7 @@ export function selectItems(items: readonly CatalogItem[], qty: Record<string, n
     .filter((a) => unitsOf(qty[a.id]) > 0)
     .map((a) => {
       const n = unitsOf(qty[a.id])
-      const { duty, overridden } = effectiveDuty(a, overrides)
+      const { duty, overridden } = a.use ? { duty: Math.min(1, windowWatts(a.use, hours) / a.watts), overridden: false } : effectiveDuty(a, overrides)
       const startClass = surgeClassOf(a)
       return {
         ...a, qty: n, totalWatts: a.watts * n, wh: Math.round(a.watts * duty * hours * n),

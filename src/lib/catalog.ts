@@ -1,4 +1,5 @@
 import type { HomeReading } from './home-reading'
+import type { HomeUse } from './home-use'
 
 export type Category =
   | 'Kitchen' | 'Living' | 'Climate' | 'Air conditioning' | 'Work' | 'Utility' | 'Security' | 'Personal' | 'Custom'
@@ -33,6 +34,8 @@ export interface CatalogItem {
   isCustom?: boolean
   /** Set when the load is not an appliance but what a meter read at the home's panel. */
   reading?: HomeReading
+  /** Set when the load is the whole home as it was logged, hour by hour. */
+  use?: HomeUse
   /** Per-locale name and note; catalog items have them, custom loads do not. */
   labels?: ApplianceLabels
   /** Hidden from the picker; still counted in projects that use it. */

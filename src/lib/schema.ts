@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { MAX_APPLIANCE_SURGE, MAX_APPLIANCE_WATTS, SIZING } from './catalog'
 import { CUSTOM_NAME_MAX } from './custom'
 import { HomeReadingSchema } from './home-reading'
+import { HomeUseSchema } from './home-use'
 import { RequesterSchema } from './requester'
 import { MOST_PANELS, SOLAR, SOLAR_AIMS } from './solar'
 import { SPACE_UNIT_IDS } from './space'
@@ -59,6 +60,8 @@ export const CustomLoadSchema = z.object({
   duty: z.number().gt(0).lte(1).optional(),
   /** Set when the load is a meter reading of the whole home; a build that does not know the field keeps its watts. */
   reading: HomeReadingSchema.optional(),
+  /** Set when the load is the whole home as logged; a build that does not know the field keeps its watts and duty. */
+  use: HomeUseSchema.optional(),
 })
 
 /**

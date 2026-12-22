@@ -213,6 +213,7 @@ export const en: Dictionary = {
     inverterVoltage: (p) => `${p.unitW?.toLocaleString('en-US')} W inverters are normally built for ${p.voltsList} V. Change the battery voltage or trim the load.`,
     highCurrent: (p) => `${p.amps?.toLocaleString('en-US')} A ${isSet(p) ? 'to each inverter' : 'on the DC side'} at ${p.volts} V is hard to wire safely${p.nextVolts ? `. Consider ${p.nextVolts} V.` : '.'}`,
     parallelStrings: (p) => `${p.strings} parallel strings drift out of balance. Prefer bigger units or a higher voltage.`,
+    homeUse: (p) => `${p.itemName}. ${p.isPeakGuessed ? 'That is the busiest hour, not the highest moment: inside an hour the power can go well above its average. Find the highest watts your home draws before you buy the inverter.' : 'A motor starting can go above that for a few seconds and may need a bigger inverter.'}`,
     homeReading: (p) => `${p.itemName}. It is one moment on a meter: anything that was off is not counted.${p.hasStart ? '' : ' No start-up amps were given, so a motor starting may need a bigger inverter.'}${p.wireW ? ` One wire needs ${p.wireW.toLocaleString('en-US')} W, more than half of the ${p.inverterW?.toLocaleString('en-US')} W inverter. Many split-phase inverters give each wire only half, so check it with your installer.` : ''}`,
     dominantLoad: (p) => `${p.itemName} is ${p.sharePct}% of the energy. Dropping it is the cheapest way to shrink the bank.`,
     splitPhase: (p) => `${p.itemName} usually runs on 240 V. You need a split-phase (240 V) inverter or two stacked units.`,

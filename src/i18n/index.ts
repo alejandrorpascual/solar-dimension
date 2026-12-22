@@ -4,6 +4,7 @@ import { fmtInt, fmtW } from './format'
 import type { Dictionary, GlossaryEntry, HouseKey, Locale, QuoteKey, UiKey } from './types'
 import { SIZING, type ApplianceLabels } from '../lib/catalog'
 import { customNote } from '../lib/custom'
+import { isWholeHome } from '../lib/home-use'
 
 export type { Dictionary, GlossaryEntry, HouseKey, LegalPage, Locale, QuoteKey, RequesterKey, UiKey } from './types'
 export const LOCALES: readonly Locale[] = ['en', 'es']
@@ -98,8 +99,8 @@ export function applianceCount(t: Dictionary, appliances: number, units: number)
 }
 
 /** What a kit is sized from, in the active language: the count of appliances, a measured home load, or both. */
-export function loadCount(t: Dictionary, items: readonly { qty: number; reading?: unknown }[]): string {
-  const rest = items.filter((i) => !i.reading)
+export function loadCount(t: Dictionary, items: readonly { qty: number; reading?: unknown; use?: unknown }[]): string {
+  const rest = items.filter((i) => !isWholeHome(i))
   const appliances = applianceCount(t, rest.length, rest.reduce((n, i) => n + i.qty, 0))
   if (rest.length === items.length) return appliances
   return rest.length === 0 ? t.ui.measuredLoad : tr(t, 'measuredPlus', { appliances })

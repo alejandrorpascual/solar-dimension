@@ -1,5 +1,6 @@
 import { needsSplitPhase, SIZING, VOLTAGES, type Voltage } from '../catalog'
 import { heavierWireWatts } from '../home-reading'
+import { isWholeHome } from '../home-use'
 import { HEADROOM_PCT, headroomPct } from './inverter'
 import { hasRuleOfThumbStart } from './loads'
 import type { BatteryPick, InverterNote, InverterPick, ParallelNote, SelectedItem, SurgeProfile, Warning, WarningParams } from './types'
@@ -50,11 +51,15 @@ export function buildWarnings(ctx: WarningContext): Warning[] {
     const isUneven = read.reading.amps.length === 2 && wireW > inv.w / 2
     w.push({ code: 'homeReading', params: { itemId: read.id, itemName: read.name, hasStart: read.reading.startAmps !== undefined, inverterW: inv.w, ...(isUneven ? { wireW } : {}) } })
   }
-  const dominant = ctx.items.find((i) => !i.reading && ctx.loadWh > 0 && i.wh / ctx.loadWh > SIZING.DOMINANT_SHARE)
+  const logged = ctx.items.find((i) => i.use)
+  if (logged?.use) {
+    w.push({ code: 'homeUse', params: { itemId: logged.id, itemName: logged.name, isPeakGuessed: logged.use.isPeakGuessed } })
+  }
+  const dominant = ctx.items.find((i) => !isWholeHome(i) && ctx.loadWh > 0 && i.wh / ctx.loadWh > SIZING.DOMINANT_SHARE)
   if (dominant) {
     w.push({ code: 'dominantLoad', params: { itemId: dominant.id, itemName: dominant.name, sharePct: Math.round((dominant.wh / ctx.loadWh) * 100) } })
   }
-  const heavy = ctx.items.find((i) => !i.reading && needsSplitPhase(i))
+  const heavy = ctx.items.find((i) => !isWholeHome(i) && needsSplitPhase(i))
   if (heavy) {
     w.push({ code: 'splitPhase', params: { itemId: heavy.id, itemName: heavy.name } })
   }

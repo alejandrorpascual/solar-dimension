@@ -1,6 +1,7 @@
 import type { Dictionary, HouseKey, Locale } from '../../i18n'
 import { applianceName, trh } from '../../i18n'
 import { fmtW } from '../../i18n/format'
+import { isWholeHome } from '../home-use'
 import type { SelectedItem } from '../sizing'
 import { BULBS_PER_ITEM, LIGHTS_ID } from './turn'
 
@@ -26,7 +27,7 @@ export function houseSpots(items: readonly SelectedItem[], t: Dictionary, locale
   const screens = SCREEN.flatMap((id) => items.find((i) => i.id === id) ?? [])
   const cold = COLD.flatMap((id) => items.find((i) => i.id === id) ?? []).slice(0, 1)
   const lights = items.filter((i) => i.id === LIGHTS_ID)
-  const meter = items.filter((i) => i.reading)
+  const meter = items.filter(isWholeHome)
   const spots = [
     ...spot('ac', acs, counted(t.house.pillAc, acs.reduce((n, i) => n + i.qty, 0))),
     ...spot('screen', screens, screens.map(named).join(', ')),

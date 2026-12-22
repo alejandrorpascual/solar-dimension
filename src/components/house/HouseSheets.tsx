@@ -51,14 +51,15 @@ export function QuestionSheet({ house, draft, headingRef }: SheetProps) {
   const question = nextQuestion(house.flow.pending)
   const asked = useAsked(question, house.flow.pending)
   if (!asked) return null
-  const isAboutAc = question === 'acSize' || question === 'acType'
+  const photoLabel = question === 'homePeak' ? t.house.peakPhoto : question === 'acSize' || question === 'acType' ? t.house.labelPhoto : null
   return (
     <>
       <div className="hsheet__body">
         <h1 ref={headingRef} tabIndex={-1} className="hsheet__title hsheet__title--sm">{asked.title}</h1>
         {asked.hint && <p className="muted">{asked.hint}</p>}
         <HouseOptions options={asked.options} house={house} />
-        {isAboutAc && canTalk && <AttachButton draft={draft} isBusy={house.isThinking} className="btn hsheet__photo" label={t.house.labelPhoto} />}
+        {question === 'homePeak' && <button type="button" className="linkbtn hsheet__back" disabled={house.isThinking} onClick={house.nameInstead}>{t.house.nameInstead}</button>}
+        {photoLabel && canTalk && <AttachButton draft={draft} isBusy={house.isThinking} className="btn hsheet__photo" label={photoLabel} />}
       </div>
       {canTalk && <div className="hsheet__foot"><TypeBar draft={draft} isBusy={house.isThinking} /></div>}
     </>

@@ -25,6 +25,9 @@ export function heardLines(turn: HouseTurn, items: readonly CatalogItem[], t: Di
   const line = (name: string, figure: string, qty = 1): HeardLine =>
     qty <= 0 ? { name: trh(t, 'removed', { name }), figure: '' } : { name, figure: joined(figure, times(qty)) }
   const amps = turn.homeAmps
+  const use = turn.homeUse
+  const kwh = (n: number) => trh(t, 'perHour', { kwh: fmtKwh(n * 1000, locale) })
+  const clock = (h: number) => `${String(h).padStart(2, '0')}:00`
   return [
     ...turn.appliances.map((a) => line(nameOf(a.id, a.id), '', a.qty)),
     ...turn.airConditioners.map((a) => line(t.house.pillAc, joined(
@@ -41,6 +44,14 @@ export function heardLines(turn: HouseTurn, items: readonly CatalogItem[], t: Di
       amps.volts !== null && `${num(amps.volts)} V`, [amps.amps1, amps.amps2].filter((a) => a !== null).map((a) => `${num(a)} A`).join(' + '),
       amps.startAmps !== null && trh(t, 'startsAt', { a: `${num(amps.startAmps)} A` }),
     ))] : []),
+    ...(use ? [
+      ...(use.averageKwh === null ? [] : [line(t.house.useAverage, kwh(use.averageKwh))]),
+      ...(use.dayKwh === null ? [] : [line(t.house.useDay, fmtKwh(use.dayKwh * 1000, locale))]),
+      ...use.byHour.map((b) => line(`${clock(b.from)}–${clock(b.to)}`, kwh(b.kwh))),
+      ...(use.busiestKwh === null ? [] : [line(t.house.useBusiest, kwh(use.busiestKwh))]),
+      ...(use.outageKwh === null ? [] : [line(t.house.useOutage, kwh(use.outageKwh))]),
+      ...(use.peakKw === null ? [] : [line(t.house.usePeak, fmtW(use.peakKw * 1000, locale))]),
+    ] : []),
     ...(turn.hours === null ? [] : [line(t.ui.windowLabel, hoursText(t, turn.hours))]),
     ...(turn.solar === null ? [] : [line(turn.solar === 'none' ? t.house.noPanels : t.parts.solarPanels, turn.solar === 'roof' ? t.house.onRoof : turn.solar === 'land' ? t.house.onGround : '')]),
     ...(turn.solarSpaceM2 === null ? [] : [line(t.house.solarSpace, `${num(turn.solarSpaceM2)} m²`)]),

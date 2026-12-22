@@ -16,6 +16,20 @@ export type LabelledLoad = z.infer<typeof Labelled>
 
 const HomeAmps = z.object({ volts: nullableNumber, amps1: z.number(), amps2: nullableNumber, startAmps: nullableNumber })
 
+const HomeUse = z.object({
+  averageKwh: nullableNumber,
+  dayKwh: nullableNumber,
+  busiestKwh: nullableNumber,
+  byHour: z.array(z.object({ from: z.number(), to: z.number(), kwh: z.number() })),
+  outageKwh: nullableNumber,
+  peakKw: nullableNumber,
+  peakUnknown: z.boolean(),
+  runs: z.enum(['whole', 'outage']).nullable(),
+})
+/** What the whole home uses, as logged: kWh in an hour, unless the name says otherwise. */
+export type HeardUse = z.infer<typeof HomeUse>
+export const EMPTY_USE: HeardUse = { averageKwh: null, dayKwh: null, busiestKwh: null, byHour: [], outageKwh: null, peakKw: null, peakUnknown: false, runs: null }
+
 /** The appliances the model may name: what the picker offers, less the ones it reports in fields of their own. */
 export const nameableAppliances = (items: readonly CatalogItem[]): CatalogItem[] =>
   items.filter((i) => !i.retired && !i.acType && i.id !== LIGHTS_ID)
@@ -34,6 +48,7 @@ export function houseTurnSchema(ids: readonly string[]) {
     measured: z.array(z.object({ id: applianceId.nullable(), name: z.string(), averageWatts: nullableNumber, peakWatts: nullableNumber, kwh: nullableNumber, days: nullableNumber })),
     labelled: z.array(Labelled),
     homeAmps: HomeAmps.nullable(),
+    homeUse: HomeUse.nullable(),
     hours: nullableNumber,
     solar: z.enum(['roof', 'land', 'none']).nullable(),
     solarSpaceM2: nullableNumber,
@@ -44,16 +59,16 @@ export type HouseTurn = z.infer<ReturnType<typeof houseTurnSchema>>
 export type MeasuredLoad = HouseTurn['measured'][number]
 
 export const EMPTY_TURN: HouseTurn = {
-  appliances: [], airConditioners: [], lightBulbs: null, measured: [], labelled: [], homeAmps: null, hours: null, solar: null, solarSpaceM2: null, notUsed: null,
+  appliances: [], airConditioners: [], lightBulbs: null, measured: [], labelled: [], homeAmps: null, homeUse: null, hours: null, solar: null, solarSpaceM2: null, notUsed: null,
 }
 
 /** Whether a message changes anything, as opposed to one the model could make nothing of. */
 export const saysSomething = (t: HouseTurn): boolean =>
   t.appliances.length + t.airConditioners.length + t.measured.length + t.labelled.length > 0
-  || t.lightBulbs !== null || t.homeAmps !== null || t.hours !== null || t.solar !== null || t.solarSpaceM2 !== null
+  || t.lightBulbs !== null || t.homeAmps !== null || t.homeUse !== null || t.hours !== null || t.solar !== null || t.solarSpaceM2 !== null
 
 /** What the app asks for when a message leaves it out, one at a time, in this order. */
-export const HOUSE_QUESTIONS = ['acSize', 'acType', 'hours', 'solar'] as const
+export const HOUSE_QUESTIONS = ['homeScope', 'homePeak', 'acSize', 'acType', 'hours', 'solar'] as const
 export type HouseQuestion = (typeof HOUSE_QUESTIONS)[number]
 
 export const HOUSE_LIMITS = { textMax: 4000, tableMax: 8000, perDay: 60, perFirstDay: 15, perMinute: 6 } as const

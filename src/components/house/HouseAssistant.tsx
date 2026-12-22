@@ -13,6 +13,7 @@ import { useHouseDraft } from './HouseComposer'
 import { HouseItems } from './HouseItems'
 import { HouseNotes } from './HouseNotes'
 import { HouseScene } from './HouseScene'
+import { HouseUpload } from './HouseUpload'
 import { AskSheet, ConfirmSheet, FittedSheet, KitSheet, QuestionSheet, type SheetProps } from './HouseSheets'
 
 interface Props {
@@ -83,6 +84,7 @@ export function HouseAssistant({ store, commit, result, entry, takesFocus, onClo
       </section>
       <main className="hsheet" aria-busy={house.isThinking}>
         <HouseNotes notes={flow.notes} />
+        {house.upload && (shown === 'ask' || shown === 'question' || shown === 'confirm') && <HouseUpload upload={house.upload} />}
         {isListOpen && (
           <>
             <div className="hsheet__body">

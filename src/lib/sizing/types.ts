@@ -1,5 +1,6 @@
 import type { BmsComms, CatalogItem, ChemistryId, FuseClass, InsulationC, LoadKind, SurgeClass, Voltage } from '../catalog'
 import type { HomeReading } from '../home-reading'
+import type { HomeUse } from '../home-use'
 import type { SolarChoice, SolarPick } from '../solar'
 
 export interface CustomLoadLike {
@@ -8,6 +9,8 @@ export interface CustomLoadLike {
   duty?: number
   /** Set when this is a meter reading of the home, not an appliance. */
   reading?: HomeReading
+  /** Set when this is the whole home as logged, hour by hour. */
+  use?: HomeUse
 }
 
 /** How many motors may start in the same instant: a count, or every one at once (a grid drop with nothing staged). */
@@ -254,7 +257,7 @@ export interface ControllerFeed {
 }
 
 export type WarningCode =
-  | 'inverterVoltage' | 'highCurrent' | 'parallelStrings' | 'homeReading' | 'dominantLoad' | 'splitPhase' | 'lockedRotor'
+  | 'inverterVoltage' | 'highCurrent' | 'parallelStrings' | 'homeReading' | 'homeUse' | 'dominantLoad' | 'splitPhase' | 'lockedRotor'
   | 'inverterUndersized' | 'surgeDuration' | 'bankDischarge' | 'bankPeak' | 'fuseAboveBank' | 'fuseAboveCable' | 'fuseSurge' | 'fuseInterrupt' | 'cableDrop' | 'startupDrop' | 'cableAmbient'
   | 'cableUndersized' | 'fuseVoltage'
   | 'missingAppliances'
@@ -281,6 +284,8 @@ export interface WarningParams {
   itemName?: string
   /** Every appliance a note covers, named in the reader's language when the note is shown. */
   itemIds?: string[]
+  /** For a logged home: its highest power was not known, so the busiest hour stands in for it. */
+  isPeakGuessed?: boolean
   sharePct?: number
   count?: number
   maxParallel?: number

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { prepareQuoteFile } from '../client/prepare-quote-file'
 import { signedInUser } from '../lib/account-session'
 import { applyTurn, nextQuestion } from '../lib/house/apply-turn'
-import { hearTurn, rejectTurn, settle, settleEdit, startFlow, type HouseEntry, type HouseFlow, type HouseNote } from '../lib/house/flow'
+import { dropHeld, hearTurn, rejectTurn, settle, settleEdit, startFlow, type HouseEntry, type HouseFlow, type HouseNote } from '../lib/house/flow'
 import { readTable } from '../lib/house/table'
 import { EMPTY_TURN, HOUSE_LIMITS, saysSomething, type HouseState, type HouseTurn } from '../lib/house/turn'
 import { checkBasics } from '../lib/quote-limits'
@@ -18,6 +18,9 @@ interface Moment { before: Project; after: Project; flow: HouseFlow }
 const isTable = (f: File) => /\.(csv|tsv|txt)$/i.test(f.name) || f.type === 'text/csv'
 /** A table past this is not one a browser should add up on a phone. */
 const TABLE_MAX_BYTES = 20 * 1024 * 1024
+
+/** The file last sent, to be seen beside what was made of it. It never leaves the browser this way. */
+export interface Upload { name: string; url: string; isPhoto: boolean }
 
 type Attachment = { ok: true; photo: File | null; table: string } | { ok: false; note: HouseNote }
 async function readAttachment(file: File | null): Promise<Attachment> {
@@ -59,6 +62,8 @@ export function useHouse(store: Store, commit: (s: Store) => void, entry: HouseE
   }
   const [history, setHistory] = useState<readonly Moment[]>([])
   const [isThinking, setThinking] = useState(false)
+  const [upload, setUpload] = useState<Upload | null>(null)
+  useEffect(() => () => { if (upload) URL.revokeObjectURL(upload.url) }, [upload])
   // A reply lands on the house as it is by then, not as it was when the message left.
   const latest = useRef({ store, flow, commit })
   latest.current = { store, flow, commit }
@@ -84,6 +89,7 @@ export function useHouse(store: Store, commit: (s: Store) => void, entry: HouseE
   const send = async (text: string, file: File | null): Promise<boolean> => {
     if (isThinking) return false
     setThinking(true)
+    setUpload(file && { name: file.name, url: URL.createObjectURL(file), isPhoto: !isTable(file) })
     setFlow({ ...flow, notes: [] })
     const refuse = (note: HouseNote) => {
       if (isOpen.current) setFlow({ ...latest.current.flow, notes: [note] })
@@ -122,17 +128,26 @@ export function useHouse(store: Store, commit: (s: Store) => void, entry: HouseE
     const last = history[history.length - 1]
     if (!last) return
     setHistory(history.slice(0, -1))
+    setUpload(null)
     setFlow({ ...last.flow, notes: [] })
     commit(patchProject(store, project.id, undoneParts(last, project)))
   }
 
   return {
-    project, flow, isThinking, send, undo,
+    project, flow, isThinking, upload, send, undo,
     canUndo: history.length > 0 && !isThinking,
     /** An answer the app understands by itself, so it costs no message. */
     answer: (turn: Partial<HouseTurn>) => take({ ...EMPTY_TURN, ...turn }, { ...flow, notes: [] }),
     confirm: () => { if (flow.phase.name === 'confirm') take(flow.phase.turn, flow) },
-    reject: () => setFlow(rejectTurn(flow, project)),
+    reject: () => {
+      setUpload(null)
+      setFlow(rejectTurn(flow, project))
+    },
+    /** The whole home's figures are let go of, to name what stays on instead. */
+    nameInstead: () => {
+      setUpload(null)
+      setFlow(dropHeld(flow))
+    },
     askMore: () => setFlow({ ...flow, phase: { name: 'ask' }, notes: [] }),
     showKit: () => setFlow({ ...flow, phase: { name: 'kit' }, hasSeenKit: true }),
     edit: (next: Project) => write(next, settleEdit(flow, next)),

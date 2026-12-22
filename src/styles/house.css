@@ -3,7 +3,9 @@
 .house { --house-w: min(100%, 47dvh); position: relative; display: flex; flex-direction: column; height: 100dvh; min-height: 480px; overflow: hidden; background: var(--ink); }
 .house--kit { --house-w: min(80%, 38dvh); }
 /* A list or a question with many answers needs the room more than the drawing does. */
-.house--items, .house--confirm { --house-w: min(80%, 36dvh); }
+.house--items { --house-w: min(80%, 36dvh); }
+.house--confirm { --house-w: min(60%, 24dvh); }
+.house--confirm .hheard > div { padding-block: var(--space-2); }
 .house__head { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--page-x) 0; color: var(--on-accent); }
 .house__name { font-weight: 600; }
 .house__b { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: 999px; background: var(--accent-hover); color: var(--on-accent); }
@@ -179,3 +181,15 @@
   .hdraw__kit, .hdraw__panels, .hsheet .kscene__item, .hwaves > span { animation: none; }
   .hdraw__room, .hpill__face { transition: none; }
 }
+
+/* The photo or table last sent. */
+.hupload { flex: none; align-self: flex-start; display: flex; align-items: center; gap: var(--space-3); max-width: 100%; min-height: var(--tap); margin: 0; padding: var(--space-1) var(--space-4) var(--space-1) var(--space-1); border: 0; border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-size: var(--text-sm); font-weight: 600; }
+p.hupload { padding-left: var(--space-3); }
+button.hupload:hover { background: var(--fill); }
+.hupload__img { width: 56px; height: 56px; border-radius: var(--radius-sm); object-fit: cover; object-position: top; }
+.hupload__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hphoto { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; padding: var(--space-4); border: 0; background: var(--ink); overflow: auto; }
+.hphoto > img { display: block; max-width: 100%; margin: auto; }
+@media (min-width: 1024px) { .hphoto > img { max-height: calc(100dvh - 96px); } }
+.hphoto__close { position: sticky; top: 0; margin-left: auto; margin-bottom: var(--space-3); }
+@media (min-width: 1024px) { .hupload { background: var(--ground); } }

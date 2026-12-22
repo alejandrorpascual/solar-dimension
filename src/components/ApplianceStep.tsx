@@ -8,6 +8,7 @@ import { fmtW } from '../i18n/format'
 import { rowsOf, type GridEntry } from '../lib/appliance-groups'
 import { matchesQuery, searchTexts } from '../lib/appliance-search'
 import { CATEGORIES, forPicker, type CatalogItem, type Category, type CompressorType } from '../lib/catalog'
+import { isWholeHome } from '../lib/home-use'
 import { dutyHint } from '../lib/load-kinds'
 import type { Project, Store } from '../lib/schema'
 import { catalog } from '../lib/sizing'
@@ -125,7 +126,7 @@ export function ApplianceStep({ store, commit, onAnnounce, onHouse }: Props) {
         qty={qty}
         onInc={() => setCount(item.id, qty + 1)}
         onSet={(n) => setCount(item.id, n)}
-        onRemove={item.isCustom || item.reading ? () => commit(removeCustom(store, item.id)) : undefined}
+        onRemove={item.isCustom || isWholeHome(item) ? () => commit(removeCustom(store, item.id)) : undefined}
         duty={dutyHint(item, project.dutyOverrides)}
         selected={selectedById.get(item.id)}
         onDuty={(d) => commit(setDutyIn(store, project.id, item.id, d))}

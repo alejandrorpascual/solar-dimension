@@ -1,13 +1,16 @@
 import { MAX_APPLIANCE_WATTS, SIZING, type CatalogItem, type CompressorType } from '../catalog'
 import { CUSTOM_NAME_MAX, nextId } from '../custom'
 import { EMPTY_READING, readingLoad, USUAL_VOLTS, type Wires } from '../home-reading'
+import { joinTurns, knowsUse, homeLoad, homeQuestion } from './home-use'
 import type { CustomLoad, Project } from '../schema'
 import { clampDuty, clampHours, clampQty, currentProject, isSampleList, removeCustom, setReading, setSolarIn, takenLoadIds, withSolarDetails, withSolarSpace } from '../store'
-import { BULBS_PER_ITEM, LIGHTS_ID, type HeardAc, type HouseQuestion, type HouseTurn, type LabelledLoad, type MeasuredLoad } from './turn'
+import { BULBS_PER_ITEM, LIGHTS_ID, type HeardAc, type HeardUse, type HouseQuestion, type HouseTurn, type LabelledLoad, type MeasuredLoad } from './turn'
 
 /** An air conditioner heard about but not yet known well enough to size. */
 export interface PendingAc { tons: number | null; compressor: CompressorType | null; qty: number }
 export interface Pending {
+  /** A message with the whole home's use in it, kept back until what that leaves open is answered. The list stays as it was. */
+  held: HouseTurn | null
   /** The first is the one being asked about. */
   acs: PendingAc[]
   needsHours: boolean
@@ -15,13 +18,15 @@ export interface Pending {
   /** The list is still the example every project starts with, which is nobody's house: the first load named replaces it. */
   isExample: boolean
 }
-export const NOTHING_PENDING: Pending = { acs: [], needsHours: false, needsSolar: false, isExample: false }
+export const NOTHING_PENDING: Pending = { held: null, acs: [], needsHours: false, needsSolar: false, isExample: false }
 
 export interface Applied {
   project: Project
   pending: Pending
   /** Things named with no running watts to size them by. */
   unsized: string[]
+  /** The whole home was spoken of, with too little to size it by. */
+  needsUse: boolean
   /** The largest AC sold, when one named was larger and was sized as this. */
   cappedTons: number | null
   /** The voltage taken for amps read with none given. */
@@ -32,13 +37,14 @@ export interface Applied {
 export const isFreshHouse = (p: Project): boolean => isSampleList(p) || !Object.values(p.qty).some((n) => n > 0)
 
 export function startingPending(p: Project): Pending {
-  return isFreshHouse(p) ? { acs: [], needsHours: true, needsSolar: p.solar === null, isExample: isSampleList(p) } : NOTHING_PENDING
+  return isFreshHouse(p) ? { held: null, acs: [], needsHours: true, needsSolar: p.solar === null, isExample: isSampleList(p) } : NOTHING_PENDING
 }
 
 /** Whether anything of theirs is on in the house. */
 export const hasOwnLoads = (p: Project, { isExample }: Pending): boolean => !(isExample && isSampleList(p)) && Object.values(p.qty).some((n) => n > 0)
 
-export function nextQuestion({ acs: [ac], needsHours, needsSolar }: Pending): HouseQuestion | null {
+export function nextQuestion({ held, acs: [ac], needsHours, needsSolar }: Pending): HouseQuestion | null {
+  if (held?.homeUse) return homeQuestion(held.homeUse)
   if (ac?.tons === null) return 'acSize'
   if (ac?.compressor === null) return 'acType'
   if (needsHours) return 'hours'
@@ -189,6 +195,13 @@ function applyHomeAmps(p: Project, read: NonNullable<HouseTurn['homeAmps']>): Pr
   return result.ok ? inStore(p, (s) => setReading(s, result.item, false)) : null
 }
 
+/** The home as logged, in place of the list; or a new highest power for the one already sized. */
+function applyHomeUse(p: Project, heard: HeardUse): Project | null {
+  const held = p.custom.find((c) => c.use)
+  const load = homeLoad(heard, held?.use, held?.id ?? nextId(takenLoadIds(p)), p.hours)
+  return load && inStore(p, (s) => setReading(s, load, held !== undefined && !knowsUse(heard)))
+}
+
 function applySolar(p: Project, turn: HouseTurn): Project {
   const { solar: place } = turn
   if (place === 'none') return { ...p, solar: null }
@@ -201,36 +214,48 @@ function applySolar(p: Project, turn: HouseTurn): Project {
 }
 
 /** The house after a message. What it leaves open is in `pending`, for the app to ask. */
-export function applyTurn(before: Project, items: readonly CatalogItem[], turn: HouseTurn, waiting: Pending): Applied {
+export function applyTurn(before: Project, items: readonly CatalogItem[], heard: HouseTurn, waiting: Pending): Applied {
+  const turn = waiting.held ? joinTurns(waiting.held, heard) : heard
+  if (turn.homeUse && knowsUse(turn.homeUse) && homeQuestion(turn.homeUse)) {
+    return { project: before, pending: { ...waiting, held: turn }, unsized: [], needsUse: false, cappedTons: null, assumedVolts: null }
+  }
+  return applyWhole(before, items, turn, { ...waiting, held: null })
+}
+
+function applyWhole(before: Project, items: readonly CatalogItem[], turn: HouseTurn, waiting: Pending): Applied {
   const unsized: string[] = []
   const orSkip = (next: Project | null, held: Project, name: string): Project => {
     if (!next && name.trim()) unsized.push(name.trim())
     return next ?? held
   }
-  const hasLoads = turn.appliances.length + turn.airConditioners.length + turn.measured.length + turn.labelled.length > 0 || turn.lightBulbs !== null || turn.homeAmps !== null
+  const hasLoads = turn.appliances.length + turn.airConditioners.length + turn.measured.length + turn.labelled.length > 0 || turn.lightBulbs !== null || turn.homeAmps !== null || turn.homeUse !== null
   // Asked again of the list itself: a saved one may have loaded since the house was opened on the example.
   const isExample = waiting.isExample && isSampleList(before)
   const start: Project = hasLoads && isExample ? { ...before, qty: {}, dutyOverrides: {} } : before
 
   // The reading first: it stands in place of the list, and what else was named comes on top of it.
-  const read = turn.homeAmps ? orSkip(applyHomeAmps(start, turn.homeAmps), start, `${turn.homeAmps.amps1} A`) : start
+  const logged = turn.homeUse && applyHomeUse(start, turn.homeUse)
+  const amps = logged ? null : turn.homeAmps
+  const read = logged ?? (amps ? orSkip(applyHomeAmps(start, amps), start, `${amps.amps1} A`) : start)
   const known = new Set(items.map((i) => i.id))
   const listed = turn.appliances.filter((a) => known.has(a.id)).reduce((p, a) => withQty(p, a.id, a.qty), read)
   const lit = turn.lightBulbs === null ? listed : withQty(listed, LIGHTS_ID, Math.ceil(Math.max(0, turn.lightBulbs) / BULBS_PER_ITEM))
   const labelled = turn.labelled.reduce((p, l) => orSkip(applyLabelled(p, l), p, l.name), lit)
-  const measured = turn.measured.reduce((p, m) => orSkip(applyMeasured(p, items, m), p, m.name), labelled)
-  const { project: cooled, acs } = applyAcs(measured, items, turn.airConditioners, waiting.acs)
+  // What one appliance was measured to use is already in what the whole home was.
+  const measured = (logged ? [] : turn.measured).reduce((p, m) => orSkip(applyMeasured(p, items, m), p, m.name), labelled)
+  const { project: cooled, acs } = applyAcs(measured, items, turn.airConditioners, logged ? [] : waiting.acs)
   const largest = Math.max(...items.map((i) => (i.acType ? i.tons ?? 0 : 0)))
   const hours = turn.hours !== null && turn.hours > 0 ? clampHours(Math.max(1, Math.round(turn.hours))) : cooled.hours
   return {
     project: applySolar({ ...cooled, hours }, turn),
     pending: {
-      acs,
+      held: null, acs,
       needsHours: waiting.needsHours && turn.hours === null,
       isExample: isExample && !hasLoads,
       needsSolar: waiting.needsSolar && turn.solar === null && turn.solarSpaceM2 === null,
     },
     unsized,
+    needsUse: turn.homeUse !== null && !logged,
     cappedTons: turn.airConditioners.some((a) => a.qty > 0 && a.tons !== null && a.tons > largest) ? largest : null,
     assumedVolts: turn.homeAmps && turn.homeAmps.volts === null ? Number(USUAL_VOLTS[turn.homeAmps.amps2 === null ? 1 : 2]) : null,
   }
