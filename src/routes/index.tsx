@@ -5,6 +5,7 @@ import { ApplianceStep } from '../components/ApplianceStep'
 import { BackupWindow } from '../components/BackupWindow'
 import { DownloadPanel } from '../components/DownloadPanel'
 import { HeaderBar } from '../components/HeaderBar'
+import { HouseAssistant } from '../components/house/HouseAssistant'
 import { KitRail } from '../components/KitRail'
 import { KitStep } from '../components/KitStep'
 import { LegalLinks } from '../components/LegalLinks'
@@ -22,6 +23,7 @@ import { useQuickEdit } from '../hooks/useQuickEdit'
 import { useRootData } from '../hooks/useRootData'
 import { useSignOut } from '../hooks/useSignOut'
 import { signedInUser } from '../lib/account-session'
+import { parseEntry, type HouseEntry } from '../lib/house/flow'
 import { oversizeNote } from '../lib/oversize'
 import { computeProject } from '../lib/project-summary'
 import { runtimeStatus } from '../lib/runtime-text'
@@ -29,11 +31,14 @@ import { stepCopy } from '../lib/step-copy'
 import { parseStep, type Step } from '../lib/steps'
 import { patchCurrent } from '../lib/store'
 
-/** `from` says step 1 or 2 was opened from the kit, so its main action goes back there. Step 2 then starts at the voltage, the one thing the kit sends anyone there for. */
-interface Search { step: Step; from?: 'kit' }
+/** `from` says step 1 or 2 was opened from the kit, so its main action goes back there. Step 2 then starts at the voltage, the one thing the kit sends anyone there for. `house` has the assistant open over the step it was opened from. */
+interface Search { step: Step; from?: 'kit'; house?: HouseEntry }
 
 export const Route = createFileRoute('/')({
-  validateSearch: (search: Record<string, unknown>): Search => ({ step: parseStep(search.step), ...(search.from === 'kit' ? { from: 'kit' as const } : {}) }),
+  validateSearch: (search: Record<string, unknown>): Search => {
+    const house = parseEntry(search.house)
+    return { step: parseStep(search.step), ...(search.from === 'kit' ? { from: 'kit' as const } : {}), ...(house ? { house } : {}) }
+  },
   component: KitBuilderPage,
 })
 
@@ -43,14 +48,16 @@ export const Route = createFileRoute('/')({
  * projects panel, where a new project moves the page to step 1 with its name field in use, or already inside the step,
  * which put it there itself.
  */
-function useStepHeadingFocus(step: Step) {
+function useStepHeadingFocus(step: Step, isHouseOpen: boolean) {
   const headingRef = useRef<HTMLHeadingElement>(null)
-  const shownStep = useRef(step)
+  // The house has headings of its own; closing it comes back to the step's.
+  const place = isHouseOpen ? 'house' : step
+  const shownStep = useRef<Step | 'house'>(place)
   useEffect(() => {
-    if (shownStep.current === step) return
-    shownStep.current = step
+    if (shownStep.current === place) return
+    shownStep.current = place
     if (!document.activeElement?.closest('.rsheet, .stage')) headingRef.current?.focus()
-  }, [step])
+  }, [place])
   return headingRef
 }
 
@@ -82,7 +89,7 @@ function useStatusLine(step: Step, figure: string) {
 }
 
 function KitBuilderPage() {
-  const { step, from } = Route.useSearch()
+  const { step, from, house } = Route.useSearch()
   const { t, locale } = useLocale()
   const navigate = useNavigate({ from: '/' })
   const { session } = useRootData()
@@ -93,10 +100,13 @@ function KitBuilderPage() {
   const google = useConnectGoogle(user)
   const result = computeProject(project, appliances)
   const oversize = oversizeNote(project, appliances)
-  const quickEdit = useQuickEdit(store, project, step === 4, commit)
+  const quickEdit = useQuickEdit(store, project, step === 4 && !house, commit)
   const go = (next: Step) => navigate({ search: { step: next } })
-  const headingRef = useStepHeadingFocus(step)
+  const headingRef = useStepHeadingFocus(step, house !== undefined)
+  const wasLoadedInHouse = useRef(house !== undefined)
+  useEffect(() => { if (!house) wasLoadedInHouse.current = false }, [house])
   const openFromKit = (next: 1 | 2) => navigate({ search: { step: next, from: 'kit' } })
+  const openHouse = (entry: HouseEntry) => navigate({ search: { step, ...(from ? { from } : {}), house: entry } })
   const isFromKit = from === 'kit' && step <= 2
   // Kept here, so the kit's appliance list is still open on coming back from the appliances step.
   const [isKitListOpen, setKitListOpen] = useState(false)
@@ -118,6 +128,14 @@ function KitBuilderPage() {
   }
   const rail = { result, baseline: quickEdit.baseline, isKitStep: step === 4 }
 
+  if (house) {
+    return (
+      <HouseAssistant
+        key={project.id} store={store} commit={commit} result={result} entry={house} takesFocus={!wasLoadedInHouse.current}
+        onClose={() => navigate({ search: { step, ...(from ? { from } : {}) } })} onByHand={() => go(1)} onFullKit={() => go(4)}
+      />
+    )
+  }
   return (
     // The header and the footer are siblings of main, so they read as the page's banner and contentinfo.
     <div className="page page--kit">
@@ -135,14 +153,14 @@ function KitBuilderPage() {
         <main className="cols__main">
           <section className={`stage${step === 3 ? ' stage--solar' : ''}`} key={step}>
             <StepHead headingRef={headingRef} copy={stepCopy(step, t, result, project.name, oversize !== null)} />
-            {step === 1 && <ApplianceStep key={project.id} store={store} commit={commit} onAnnounce={status.announce} />}
+            {step === 1 && <ApplianceStep key={project.id} store={store} commit={commit} onAnnounce={status.announce} onHouse={() => openHouse('ask')} />}
             {step === 2 && <BackupWindow store={store} commit={commit} result={result} startsAtVoltage={isFromKit} />}
             {step === 3 && <SolarStep store={store} commit={commit} project={project} result={result} />}
             {step === 4 && (
               <KitStep
                 store={store} commit={commit} project={project} result={result} oversize={oversize} isSaving={saving || syncing}
                 quickEdit={quickEdit} isListOpen={isKitListOpen} onListOpen={setKitListOpen}
-                onAllAppliances={() => openFromKit(1)} onPanels={() => go(3)} onChangeVoltage={() => openFromKit(2)} rail={<KitRail {...rail} placement="inline" />}
+                onHouse={() => openHouse('kit')} onAllAppliances={() => openFromKit(1)} onPanels={() => go(3)} onChangeVoltage={() => openFromKit(2)} rail={<KitRail {...rail} placement="inline" />}
               />
             )}
           </section>

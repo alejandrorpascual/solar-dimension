@@ -2,6 +2,7 @@ import type { ConductorKind, WarningParams } from '../lib/sizing'
 import { hasBms, isInverterSet as isSet } from '../lib/sizing/warnings'
 import type { Dictionary } from './types'
 import { quoteItemsEn, quoteItemsInlineEn, quoteItemsListEn, quoteItemsShortEn, quotesEn } from './quotes-en'
+import { houseEn } from './house-en'
 import { requesterEn } from './requester-en'
 
 /** What a bank with no BMS (AGM) does past its rating, said where a lithium bank's BMS would cut out. */
@@ -304,8 +305,9 @@ export const en: Dictionary = {
     sections: [
       { heading: 'What we store', body: 'Your email and name, and, if you sign in with Google, your Google account ID. We also store the projects you save: appliances, hours, voltage and battery choices, and, if you add them, the client details for the spec sheet (name, ID number, phone, email and address). Clients you keep with "Save to my clients", and a client form you closed without saving, stay in this browser only. If you upload installer quotes, we store the files and the prices and items we read from them.' },
       { heading: 'Why', body: 'To sign you in and keep your projects across devices. If you upload installer quotes, we also read them for comparison with your kit (see Quotes below).' },
-      { heading: 'Sharing', body: "We don't sell or share your data except with the providers that run the app: Vercel and Neon for hosting and the database, and, if you upload installer quotes, OpenAI to read them (see Quotes below)." },
+      { heading: 'Sharing', body: "We don't sell or share your data except with the providers that run the app: Vercel and Neon for hosting and the database, and OpenAI, to read installer quotes you upload and messages you send to the house assistant (see Quotes and House assistant below)." },
       { heading: 'Quotes', body: "If you upload installer quotes, we store the files privately with Vercel and send each one to OpenAI to read its prices and items, sending it again if a read fails or you retry. OpenAI doesn't train on data sent through its API. OpenAI may keep each file we send for up to 30 days to check for abuse, or longer if the law requires it or it is needed to prevent harm. We keep a count of your uploads each month to apply the monthly limit; that count stays when you delete a quote. Deleting a quote, or the project it belongs to, deletes the file." },
+      { heading: 'House assistant', body: "When you send a message to the house assistant, we send your words, and any photo or usage table you add, to OpenAI, with the appliances, hours and panels already in the open project. We don't store the message, the photo or the table: only the changes they make to your project, and how many messages you send each day, to apply the daily limit. OpenAI doesn't train on data sent through its API, and may keep a message for up to 30 days to check for abuse, or longer if the law requires it or it is needed to prevent harm. If you speak, your browser turns your voice into text, and may use its maker's service for it, such as Google's in Chrome or Apple's in Safari. We never receive the sound." },
       { heading: 'Google data', body: "We only request your basic profile (name and email). We don't access Gmail, Drive or anything else in your Google account." },
       { heading: 'Cookies', body: 'One sign-in session cookie and one language cookie. No ads or tracking.' },
       { heading: 'Deleting your data', body: "Email {email} and we'll delete your account and projects." },
@@ -342,6 +344,7 @@ export const en: Dictionary = {
   },
   quotes: quotesEn,
   requester: requesterEn,
+  house: houseEn,
   quoteItems: quoteItemsEn,
   quoteItemsInline: quoteItemsInlineEn,
   quoteItemsShort: quoteItemsShortEn,

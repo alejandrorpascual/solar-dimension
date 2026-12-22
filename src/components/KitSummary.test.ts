@@ -6,6 +6,7 @@ import { CATALOG_SNAPSHOT } from '../lib/catalog-snapshot'
 import type { OversizeNote } from '../lib/oversize'
 import { compute } from '../lib/sizing'
 import { DEFAULT_QTY } from '../lib/store'
+import { KitScene } from './kit-scene/KitScene'
 import { KitSummary } from './KitSummary'
 
 /** The language the kit renders in: the root route's data is not there outside the app, so the hook is stood in for. */
@@ -124,11 +125,10 @@ test('on screen no figure parts from its unit: the space between them does not b
   expect(texts.filter((text) => /\d (?:kWh|kW|W|V|A|m|cm|AWG|mm²)\b/.test(text))).toEqual([])
 })
 
-test('the kit is drawn over the battery picker with a name for the set, and not before there is a load', () => {
+test('the kit is drawn with a name for the set, and not before there is a load', () => {
   view.locale = 'es'
-  const kit = (qty: Record<string, number>) => renderToStaticMarkup(createElement(KitSummary, {
+  const kit = (qty: Record<string, number>) => renderToStaticMarkup(createElement(KitScene, {
     result: compute({ qty, hours: 10, volts: 48, chemistry: 'lifepo4', solar: { roofM2: 40, panels: 4, sunHours: 5 } }, CATALOG_SNAPSHOT),
-    oversize: null, onBatteryUnit: () => {}, onChangeVoltage: () => {},
   }))
   const html = kit({ fridge: 1 })
   expect(html).toContain('<ul class="kscene" aria-label="Tu kit en dibujo"')

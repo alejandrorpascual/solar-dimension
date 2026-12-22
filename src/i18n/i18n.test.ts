@@ -103,6 +103,11 @@ describe('dictionaries', () => {
       expect(text).not.toContain('null')
     }
   })
+  test('the house assistant speaks both languages, with the same blanks to fill in each', () => {
+    const blanks = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
+    expect(Object.keys(es.house).sort()).toEqual(Object.keys(en.house).sort())
+    for (const key of Object.keys(en.house) as (keyof typeof en.house)[]) expect(blanks(es.house[key]), key).toEqual(blanks(en.house[key]))
+  })
   test('es has every requester key that en has, and nothing extra', () => {
     expect(Object.keys(es.requester).sort()).toEqual(Object.keys(en.requester).sort())
   })

@@ -2,6 +2,7 @@ import type { Category, ChemistryId, Voltage } from '../lib/catalog'
 import type { ScheduleKind } from '../lib/load-kinds'
 import type { ItemId } from '../lib/quote-items'
 import type { InverterNote, ParallelNote, WarningCode, WarningParams } from '../lib/sizing'
+import type { houseEn } from './house-en'
 import type { quotesEn } from './quotes-en'
 import type { requesterEn } from './requester-en'
 
@@ -32,6 +33,8 @@ export interface Dictionary {
   /** Item names in a comma list: "Includes charger, Wi-Fi and installation". */
   quoteItemsList: Record<ItemId, string>
   requester: Record<RequesterKey, string>
+  /** The house assistant (`/?house=ask`). */
+  house: Record<HouseKey, string>
 }
 
 export interface GlossaryEntry { term: string; body: string }
@@ -114,5 +117,6 @@ export type UiKey =
   | 'batteriesForContinuous' | 'batteriesForPeak' | 'batteriesForLead'
   | 'fineStartsOne' | 'fineStartsTwo' | 'fineStartsAll' | 'fineBundled' | 'fineRatings' | 'fineAcDuty'
 
+export type HouseKey = keyof typeof houseEn
 export type QuoteKey = keyof typeof quotesEn
 export type RequesterKey = keyof typeof requesterEn

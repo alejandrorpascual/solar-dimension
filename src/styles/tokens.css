@@ -27,11 +27,13 @@
   --link: #2F6B3F;
   /* Text and marks on an ink fill. */
   --on-accent: #FFFFFF;
-  /* The sun's lime: the kit rail and the runtime meter in it, the lit displays in the drawing of the kit, and nothing else. */
+  /* The sun's lime: the kit rail and the runtime meter in it, the lit displays in the drawing of the kit, the kit's room and sheet in the house assistant, and nothing else. */
   --lime: #D3F36B;
   --lime-meter: #C6E95A;
   --lime-line: #B4D74C;
   --lime-ink: #3A4D22;
+  /* The house assistant's drawing: a room with something on in it, against the night. */
+  --lit: #E9F3CB;
   --success: #2F6B3F;
   --success-tint: #DDE8C8;
   /* A solar panel on the map. */
@@ -87,12 +89,14 @@
   --page-x: var(--space-4);
   --page-max: 1296px;
   --tap: 44px;
-  /* Motion: hover and presses, a step or a fold opening, a figure rolling, phone sheets, spinners. */
+  /* Motion: hover and presses, a step or a fold opening, a figure rolling, phone sheets, spinners, the voice waves. */
   --dur-fast: 160ms;
   --dur-base: 240ms;
   --dur-roll: 320ms;
   --dur-sheet: 240ms;
   --dur-spin: 900ms;
+  /* The kit landing in the drawn house. */
+  --dur-land: 600ms;
   /* The cross a search field clears itself with, as a mask. */
   --icon-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

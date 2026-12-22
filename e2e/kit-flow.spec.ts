@@ -226,6 +226,7 @@ for (const viewport of [WIDE, { width: 1100, height: 800 }]) {
     await page.goto('/')
     await pickRoom(page, 'Kitchen')
     const add = page.locator('.card', { hasText: 'Chest freezer' }).getByRole('button', { name: 'Add Chest freezer' })
+    await add.scrollIntoViewIfNeeded()
     const box = await add.boundingBox()
     if (!box) throw new Error('the Chest freezer card has no Add button on screen')
     const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]

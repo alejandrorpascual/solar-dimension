@@ -56,6 +56,18 @@ Abuse limits, so nobody can burn the OpenAI budget:
 
 For development, `QUOTES_STORAGE=local` keeps files in `.data/quotes/`, and `QUOTES_MODEL_STUB=1` answers from the sample quotes in `src/lib/quote-fixtures.ts`. The file name picks the sample, as in `solartec.pdf`. Each read takes `QUOTES_STUB_DELAY_MS` (1.5 s unless set; 0.2 s in the end-to-end run, whose pages ask about reads every 0.4 s through `QUOTES_POLL_MS`), and a file with `slow` in its name, as in `voltia-slow.pdf`, takes 3 s whatever that says: a test that has to act while a quote is still being read uploads one of those. The stub never runs on Vercel.
 
+## House assistant
+
+`/?house=ask` (from step 1) and `/?house=kit` (from the kit) open a drawn house over the kit builder. A person says or types what stays on in a power cut, or sends a photo of a meter or label, or a usage table such as a Home Assistant export. Each message is one call to an OpenAI model that only reports what it heard, as a fixed structure (`src/lib/house/turn.ts`). Plain code applies that to the open project, asks for what is missing and sizes the kit, so the model never picks a figure or a part. Buttons cost no call. Figures read from a photo or table wait for the person's yes.
+
+| var | purpose |
+|---|---|
+| `OPENAI_API_KEY` | the same key as for quotes |
+| `HOUSE_MODEL` | model; default `gpt-6-luna` |
+| `HOUSE_DAILY_TURNS` | messages admitted per UTC day across every account; default `500`; set `0` to pause the assistant. Anything but a whole number falls back to the default |
+
+It takes the same verified accounts as quotes. Each account gets 60 messages per UTC day, counted in `house_usage`; the day's total is in `house_daily_usage`. Messages, photos and tables are not stored. Speech is turned into text by the browser. `QUOTES_MODEL_STUB=1` answers from `src/server/house/stub-model.ts`, which knows a few words.
+
 ## Languages
 
 The UI, appliance names and notes, and the engine warnings are available in English (default) and Latin American Spanish. The language is stored in the `lang` cookie: it is detected from the browser's `Accept-Language` header on the first visit and can be changed from the switch in the header. Numbers follow the active locale (`1,100 W`, `3.7 kWh` in both).

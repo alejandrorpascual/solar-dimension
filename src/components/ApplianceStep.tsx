@@ -1,3 +1,4 @@
+import { Mic } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useCatalog } from '../hooks/useCatalog'
 import { useHeightProperty } from '../hooks/useHeightProperty'
@@ -43,10 +44,10 @@ const acSizeTitle = (t: Dictionary, tons: number) => tr(t, tons === 1 ? 'acSizeO
 
 const NO_IDS: ReadonlySet<string> = new Set()
 
-interface Props { store: Store; commit: (s: Store) => void; onAnnounce: (message: string) => void }
+interface Props { store: Store; commit: (s: Store) => void; onAnnounce: (message: string) => void; onHouse: () => void }
 
 /** Step 1: the list, the rooms to add from, a search over all of them, and a form for what none of them has. */
-export function ApplianceStep({ store, commit, onAnnounce }: Props) {
+export function ApplianceStep({ store, commit, onAnnounce, onHouse }: Props) {
   const { t, locale } = useLocale()
   const appliances = useCatalog()
   const project = currentProject(store)
@@ -134,6 +135,14 @@ export function ApplianceStep({ store, commit, onAnnounce }: Props) {
 
   return (
     <div className="appliances">
+      <div className="hentry">
+        <span className="hentry__icon" aria-hidden="true"><Mic size={22} /></span>
+        <p className="hentry__text"><strong>{t.house.entryTitle}</strong> {t.house.entryText}</p>
+        <button type="button" className="btn btn--primary" onClick={onHouse}>
+          <span className="hentry__long">{t.house.entryButton}</span>
+          <span className="hentry__short"><Mic size={18} aria-hidden="true" />{t.house.entryShort}</span>
+        </button>
+      </div>
       <UnreadCustomNote store={store} commit={commit} />
       <HomeReadingFold store={store} onUse={(next, name) => { pickRoom('list'); replaceList(next); onAnnounce(tr(t, 'measureUsed', { name })) }} />
       <ListNote store={store} onReplace={replaceList} onUndo={undoSwap} />

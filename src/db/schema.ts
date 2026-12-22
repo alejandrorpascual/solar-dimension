@@ -211,6 +211,23 @@ export const quoteDailyUsage = pgTable('quote_daily_usage', {
   reads: integer('reads').notNull().default(0),
 })
 
+/** Messages an account sent the house assistant in a UTC day, against HOUSE_LIMITS.perDay. Only the count: never what was said. */
+export const houseUsage = pgTable(
+  'house_usage',
+  {
+    userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+    day: date('day', { mode: 'string' }).notNull(),
+    turns: integer('turns').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day] })],
+)
+
+/** The same across every account, against HOUSE_DAILY_TURNS: the owner's kill switch on spend. */
+export const houseDailyUsage = pgTable('house_daily_usage', {
+  day: date('day', { mode: 'string' }).primaryKey(),
+  turns: integer('turns').notNull().default(0),
+})
+
 /**
  * Files of deleted quotes still waiting to leave storage. A row is added in the same transaction that deletes the
  * quote (or its project) and cleared once the file is gone; the sweep retries what's left. No foreign key: a row must
