@@ -26,13 +26,18 @@ async function signInOrUp(page: Page, email: string, password: string) {
   await expect(page.getByRole('button', { name: `Signed in as ${email}` })).toBeVisible()
 }
 
-/** Signs in as the run's admin, verified: sign-up never verifies, and the admin check requires it. */
+// These tests share one admin account in this worker. A retry starts a new worker and verifies it again.
+let adminVerified = false
+
+/** Every test signs in through the form. Only the first needs to verify the account and refresh its session. */
 async function signInAsAdmin(page: Page) {
   await signInOrUp(page, ADMIN.email, ADMIN.password)
+  if (adminVerified) return
   await markEmailVerified(ADMIN.email)
   // The session cookie caches the user for 5 minutes; a fresh sign-in picks up email_verified.
   await page.context().clearCookies()
   await signInOrUp(page, ADMIN.email, ADMIN.password)
+  adminVerified = true
 }
 
 for (const path of ['/admin/appliances', '/admin/quotes', '/admin/products']) {
