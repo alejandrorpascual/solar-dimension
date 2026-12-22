@@ -68,10 +68,11 @@ for (const { width, hasRooms } of [{ width: 768, hasRooms: true }, { width: 1024
     await page.goto('/')
     const [note, clear] = [(await page.getByText(EXAMPLE_NOTE).boundingBox())!, (await page.getByRole('button', { name: 'Clear all' }).boundingBox())!]
     expect(note.y).toBeGreaterThanOrEqual(clear.y)
-    expect((await page.locator('.listnote').boundingBox())!.height).toBe(clear.height)
+    // Close to, not equal: a browser can report the same height as 44 and as 44.00003.
+    expect((await page.locator('.listnote').boundingBox())!.height).toBeCloseTo(clear.height, 1)
     const search = (await page.getByRole('searchbox').first().boundingBox())!
     const room = page.locator('.rooms .room').first()
-    if (hasRooms) expect((await room.boundingBox())!.y).toBe(search.y)
+    if (hasRooms) expect((await room.boundingBox())!.y).toBeCloseTo(search.y, 1)
     else await expect(room).toBeHidden()
   })
 }
