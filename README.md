@@ -62,11 +62,13 @@ For development, `QUOTES_STORAGE=local` keeps files in `.data/quotes/`, and `QUO
 
 | var | purpose |
 |---|---|
-| `OPENAI_API_KEY` | the same key as for quotes |
+| `HOUSE_OPENAI_API_KEY` | a key for the assistant alone, so abuse of it cannot spend what quotes need; unset, it shares `OPENAI_API_KEY` |
+| `RESEND_API_KEY` | emails `ADMIN_EMAILS` when 80% of the day's messages are used; unset, that is only logged |
+| `ALERT_FROM` | the alert's sender; the default, `onboarding@resend.dev`, only reaches the Resend account's own address |
 | `HOUSE_MODEL` | model; default `gpt-6-luna` |
 | `HOUSE_DAILY_TURNS` | messages admitted per UTC day across every account; default `500`; set `0` to pause the assistant. Anything but a whole number falls back to the default |
 
-It takes the same verified accounts as quotes. Each account gets 60 messages per UTC day, counted in `house_usage`; the day's total is in `house_daily_usage`. Messages, photos and tables are not stored. Speech is turned into text by the browser. `QUOTES_MODEL_STUB=1` answers from `src/server/house/stub-model.ts`, which knows a few words.
+It takes the same verified accounts as quotes. Each account gets 6 messages a minute and 60 per UTC day (15 while the account is under a day old), counted in `house_usage`; the day's total is in `house_daily_usage`. Messages, photos and tables are not stored. Speech is turned into text by the browser. `QUOTES_MODEL_STUB=1` answers from `src/server/house/stub-model.ts`, which knows a few words.
 
 ## Languages
 

@@ -48,6 +48,6 @@ test('quote_usage counts every upload per user and UTC month, and is never decre
 })
 
 test('the house assistant keeps counts only, never what was said', () => {
-  expect(Object.keys(getTableColumns(houseUsage)).sort()).toEqual(['day', 'turns', 'userId'])
+  expect(Object.keys(getTableColumns(houseUsage)).sort()).toEqual(['day', 'minuteStart', 'minuteTurns', 'turns', 'userId'])
   expect(Object.keys(getTableColumns(houseDailyUsage)).sort()).toEqual(['day', 'turns'])
 })

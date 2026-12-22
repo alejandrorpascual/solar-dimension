@@ -82,6 +82,7 @@ export const houseEn = {
   noteVolts: 'You did not say the volts, so we took {volts} V. If your home has another voltage, tell us: it changes the kit.',
   noteNothing: 'We did not catch anything for the house in that. Try naming what stays on and for how long.',
   noteYourLimit: 'You have sent all your messages for today. Your list still works by hand.',
+  noteTooFast: 'That is a lot of messages at once. Your words are still here: send them again in a minute.',
   noteDailyLimit: 'The assistant is resting for today. Your list still works by hand.',
   noteFile: 'We could not read that file. Send a photo (JPG, PNG or WebP) or a CSV table.',
   noteTable: 'That table is empty or too long to read. Send a shorter one, or a photo of it.',

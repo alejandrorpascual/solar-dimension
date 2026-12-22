@@ -98,8 +98,10 @@ export function openAiHouse(apiKey: string, model: string): HouseModel {
 export function houseModel(env: Record<string, string | undefined> = process.env): HouseModel {
   // The stub can never run on Vercel, even if the variable leaks into a deployment.
   if (env.QUOTES_MODEL_STUB === '1' && !env.VERCEL) return stubHouse
-  if (!env.OPENAI_API_KEY) throw new Error('OPENAI_API_KEY is not set.')
-  return openAiHouse(env.OPENAI_API_KEY, env.HOUSE_MODEL || DEFAULT_MODEL)
+  // A key of its own keeps the assistant's spending apart from the quotes'; without one they share.
+  const apiKey = env.HOUSE_OPENAI_API_KEY || env.OPENAI_API_KEY
+  if (!apiKey) throw new Error('Neither HOUSE_OPENAI_API_KEY nor OPENAI_API_KEY is set.')
+  return openAiHouse(apiKey, env.HOUSE_MODEL || DEFAULT_MODEL)
 }
 
 /** Development and E2E only: knows a handful of words, enough to walk every screen. */

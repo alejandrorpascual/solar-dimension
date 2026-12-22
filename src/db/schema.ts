@@ -218,6 +218,9 @@ export const houseUsage = pgTable(
     userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
     day: date('day', { mode: 'string' }).notNull(),
     turns: integer('turns').notNull().default(0),
+    /** The minute being counted for the speed limit, and the messages in it. */
+    minuteStart: timestamp('minute_start', { withTimezone: true }),
+    minuteTurns: integer('minute_turns').notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.userId, t.day] })],
 )

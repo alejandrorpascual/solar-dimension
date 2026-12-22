@@ -84,6 +84,7 @@ export const houseEs: Record<HouseKey, string> = {
   noteVolts: 'No dijiste los voltios, así que tomamos {volts} V. Si tu casa tiene otro voltaje, dínoslo: cambia el kit.',
   noteNothing: 'No entendimos nada para la casa. Prueba a nombrar qué sigue encendido y por cuánto tiempo.',
   noteYourLimit: 'Ya enviaste todos tus mensajes de hoy. Tu lista sigue funcionando a mano.',
+  noteTooFast: 'Son muchos mensajes seguidos. Lo que dijiste sigue aquí: envíalo de nuevo en un minuto.',
   noteDailyLimit: 'El asistente descansa por hoy. Tu lista sigue funcionando a mano.',
   noteFile: 'No pudimos leer ese archivo. Envía una foto (JPG, PNG o WebP) o una tabla CSV.',
   noteTable: 'Esa tabla está vacía o es muy larga. Envía una más corta, o una foto.',

@@ -41,4 +41,8 @@ describe('which model answers', () => {
     expect(heard).toMatchObject({ appliances: [{ id: 'fridge', qty: 1 }], lightBulbs: 10, hours: 8, airConditioners: [{ tons: 1, compressor: null, qty: 1 }] })
     expect(() => houseModel({ QUOTES_MODEL_STUB: '1', VERCEL: '1' })).toThrow('OPENAI_API_KEY')
   })
+  test('a key for the assistant alone is enough, and so is the one it can share with quotes', () => {
+    expect(() => houseModel({ HOUSE_OPENAI_API_KEY: 'a' })).not.toThrow()
+    expect(() => houseModel({ OPENAI_API_KEY: 'b' })).not.toThrow()
+  })
 })

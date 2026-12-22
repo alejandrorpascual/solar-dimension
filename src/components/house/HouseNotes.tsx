@@ -5,7 +5,7 @@ import type { HouseNote } from '../../lib/house/flow'
 import { acSizeText } from '../../lib/house/heard-lines'
 
 const PLAIN: Record<Exclude<HouseNote['kind'], 'unsized' | 'said' | 'capped' | 'volts' | 'unverified'>, HouseKey> = {
-  nothing: 'noteNothing', table: 'noteTable', your_limit: 'noteYourLimit', daily_limit: 'noteDailyLimit', file: 'noteFile', busy: 'noteBusy',
+  nothing: 'noteNothing', table: 'noteTable', your_limit: 'noteYourLimit', too_fast: 'noteTooFast', daily_limit: 'noteDailyLimit', file: 'noteFile', busy: 'noteBusy',
   mic_blocked: 'noteMicBlocked', mic_failed: 'noteMicFailed',
 }
 

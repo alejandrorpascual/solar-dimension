@@ -56,7 +56,7 @@ export const saysSomething = (t: HouseTurn): boolean =>
 export const HOUSE_QUESTIONS = ['acSize', 'acType', 'hours', 'solar'] as const
 export type HouseQuestion = (typeof HOUSE_QUESTIONS)[number]
 
-export const HOUSE_LIMITS = { textMax: 2000, tableMax: 8000, perDay: 60 } as const
+export const HOUSE_LIMITS = { textMax: 2000, tableMax: 8000, perDay: 60, perFirstDay: 15, perMinute: 6 } as const
 const STATE_ITEMS_MAX = 200
 const NAME_MAX = 80
 
@@ -71,5 +71,5 @@ export const HouseStateSchema = z.object({
 })
 export type HouseState = z.infer<typeof HouseStateSchema>
 
-export type HouseRefusal = 'unverified' | 'your_limit' | 'daily_limit' | 'file' | 'busy'
+export type HouseRefusal = 'unverified' | 'your_limit' | 'too_fast' | 'daily_limit' | 'file' | 'busy'
 export type HouseReply = { ok: true; turn: HouseTurn } | { ok: false; reason: HouseRefusal }
