@@ -108,14 +108,15 @@ const sharesRow = (a: Box, b: Box) => a.y < b.y + b.height && b.y < a.y + a.heig
 const right = (box: Box) => box.x + box.width
 const isInside = (inner: Box, outer: Box) => inner.x >= outer.x - SUBPIXEL && right(inner) <= right(outer) + SUBPIXEL
 
-async function neighbourBoxes(page: Page): Promise<Record<string, Box>> {
+async function neighbourBoxes(page: Page): Promise<[string, Box][]> {
   const header = page.locator('header')
-  return {
-    brand: await boxOf(header.getByText('Solar Dimension', { exact: true })),
-    language: await boxOf(header.getByRole('button', { name: /^(Language|Idioma): / })),
-    account: await boxOf(header.getByRole('link', { name: /^(Sign in|Iniciar sesión)$/ })),
-    project: await boxOf(header.getByRole('button', { name: /(Projects|Proyectos) · \d+$/ })),
+  const neighbours = {
+    brand: header.getByText('Solar Dimension', { exact: true }),
+    language: header.getByRole('button', { name: /^(Language|Idioma): / }),
+    account: header.getByRole('link', { name: /^(Sign in|Iniciar sesión)$/ }),
+    project: header.getByRole('button', { name: /(Projects|Proyectos) · \d+$/ }),
   }
+  return Promise.all(Object.entries(neighbours).map(async ([name, target]) => [name, await boxOf(target)]))
 }
 
 /**
@@ -124,18 +125,25 @@ async function neighbourBoxes(page: Page): Promise<Record<string, Box>> {
  * not scroll sideways.
  */
 async function expectHeaderFits(page: Page, language: Language, where: string): Promise<void> {
-  const stepper = await boxOf(page.getByRole('navigation', { name: STEPPER_NAME[language] }))
-  const steps = await Promise.all(stepButtons(page, language).map(boxOf))
-  for (const [name, box] of Object.entries(await neighbourBoxes(page))) {
-    expect([stepper, ...steps].some((part) => intersects(part, box)), `${where}: the stepper overlaps the ${name}`).toBe(false)
-  }
-  const neighbours = Object.entries(await neighbourBoxes(page))
+  // Measure each element once per width. Report all collisions together so a sweep doesn't trace thousands of expects.
+  const [stepper, steps, neighbours, overflow] = await Promise.all([
+    boxOf(page.getByRole('navigation', { name: STEPPER_NAME[language] })),
+    Promise.all(stepButtons(page, language).map(boxOf)),
+    neighbourBoxes(page),
+    page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+  ])
+  const problems: string[] = []
   for (const [i, [name, box]] of neighbours.entries()) {
-    for (const [other, otherBox] of neighbours.slice(i + 1)) expect(intersects(box, otherBox), `${where}: the ${name} overlaps the ${other}`).toBe(false)
+    if ([stepper, ...steps].some((part) => intersects(part, box))) problems.push(`the stepper overlaps the ${name}`)
+    for (const [other, otherBox] of neighbours.slice(i + 1)) {
+      if (intersects(box, otherBox)) problems.push(`the ${name} overlaps the ${other}`)
+    }
   }
-  for (const [i, step] of steps.entries()) expect(isInside(step, stepper), `${where}: step ${i + 1} sticks out of the stepper`).toBe(true)
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-  expect(overflow, `${where}: the page scrolls sideways`).toBeLessThanOrEqual(0)
+  for (const [i, step] of steps.entries()) {
+    if (!isInside(step, stepper)) problems.push(`step ${i + 1} sticks out of the stepper`)
+  }
+  if (overflow > 0) problems.push(`the page scrolls sideways by ${overflow}px`)
+  expect(problems, where).toEqual([])
 }
 
 test('an empty project locks steps 2 to 4 until an appliance is added', async ({ page }) => {

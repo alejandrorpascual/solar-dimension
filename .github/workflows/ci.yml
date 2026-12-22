@@ -101,8 +101,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: package.json
-      # Both projects use Chromium's headless shell. The full headed browser is a separate download.
-      - run: npx playwright install --with-deps --only-shell chromium
+      # The Ubuntu runner has Chrome's system libraries. Install the pinned headless shell without running
+      # apt on every shard (the font packages it added aren't the app's web fonts).
+      - run: npx playwright install --only-shell chromium
       # Signs the sessions of this run's test servers and nothing else: made here, never a stored secret, so a leak
       # of the workflow's secrets cannot mint a session anywhere.
       - name: Make a throwaway auth secret
@@ -114,6 +115,9 @@ jobs:
         env:
           CI: 'true'
           E2E_PREBUILT: '1'
+          # Playwright splits contiguous groups. Give the quote and download groups fewer cases than the
+          # faster kit groups, based on run 51185326085. These are relative sizes, one per shard.
+          PWTEST_SHARD_WEIGHTS: '4:3:4:7:5:2:2:3:4:6:4'
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
       # Also when the run passed: a test that needed its retry leaves the trace of the attempt that failed.
       - uses: actions/upload-artifact@v4

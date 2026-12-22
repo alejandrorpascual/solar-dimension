@@ -50,6 +50,9 @@ test('the matrix runs every Playwright shard once and keeps each shard’s resul
   const e2e = workflow.split('\n  e2e:\n')[1].split('\n  verify:\n')[0]
   const shards = /shard: \[([\d, ]+)\]/.exec(e2e)![1].split(',').map(Number)
   expect(shards).toEqual(Array.from({ length: shards.length }, (_, i) => i + 1))
+  const weights = /PWTEST_SHARD_WEIGHTS: '([\d:]+)'/.exec(e2e)![1].split(':').map(Number)
+  expect(weights).toHaveLength(shards.length)
+  expect(weights.every((weight) => weight > 0)).toBe(true)
   expect(e2e).toContain('needs: prepare')
   expect(e2e).toContain('fail-fast: false')
   expect(e2e).toContain('npm run e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}')
