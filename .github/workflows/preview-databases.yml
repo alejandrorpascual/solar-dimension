@@ -1,9 +1,11 @@
 name: Preview databases
 # Neon counts every preview's database against the project's limit, and at the limit Vercel cannot deploy new previews.
 on:
-  pull_request:
+  # `_target` runs the default branch's workflow, not the pull request's: the Neon key can change production, so no
+  # unreviewed code may run with it. Nothing here runs until it is on the default branch.
+  pull_request_target:
     types: [closed]
-  # Catches what a cancelled or failed run left. GitHub runs schedules from the default branch only.
+  # Catches what a cancelled or failed run left.
   schedule:
     - cron: '30 6 * * *'
   workflow_dispatch:
@@ -14,12 +16,18 @@ concurrency:
   group: preview-databases
 jobs:
   remove:
-    # A fork's pull request gets no secrets, and no preview database either.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    # A fork's pull request has no preview database.
+    if: github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    # Holds NEON_API_KEY, and admits only the default branch.
+    environment: preview-databases
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Never the pull request's code.
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: package.json
