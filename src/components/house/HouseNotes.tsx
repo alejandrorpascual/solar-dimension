@@ -6,7 +6,7 @@ import { acSizeText } from '../../lib/house/heard-lines'
 
 const PLAIN: Record<Exclude<HouseNote['kind'], 'unsized' | 'said' | 'capped' | 'volts' | 'unverified'>, HouseKey> = {
   nothing: 'noteNothing', table: 'noteTable', your_limit: 'noteYourLimit', too_fast: 'noteTooFast', daily_limit: 'noteDailyLimit', file: 'noteFile', busy: 'noteBusy',
-  mic_blocked: 'noteMicBlocked', mic_failed: 'noteMicFailed',
+  mic_blocked: 'noteMicBlocked', mic_failed: 'noteMicFailed', mic_paused: 'noteMicPaused', mic_full: 'noteMicFull',
 }
 
 function noteText(note: HouseNote, t: Dictionary, locale: Locale): string {

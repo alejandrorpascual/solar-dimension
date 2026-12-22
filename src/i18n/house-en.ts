@@ -89,6 +89,8 @@ export const houseEn = {
   noteBusy: 'That did not go through. Your words are still here: try again.',
   noteMicBlocked: 'The microphone is off for this page. Turn it on in your browser, or type instead.',
   noteMicFailed: 'We could not hear you. Try again, or type instead.',
+  noteMicPaused: 'We stopped listening. What you said is still here: keep talking, or send it.',
+  noteMicFull: 'That is as much as one message can hold. Send it, then go on.',
   signInTitle: 'Sign in to talk to your house',
   signInText: 'You can build the same kit by hand without an account.',
   signIn: 'Sign in',

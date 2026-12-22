@@ -10,7 +10,7 @@ export const parseEntry = (v: unknown): HouseEntry | undefined => HOUSE_ENTRIES.
 export type HouseNote =
   | { kind: 'unsized'; names: string[] } | { kind: 'said'; text: string } | { kind: 'nothing' } | { kind: 'table' }
   | { kind: 'capped'; tons: number } | { kind: 'volts'; volts: number }
-  | { kind: HouseRefusal } | { kind: 'mic_blocked' } | { kind: 'mic_failed' }
+  | { kind: HouseRefusal } | { kind: 'mic_blocked' } | { kind: 'mic_failed' } | { kind: 'mic_paused' } | { kind: 'mic_full' }
 
 /** What the sheet shows. A message on its way is not a phase: the sheet stays where it was, so a failure returns to it. */
 export type HousePhase =

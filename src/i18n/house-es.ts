@@ -91,6 +91,8 @@ export const houseEs: Record<HouseKey, string> = {
   noteBusy: 'No se pudo enviar. Lo que dijiste sigue aquí: inténtalo de nuevo.',
   noteMicBlocked: 'El micrófono está apagado para esta página. Actívalo en tu navegador, o escribe.',
   noteMicFailed: 'No pudimos oírte. Inténtalo de nuevo, o escribe.',
+  noteMicPaused: 'Dejamos de escuchar. Lo que dijiste sigue aquí: sigue hablando, o envíalo.',
+  noteMicFull: 'Es todo lo que cabe en un mensaje. Envíalo y luego sigue.',
   signInTitle: 'Inicia sesión para hablar con tu casa',
   signInText: 'Puedes armar el mismo kit a mano sin una cuenta.',
   signIn: 'Iniciar sesión',

@@ -137,6 +137,7 @@ export function useHouse(store: Store, commit: (s: Store) => void, entry: HouseE
     showKit: () => setFlow({ ...flow, phase: { name: 'kit' }, hasSeenKit: true }),
     edit: (next: Project) => write(next, settleEdit(flow, next)),
     note: (note: HouseNote) => setFlow({ ...latest.current.flow, notes: [note] }),
+    clearNotes: () => { if (flow.notes.length > 0) setFlow({ ...flow, notes: [] }) },
   }
 }
 export type House = ReturnType<typeof useHouse>

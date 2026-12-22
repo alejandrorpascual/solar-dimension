@@ -22,6 +22,9 @@ async function fakeMicrophone(page: Page): Promise<void> {
 const hear = (page: Page, ...pieces: string[]) =>
   page.evaluate((said) => (window as unknown as { __mic: { say: (...p: string[]) => void } }).__mic.say(...said), pieces)
 
+/** The browser ends the session by itself, as phones do after a pause. */
+const cutOff = (page: Page) => page.evaluate(() => (window as unknown as { __mic: { onend: (() => void) | null } }).__mic.onend?.())
+
 /** With no microphone in the browser the field is there from the start. */
 async function noMicrophone(page: Page): Promise<void> {
   await page.addInitScript(() => { Object.assign(window, { SpeechRecognition: undefined, webkitSpeechRecognition: undefined }) })
@@ -166,4 +169,27 @@ test('opens on the microphone, on a load and on a press, with no text field show
     await expect(page.getByRole('button', { name: 'Talk', exact: true })).toBeVisible({ timeout: 1000 })
   }).toPass()
   expect(await sawField()).toBe(false)
+})
+
+test('a browser that stops listening by itself is started again, and when it gives up the app says so', PHONE, async ({ page }) => {
+  await fakeMicrophone(page)
+  await signUp(page)
+  await page.goto('/?house=ask')
+  await page.getByRole('button', { name: 'Talk', exact: true }).click()
+  await hear(page, 'the fridge')
+  await cutOff(page)
+  await hear(page, 'and the TV')
+  await expect(page.getByText('the fridge and the TV')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Keep talking' })).toHaveCount(0)
+
+  // The session that heard something, then three that hear nothing.
+  for (let i = 0; i < 4; i++) await cutOff(page)
+  await expect(page.getByText('We stopped listening.', { exact: false })).toBeVisible()
+  await expect(page.getByText('the fridge and the TV')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Keep talking' }).click()
+  await expect(page.getByText('We stopped listening.', { exact: false })).toHaveCount(0)
+  await hear(page, 'and ' + 'ten lights '.repeat(500))
+  await expect(page.getByText('That is as much as one message can hold.', { exact: false })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Keep talking' })).toBeVisible()
 })

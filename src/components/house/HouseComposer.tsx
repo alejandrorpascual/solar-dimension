@@ -15,12 +15,22 @@ export function useHouseDraft(house: House) {
   const [isTyping, setTyping] = useState(false)
   // What was there before the microphone opened: what is heard goes after it.
   const before = useRef('')
-  const speech = useSpeech({ locale, onText: (heard) => setText(joinSpeech([before.current, heard]).slice(0, HOUSE_LIMITS.textMax)), onFail: (kind) => house.note({ kind }) })
+  const speech = useSpeech({
+    locale, onFail: (kind) => house.note({ kind }),
+    onText: (heard) => {
+      const all = joinSpeech([before.current, heard])
+      setText(all.slice(0, HOUSE_LIMITS.textMax))
+      if (all.length <= HOUSE_LIMITS.textMax) return
+      speech.stop()
+      house.note({ kind: 'mic_full' })
+    },
+  })
   // The words last sent, for when what was read from the file sent with them is turned down.
   const sent = useRef('')
   const listen = () => {
     before.current = text
     setTyping(false)
+    house.clearNotes()
     speech.start()
   }
   const send = async (file: File | null = null) => {
