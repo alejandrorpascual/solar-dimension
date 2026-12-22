@@ -11,6 +11,7 @@ export const houseEn = {
   askMoreTitle: 'What should change?',
   askExample: '“The fridge, 10 lights, the TV, the Wi-Fi and the bedroom AC, for 10 hours.”',
   listening: 'Listening…',
+  stopListening: 'Stop listening',
   backToKit: 'Back to the kit',
   thinking: 'Working it out…',
   talk: 'Talk',

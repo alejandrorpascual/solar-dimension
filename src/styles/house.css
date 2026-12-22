@@ -113,6 +113,12 @@
 .hbar__field { flex: 1 1 0; min-width: 0; field-sizing: content; min-height: var(--tap); max-height: 132px; padding: 10px var(--space-1); border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--text-input); line-height: 1.5; resize: none; }
 .hbar__field:focus { outline: none; }
 .hbar__field::placeholder { color: var(--muted); opacity: 1; }
+/* In the bar the whole bar changes too, so it reads as listening with motion turned off. */
+.hbar--on { border-color: var(--ink); background: var(--lime); }
+.hbar--on .hbar__b:not(.hbar__b--go):hover { background: var(--lime-meter); }
+.hbar--on .hbar__field::placeholder { color: var(--ink); }
+.hbar .hwaves { gap: 3px; transform: scaleY(0.6); }
+.hbar .hwaves > span { width: 4px; background: var(--ink); }
 .hgate { display: flex; flex-direction: column; gap: var(--space-2); }
 .hgate__title { font-weight: 600; }
 

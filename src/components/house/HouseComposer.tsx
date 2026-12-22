@@ -73,8 +73,9 @@ export function AttachButton({ draft, isBusy, className, label }: { draft: House
   )
 }
 
-function Waves() {
-  return <span className="hwaves" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <span key={i} />)}</span>
+/** Moves for as long as the microphone is on, whether or not anything is being said. */
+function Waves({ bars = 10 }: { bars?: number }) {
+  return <span className="hwaves" aria-hidden="true">{Array.from({ length: bars }, (_, i) => <span key={i} />)}</span>
 }
 
 /** The first screen's controls: one big microphone, which sends once there is something to send. */
@@ -96,16 +97,22 @@ export function TalkControls({ draft, isBusy }: { draft: HouseDraft; isBusy: boo
   )
 }
 
-/** A field to type in, with the photo and the microphone beside it. */
+const BAR_WAVES = 4
+
+/** A field to type in, with the photo and the microphone beside it. While it listens, waves that stop it stand in for the photo. */
 export function TypeBar({ draft, isBusy, hasFocus = false }: { draft: HouseDraft; isBusy: boolean; hasFocus?: boolean }) {
   const { t } = useLocale()
   const field = useRef<HTMLTextAreaElement>(null)
+  const go = useRef<HTMLButtonElement>(null)
   useEffect(() => { if (hasFocus) field.current?.focus() }, [hasFocus])
   const canSend = draft.text.trim() !== '' || draft.isListening
   const isMic = !canSend && draft.canListen
   return (
-    <div className="hbar">
-      <AttachButton draft={draft} isBusy={isBusy} className="hbar__b" />
+    <div className={`hbar${draft.isListening ? ' hbar--on' : ''}`}>
+      <span className="visually-hidden" role="status">{draft.isListening ? t.house.listening : ''}</span>
+      {draft.isListening
+        ? <button type="button" className="hbar__b" aria-label={t.house.stopListening} onClick={() => { draft.stop(); go.current?.focus() }}><Waves bars={BAR_WAVES} /></button>
+        : <AttachButton draft={draft} isBusy={isBusy} className="hbar__b" />}
       <textarea
         ref={field} className="hbar__field" rows={1} aria-label={t.house.typeLabel} placeholder={draft.isListening ? t.house.listening : t.house.orSay}
         maxLength={HOUSE_LIMITS.textMax} value={draft.text}
@@ -118,7 +125,7 @@ export function TypeBar({ draft, isBusy, hasFocus = false }: { draft: HouseDraft
         }}
       />
       <button
-        type="button" className="hbar__b hbar__b--go" aria-label={isMic ? t.house.talk : t.house.send} disabled={isBusy || (!isMic && !canSend)}
+        ref={go} type="button" className="hbar__b hbar__b--go" aria-label={isMic ? t.house.talk : t.house.send} disabled={isBusy || (!isMic && !canSend)}
         onClick={() => (isMic ? draft.listen() : void draft.send())}
       >
         {isMic ? <Mic size={22} aria-hidden="true" /> : <ArrowUp size={22} aria-hidden="true" />}

@@ -13,6 +13,7 @@ export const houseEs: Record<HouseKey, string> = {
   askMoreTitle: '¿Qué cambiamos?',
   askExample: '«La nevera, 10 luces, la tele, el wifi y el aire del cuarto, por 10 horas.»',
   listening: 'Escuchando…',
+  stopListening: 'Dejar de escuchar',
   backToKit: 'Volver al kit',
   thinking: 'Calculando…',
   talk: 'Hablar',

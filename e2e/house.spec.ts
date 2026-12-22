@@ -227,3 +227,27 @@ test('a browser that stops listening by itself is started again, and when it giv
   await expect(page.getByText('That is as much as one message can hold.', { exact: false })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Keep talking' })).toBeVisible()
 })
+
+test('answering a question by voice, the bar shows it is listening before and after words come, and can be stopped', PHONE, async ({ page }) => {
+  await fakeMicrophone(page)
+  await signUp(page)
+  await page.goto('/?house=ask')
+  await page.getByRole('button', { name: 'Talk', exact: true }).click()
+  await hear(page, 'the fridge')
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
+  await expect(heading(page, 'How long should it all stay on?')).toBeVisible()
+  const stop = page.getByRole('button', { name: 'Stop listening' })
+  await expect(stop).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Talk', exact: true }).click()
+  await expect(stop).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Listening…' })).toHaveCount(1)
+  await hear(page, 'about')
+  await expect(field(page)).toHaveValue('about')
+  await expect(stop).toBeVisible()
+
+  await stop.click()
+  await expect(stop).toHaveCount(0)
+  await expect(field(page)).toHaveValue('about')
+  await expect(page.getByRole('button', { name: 'Send', exact: true })).toBeFocused()
+})
