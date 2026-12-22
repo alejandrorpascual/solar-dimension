@@ -22,14 +22,14 @@ function controllerBatteryPart(r: SizingResult, t: Dictionary, locale: Locale): 
   }]
 }
 
-/** Panels, controller and its feed to the battery, PV cable, disconnect and mounting, tagged so the table can mark them; nothing for a battery-only kit. */
+/** Panels, controller and its feed to the battery, PV cable, disconnect and mounting, tagged so the table can mark them; nothing for a battery-only kit, or for an array only an engineer can design. */
 function solarParts(r: SizingResult, t: Dictionary, locale: Locale): Part[] {
-  if (!hasPanels(r)) return []
+  if (!hasPanels(r) || r.solar.isBeyondKit) return []
   const s = r.solar
   const strings = s.strings === 1 ? tr(t, 'stringsOne', { n: s.perString }) : tr(t, 'stringsMany', { strings: s.strings, n: s.perString })
   const panelW = `${SOLAR.PANEL_W} W`
   return [
-    { id: 'solarPanels', group: 'solar', name: t.parts.solarPanels, spec: tr(t, 'solarPanelsSpec', { w: panelW, size: SOLAR.PANEL_SIZE }), note: tr(t, 'solarPanelsNote', { strings, kw: fmtKw(s.arrayW, locale), m2: s.roofUsedM2 }), qty: String(s.panels) },
+    { id: 'solarPanels', group: 'solar', name: t.parts.solarPanels, spec: tr(t, 'solarPanelsSpec', { w: panelW, size: SOLAR.PANEL_SIZE }), note: tr(t, 'solarPanelsNote', { strings, kw: fmtKw(s.arrayW, locale), m2: fmtInt(s.roofUsedM2, locale) }), qty: String(s.panels) },
     { id: 'chargeController', group: 'solar', name: t.parts.chargeController, spec: tr(t, 'chargeControllerSpec', { amps: s.controllerA, voc: SOLAR.CONTROLLER_MAX_VOC, volts: r.volts }), note: tr(t, 'chargeControllerNote', { chargeA: fmtInt(s.chargeA, locale), stringVoc: s.stringVoc }), qty: String(s.controllers) },
     ...controllerBatteryPart(r, t, locale),
     { id: 'pvCable', group: 'solar', name: t.parts.pvCable, spec: tr(t, 'pvCableSpec', { mm2: SOLAR.PV_CABLE.mm2, awg: SOLAR.PV_CABLE.awg, length: s.pvRunM }), note: t.ui.pvCableNote, qty: String(s.pvCablePairs) },

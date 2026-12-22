@@ -10,7 +10,7 @@ import type {
   BatteryOption, BatteryPick, CableConditions, CustomLoadLike, SelectedItem, SimultaneousStarts, SizingInput, SizingResult, Warning,
 } from './sizing/types'
 import { buildWarnings, inverterNotes, parallelNotes } from './sizing/warnings'
-import { minSeries, sizeSolar, type SolarPick } from './solar'
+import { minSeries, sizeSolar, SOLAR, type SolarPick } from './solar'
 
 export type * from './sizing/types'
 
@@ -72,9 +72,10 @@ const toOption = (c: BankCandidate, ctx: RuntimeContext, autoId: string | undefi
   }
 }
 
-/** A roof too small for one string that charges says so; otherwise a roof short of a day's refill says that, unless every panel is tapped off. */
+/** A space too small for one string that charges says so, an array too big for a kit says that, and otherwise a space short of a day's refill, unless every panel is tapped off. */
 function solarWarnings(solar: SolarPick, volts: Voltage): Warning[] {
   if (solar.isTooShort) return [{ code: 'stringTooShort', params: { volts, count: minSeries(volts), fit: solar.fit } }]
+  if (solar.isBeyondKit) return [{ code: 'solarBeyondKit', params: { count: solar.panels, fit: SOLAR.KIT_MAX_PANELS, need: solar.need } }]
   return solar.isRoofLimited && solar.panels > 0 ? [{ code: 'roofLimited', params: { fit: solar.wiredFit, need: solar.need } }] : []
 }
 
@@ -145,7 +146,7 @@ export function compute(input: SizingInput, appliances: readonly CatalogItem[], 
     inverter,
     battery,
     solar,
-    controllerFeed: solar && solar.controllers > 0
+    controllerFeed: solar && solar.controllers > 0 && !solar.isBeyondKit
       ? sizeControllerFeed(solar.controllerA, solar.controllers, volts, cond, hardware.gauges, hardware.fuses)
       : null,
     cable: {

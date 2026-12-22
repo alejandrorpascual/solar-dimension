@@ -10,8 +10,8 @@ export const SOLAR = {
   HOT_VMP_DERATE: 0.84,
   PANEL_ISC: 14,
   PANEL_SIZE: '2.28 × 1.13 m',
-  /** Roof per panel including walkways and spacing. */
-  M2_PER_PANEL: 3,
+  /** Space per panel: on a roof with walkways, and on open land with the rows far enough apart not to shade each other. */
+  M2_PER_PANEL: { roof: 3, land: 6.5 } as const satisfies Record<SolarPlace, number>,
   /** Panel to battery: soiling, temperature, wiring and controller losses. */
   SYSTEM_EFF: 0.75,
   CLOUDY_SHARE: 0.4,
@@ -22,8 +22,10 @@ export const SOLAR = {
   DEFAULT_SUN_HOURS: 4.5,
   SUN_RANGE: [3, 6.5] as const,
   SUN_STEP: 0.5,
-  ROOF_RANGE: [5, 500] as const,
-  ROOF_STEP: 5,
+  /** The space for panels in m²: from a small roof to about 5,000 acres. */
+  SPACE_RANGE: [5, 20_000_000] as const,
+  /** The most panels the kit lists parts for. A bigger array is laid out and counted, and an engineer designs its parts. */
+  KIT_MAX_PANELS: 166,
   MAX_PER_STRING: 5,
   /** Strings one controller takes in parallel: two need no fuse of their own, and the kit lists none. */
   MAX_PARALLEL_STRINGS: 2,
@@ -39,11 +41,26 @@ export const SOLAR = {
   BREAKERS: [16, 20, 25, 32, 40, 63] as const,
 } as const
 
+export type SolarPlace = 'roof' | 'land'
+
+/** What sets the count when nobody typed or tapped one: refill the battery, carry a day's use, spend a budget or fill the space. */
+/** The most panels the largest space holds; a save with more would not read back. */
+export const MOST_PANELS = Math.floor(SOLAR.SPACE_RANGE[1] / Math.min(SOLAR.M2_PER_PANEL.roof, SOLAR.M2_PER_PANEL.land))
+
+export const SOLAR_AIMS = ['battery', 'day', 'budget', 'space'] as const
+export type SolarAim = (typeof SOLAR_AIMS)[number]
+
 export interface SolarChoice {
+  /** The space for panels in m², on a roof or on open land. The name is from when a roof was the only place. */
   roofM2: number
-  /** Tapped count; null means the recommended count. */
+  /** Tapped or typed count; null means the count `aim` gives. */
   panels: number | null
   sunHours: number
+  place?: SolarPlace
+  aim?: SolarAim
+  /** What there is to spend and what an installed watt costs, in one currency; null until typed. */
+  budget?: number | null
+  pricePerW?: number | null
 }
 
 export interface SolarInput {
@@ -58,6 +75,7 @@ export interface SolarInput {
 
 export interface SolarPick {
   roofM2: number
+  place: SolarPlace
   sunHours: number
   volts: Voltage
   fit: number
@@ -66,7 +84,13 @@ export interface SolarPick {
   /** Panels that refill the usable energy in one clear day, before the roof and the wiring round it. */
   need: number
   recommended: number
+  /** The count each aim gives on this space; null for a budget with no amount or price yet. */
+  aims: Record<SolarAim, number | null>
+  /** The aim the count follows, or null when the count was tapped or typed. */
+  aim: SolarAim | null
   panels: number
+  /** More panels than the kit lists parts for. */
+  isBeyondKit: boolean
   isRecommended: boolean
   isRoofLimited: boolean
   /** Panels were wanted but the roof cannot hold one string long enough to charge the bank, so there are none. */
@@ -109,9 +133,17 @@ const HOURS_PER_DAY = 24
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 const finite = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isFinite(v) ? v : fallback)
 
-/** How many panels a roof holds with walkways. */
-export function panelsFit(roofM2: number): number {
-  return Math.max(0, Math.floor(roofM2 / SOLAR.M2_PER_PANEL))
+/** How many panels a space holds: with walkways on a roof, in spaced rows on land. */
+export function panelsFit(m2: number, place: SolarPlace = 'roof'): number {
+  return Math.max(0, Math.floor(m2 / SOLAR.M2_PER_PANEL[place]))
+}
+
+const MAX_PANELS = panelsFit(SOLAR.SPACE_RANGE[1])
+
+/** The panels a budget buys at a price per installed watt; null until both are known. */
+function panelsForBudget(budget: number | null | undefined, pricePerW: number | null | undefined): number | null {
+  if (!budget || !pricePerW || budget < 0 || pricePerW < 0) return null
+  return Math.min(MAX_PANELS, Math.floor(budget / (pricePerW * SOLAR.PANEL_W)))
 }
 
 /** Watt-hours one panel puts into the bank on a clear day. */
@@ -174,7 +206,7 @@ function nearestWirable(n: number, fit: number, volts: Voltage): number {
 
 /** The first count past `n` that wires, going up (`dir` 1) or down (-1); zero when none does. Taps ask for it, so adding always adds and removing always removes. */
 export function nextWirable(n: number, dir: 1 | -1, volts: Voltage): number {
-  for (let count = n + dir; count > 0 && count <= panelsFit(SOLAR.ROOF_RANGE[1]); count += dir) if (stringLayout(count, volts)) return count
+  for (let count = n + dir; count > 0 && count <= MAX_PANELS; count += dir) if (stringLayout(count, volts)) return count
   return 0
 }
 
@@ -204,35 +236,48 @@ function solarChart(dailyWh: number, dailyUseWh: number, coverRatio: number): So
 /** The solar side of the kit, or null when the project has no panels. Every input is clamped, never trusted. */
 export function sizeSolar(input: SolarInput): SolarPick | null {
   if (!input.solar) return null
-  const roofM2 = clamp(finite(input.solar.roofM2, SOLAR.ROOF_RANGE[0]), SOLAR.ROOF_RANGE[0], SOLAR.ROOF_RANGE[1])
+  const { place = 'roof', budget, pricePerW } = input.solar
+  const roofM2 = clamp(finite(input.solar.roofM2, SOLAR.SPACE_RANGE[0]), SOLAR.SPACE_RANGE[0], SOLAR.SPACE_RANGE[1])
   const sunHours = clamp(finite(input.solar.sunHours, SOLAR.DEFAULT_SUN_HOURS), SOLAR.SUN_RANGE[0], SOLAR.SUN_RANGE[1])
   const bankWh = Math.max(0, finite(input.bankWh, 0))
   const refillWh = (bankWh * input.chemistry.dod) / input.chemistry.chargeEff
-  const fit = panelsFit(roofM2)
+  const fit = panelsFit(roofM2, place)
   const wiredFit = nextWirable(fit + 1, -1, input.volts)
   const need = panelsToRefill(refillWh, sunHours)
-  // The recommendation rounds up from the shortest string that charges to a count that wires, within the roof; a tap rounds to the nearest.
-  const wanted = Math.min(fit, need > 0 ? Math.max(need, minSeries(input.volts)) : 0)
-  const recommended = nextWirable(Math.min(wanted, wiredFit) - 1, 1, input.volts)
+  const dailyUseWh = Math.round(Math.max(0, finite(input.averageW, 0)) * HOURS_PER_DAY)
+  // A count to reach rounds up from the shortest string that charges to one that wires, within the space; a tap rounds to the nearest.
+  const wantedFor = (count: number) => Math.min(fit, count > 0 ? Math.max(count, minSeries(input.volts)) : 0)
+  const atLeast = (count: number) => nextWirable(Math.min(wantedFor(count), wiredFit) - 1, 1, input.volts)
+  const recommended = atLeast(need)
+  const affordable = panelsForBudget(budget, pricePerW)
+  const aims: Record<SolarAim, number | null> = {
+    battery: recommended,
+    day: atLeast(panelsToRefill(dailyUseWh / SIZING.INVERTER_EFF, sunHours)),
+    // Rounded down: a budget is never overspent.
+    budget: affordable === null ? null : nextWirable(Math.min(affordable, wiredFit) + 1, -1, input.volts),
+    space: need > 0 ? wiredFit : 0,
+  }
   const tapped = input.solar.panels
-  const asked = tapped === null ? wanted : clamp(Math.trunc(finite(tapped, wanted)), 0, fit)
-  const panels = tapped === null ? recommended : nearestWirable(asked, fit, input.volts)
+  const aim = tapped === null ? input.solar.aim ?? 'battery' : null
+  const asked = tapped === null ? wantedFor(need) : clamp(Math.trunc(finite(tapped, 0)), 0, fit)
+  // Until a budget has its amount and price, the recommended count stands.
+  const panels = aim ? aims[aim] ?? recommended : nearestWirable(asked, fit, input.volts)
 
   const arrayW = panels * SOLAR.PANEL_W
   const dailyWh = Math.round(arrayW * sunHours * SOLAR.SYSTEM_EFF)
-  const dailyUseWh = Math.round(Math.max(0, finite(input.averageW, 0)) * HOURS_PER_DAY)
   const refillHours = arrayW > 0 ? refillWh / (arrayW * SOLAR.SYSTEM_EFF) : null
   const refillsInOneDay = refillHours !== null && refillHours <= sunHours
   const electrical = sizeElectrical(panels, input.volts)
   const coverRatio = dailyUseWh > 0 ? dailyWh / (dailyUseWh / SIZING.INVERTER_EFF) : 0
 
   return {
-    roofM2, sunHours, volts: input.volts, fit, wiredFit, need, recommended, panels,
+    roofM2, place, sunHours, volts: input.volts, fit, wiredFit, need, recommended, aims, aim, panels,
+    isBeyondKit: panels > SOLAR.KIT_MAX_PANELS,
     isRecommended: panels === recommended,
     isRoofLimited: wiredFit < need,
-    isTooShort: asked > 0 && panels === 0,
+    isTooShort: asked > 0 && wiredFit === 0,
     arrayW,
-    roofUsedM2: panels * SOLAR.M2_PER_PANEL,
+    roofUsedM2: panels * SOLAR.M2_PER_PANEL[place],
     dailyWh,
     cloudyWh: Math.round(dailyWh * SOLAR.CLOUDY_SHARE),
     dailyUseWh,

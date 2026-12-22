@@ -77,4 +77,23 @@
 @media (min-width: 1024px) and (max-height: 575.98px) {
   .krail__box { max-height: calc(100dvh - 176px); overflow-y: auto; scroll-padding-bottom: 96px; }
 }
+/* On the solar step the box lies down under the page: the map has the whole width, and the answer stays in view. */
+@media (min-width: 1024px) {
+  .krail--strip { position: sticky; bottom: 0; z-index: 2; margin-top: calc(-1 * var(--space-3)); padding: var(--space-3) 0; background: linear-gradient(transparent, var(--ground) 40%); }
+  html:has(.krail--strip) { scroll-padding-bottom: 144px; }
+  .krail--strip .krail__box { display: grid; grid-template-columns: minmax(220px, auto) minmax(0, 1fr) auto; align-items: center; gap: 0 var(--space-8); padding-block: var(--space-4); max-height: none; overflow: visible; }
+  .krail--strip .krail__title { grid-column: 1; align-self: end; }
+  .krail--strip .meter { grid-column: 1; grid-row: 2; margin: 0; padding: 0; background: none; }
+  .krail--strip .rtf__n { font-size: var(--text-2xl); }
+  .krail--strip .rtf__u { font-size: var(--text-md); }
+  .krail--strip :is(.meter__bar, .meter__asked) { display: none; }
+  .krail--strip .meter__line { margin-top: var(--space-1); font-size: var(--text-sm); }
+  .krail--strip :is(.krail__rows, .sfig) { grid-column: 2; grid-row: 1 / span 2; }
+  .krail--strip .krail__rows { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: var(--space-1) var(--space-6); margin: 0; }
+  .krail--strip .krail__rows--narrow { display: none; }
+  .krail--strip .krail__foot { grid-column: 3; grid-row: 1 / span 2; position: static; margin: 0; padding: 0; background: none; }
+  .krail--strip .krail__foot::before { content: none; }
+}
+/* In a very short window it would cover the map it belongs to. */
+@media (min-width: 1024px) and (max-height: 575.98px) { .krail--strip { position: static; } html:has(.krail--strip) { scroll-padding-bottom: var(--space-6); } }
 @media (prefers-reduced-motion: reduce) { .meter__fill { transition: none; } }

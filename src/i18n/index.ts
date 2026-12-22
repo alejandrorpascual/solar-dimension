@@ -1,6 +1,6 @@
 import { en } from './en'
 import { es } from './es'
-import { fmtW } from './format'
+import { fmtInt, fmtW } from './format'
 import type { Dictionary, GlossaryEntry, Locale, QuoteKey, UiKey } from './types'
 import { SIZING, type ApplianceLabels } from '../lib/catalog'
 import { customNote } from '../lib/custom'
@@ -121,7 +121,7 @@ export function glossaryEntries(t: Dictionary): GlossaryEntry[] {
 
 /** "1 panel" / "5 panels" in the active language. */
 export function panelCount(t: Dictionary, count: number): string {
-  return tr(t, count === 1 ? 'panelCountOne' : 'panelCountMany', { count })
+  return tr(t, count === 1 ? 'panelCountOne' : 'panelCountMany', { count: fmtInt(count, t.locale) })
 }
 
 type Labelled = { id: string; name?: string; isCustom?: boolean; labels?: ApplianceLabels }

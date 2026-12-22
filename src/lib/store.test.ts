@@ -7,7 +7,7 @@ import { compute } from './sizing'
 import {
   addCustom, addProject, clampHours, clearAppliances, currentProject, deleteProject, duplicateProject, initialStore, parseQty, patchCurrent, patchProject,
   hasSameLoads, isSampleList, nameFirstProject, numberedName, rekeySeed, removeCustom, removeUnreadCustom, restoreExample, restoreProject, selectProject, setDutyIn, setElectricalIn, setHoursIn, setQty, setQtyIn,
-  renameProject, setSolarIn, takenLoadIds, unreadCustomCount, withSetAside, withSolarPanels, withSolarRoof, withSolarSun,
+  renameProject, setSolarIn, takenLoadIds, unreadCustomCount, withSetAside, withSolarAim, withSolarDetails, withSolarPanels, withSolarSpace, withSolarSun,
 } from './store'
 import { DEFAULT_ELECTRICAL, PROJECT_NAME_MAX, ProjectSchema, StoreSchema, type Project, type Store } from './schema'
 
@@ -442,7 +442,7 @@ test('setSolarIn turns panels on with the defaults and off again', () => {
   const id = currentProject(store).id
   const on = setSolarIn(store, id, true)
   // 4.5 h sits on the sun slider's half-hour grid.
-  expect(currentProject(on).solar).toEqual({ roofM2: 40, panels: null, sunHours: 4.5 })
+  expect(currentProject(on).solar).toEqual({ roofM2: 40, panels: null, sunHours: 4.5, place: 'roof', unit: 'm2', aim: 'battery', budget: null, pricePerW: null })
   expect(currentProject(setSolarIn(on, id, false)).solar).toBeNull()
   expect(setSolarIn(store, 'nope', true)).toBe(store)
 })
@@ -454,15 +454,28 @@ test('turning panels on again keeps the previous choice', () => {
   expect(currentProject(setSolarIn(tuned, id, true)).solar?.panels).toBe(12)
 })
 
-test('roof, sun and panels are clamped and snapped to their steps', () => {
+test('space, sun and panels are clamped and snapped to their steps', () => {
   const store = setSolarIn(initialStore(), 'p1', true)
-  expect(currentProject(withSolarRoof(store, 'p1', 9999)).solar?.roofM2).toBe(500)
-  expect(currentProject(withSolarRoof(store, 'p1', 0)).solar?.roofM2).toBe(5)
-  expect(currentProject(withSolarRoof(store, 'p1', 42)).solar?.roofM2).toBe(40)
+  expect(currentProject(withSolarSpace(store, 'p1', 99_000_000)).solar?.roofM2).toBe(20_000_000)
+  expect(currentProject(withSolarSpace(store, 'p1', 0)).solar?.roofM2).toBe(5)
+  expect(currentProject(withSolarSpace(store, 'p1', 42)).solar?.roofM2).toBe(42)
+  expect(withSolarSpace(store, 'p1', Number.NaN)).toBe(store)
   expect(currentProject(withSolarSun(store, 'p1', 0)).solar?.sunHours).toBe(3)
   expect(currentProject(withSolarSun(store, 'p1', 5.3)).solar?.sunHours).toBe(5.5)
   expect(currentProject(withSolarPanels(store, 'p1', -3)).solar?.panels).toBe(0)
   expect(currentProject(withSolarPanels(store, 'p1', null)).solar?.panels).toBeNull()
+})
+
+test('a count far past any space is held to one that saves and reads back', () => {
+  const store = withSolarPanels(setSolarIn(initialStore(), 'p1', true), 'p1', 10_000_000)
+  expect(StoreSchema.parse(JSON.parse(JSON.stringify(store))).projects[0]?.solar?.panels).toBe(6_666_666)
+})
+
+test('an aim drops the count that was tapped, and the unit and place leave it alone', () => {
+  const tapped = withSolarPanels(setSolarIn(initialStore(), 'p1', true), 'p1', 4)
+  const moved = withSolarDetails(tapped, 'p1', { place: 'land', unit: 'acre' })
+  expect(currentProject(moved).solar).toMatchObject({ place: 'land', unit: 'acre', panels: 4 })
+  expect(currentProject(withSolarAim(moved, 'p1', 'budget')).solar).toMatchObject({ aim: 'budget', panels: null, place: 'land' })
 })
 
 test('solar edits on a battery-only project do nothing', () => {

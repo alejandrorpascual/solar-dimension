@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 const HEADINGS = {
   1: 'Which things need to stay on?',
   2: 'How long should it run without the grid?',
-  3: 'Do you have roof space for panels?',
+  3: 'Do you have space for panels?',
   4: 'Here is what it takes',
 } as const
 

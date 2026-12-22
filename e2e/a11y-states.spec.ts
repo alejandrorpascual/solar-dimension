@@ -106,7 +106,7 @@ test('the create-account form on /login has one level-1 heading', async ({ page 
 
 test('a page load leaves focus where the browser put it, not on the step heading', async ({ page }) => {
   await page.goto('/?step=3')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Do you have roof space for panels?')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Do you have space for panels?')
   // The page's scripts have loaded and run, so a focus on mount would have happened by now.
   await page.waitForLoadState('networkidle')
   await expect(page.getByRole('heading', { level: 1 })).not.toBeFocused()

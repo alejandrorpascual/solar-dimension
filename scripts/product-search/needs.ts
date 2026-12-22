@@ -40,7 +40,7 @@ export function productNeeds(r: SizingResult): ProductNeeds {
     usableWh: Math.ceil(r.loadWh / SIZING.INVERTER_EFF),
     dcA: Math.ceil(r.runningW / SIZING.INVERTER_EFF / r.volts),
     splitPhase: r.warnings.some((w) => w.code === 'splitPhase'),
-    arrayW: hasPanels(r) ? r.solar.arrayW : null,
+    arrayW: hasPanels(r) && !r.solar.isBeyondKit ? r.solar.arrayW : null,
   }
 }
 

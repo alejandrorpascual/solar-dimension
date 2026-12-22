@@ -31,8 +31,8 @@ describe('dictionaries', () => {
     }
   })
   test('a string too short to charge names the panels it needs, and 36 V reads as marginal', () => {
-    expect(en.warnings.stringTooShort({ volts: 48, count: 2, fit: 1 })).toBe('A string needs at least 2 panels in series to charge a 48 V bank, and the roof holds only 1. This kit lists no panels; make room for 2 or more.')
-    expect(es.warnings.stringTooShort({ volts: 48, count: 2, fit: 1 })).toBe('Una cadena necesita al menos 2 paneles en serie para cargar un banco de 48 V, y en el techo cabe solo 1. Este kit no lleva paneles; haz espacio para 2 o más.')
+    expect(en.warnings.stringTooShort({ volts: 48, count: 2, fit: 1 })).toBe('A string needs at least 2 panels in series to charge a 48 V bank, and the space holds only 1. This kit lists no panels; make room for 2 or more.')
+    expect(es.warnings.stringTooShort({ volts: 48, count: 2, fit: 1 })).toBe('Una cadena necesita al menos 2 paneles en serie para cargar un banco de 48 V, y en el espacio cabe solo 1. Este kit no lleva paneles; haz espacio para 2 o más.')
     expect(en.warnings.stringTooShort({ volts: 36, count: 2, fit: 1 })).toMatch(/^At 36 V one panel is marginal: /)
     expect(es.warnings.stringTooShort({ volts: 36, count: 2, fit: 1 })).toMatch(/^A 36 V un panel es marginal: /)
   })
@@ -119,8 +119,15 @@ describe('dictionaries', () => {
     expect(en.privacy.sections[0]?.body).toContain('client details for the spec sheet')
     expect(es.privacy.sections[0]?.body).toContain('datos del solicitante para la ficha')
   })
-  test("step 3's help text and coverage line promise no covered outage or day, in both languages", () => {
-    for (const d of [en, es]) expect([d.ui.q3Help, d.ui.coverOf, d.ui.coverSentenceOne, d.ui.coverSentenceMany].join(' ')).not.toMatch(/cover|cubr|cubi/i)
+  test("step 3's help text promises no covered outage or day, in both languages", () => {
+    for (const d of [en, es]) expect(d.ui.q3Help).not.toMatch(/cover|cubr|cubi/i)
+  })
+  test('the warning past a kit names what the kit stops at and what the list alone needs, in both languages', () => {
+    for (const d of [en, es]) {
+      const text = d.warnings.solarBeyondKit({ count: 1815, fit: 166, need: 5 })
+      expect(text).toContain('166')
+      expect(text).toContain('5 ')
+    }
   })
   test('the roof warning names what fits and what is needed in both languages', () => {
     expect(en.warnings.roofLimited({ fit: 6, need: 10 })).toContain('6')

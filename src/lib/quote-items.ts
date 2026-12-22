@@ -70,7 +70,8 @@ export function kitNeeds(r: SizingResult): KitNeeds {
     cableRuns: r.cable.runs, mainMm2: r.cable.mm2, designA: r.cable.designA,
     ampacityByGauge: Object.fromEntries(GAUGES.map((g) => [g.awg, correctedAmpacity(g, r.cable, r.cable.conductors)])),
     fuseCount: r.fuse.count, fuseClass: r.fuse.class,
-    arrayW: r.solar?.arrayW ?? 0,
+    // An array past what the kit lists parts for is no part of it, so a quote for the kit is not asked for one.
+    arrayW: r.solar && !r.solar.isBeyondKit ? r.solar.arrayW : 0,
     volts: r.volts, hours: r.hours, sheetInverter: { count: r.inverter.count, unitW: r.inverter.unitW },
   }
 }

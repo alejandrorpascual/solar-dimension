@@ -8,14 +8,14 @@ One block per target, written by the grill.
 
 - **Goal:** A home or office owner who knows nothing about batteries gets from "what must stay on" to a kit they can download, and sees how long it would run at every step.
 - **Direction:** Calm, sunny and precise. One green in a few tones, and the sun's lime for one thing only: the answer, "your kit so far".
-- **Keep:** The four steps, the engine's figures and safety wording, the roof as a grid of upright tiles four across, and the spec sheet's parts list on page one.
+- **Keep:** The four steps, the engine's figures and safety wording, the solar step as a map of the space drawn to scale (a roof as places to tap, a big site as a map to zoom into), with what sets the panels beside it and the kit as a strip under both, and the spec sheet's parts list on page one.
 - **Type:** Instrument Sans for words. Martian Mono for figures read off an instrument (runtime, watts, sizes), never for a sentence.
 - **Surfaces:** Tone tells them apart, not an edge. Page, card, and what sits on a card are 1.1 to 1.2:1 apart on purpose, so do not add borders to raise that. A border means a field to type in, a thing not yet added, or the picked option.
 - **Picked:** An ink ring and a filled check, so the choice never rests on colour alone.
 - **Amber:** The one colour off the green. It always means "look at this".
 - **Words:** A big figure takes its unit as a word ("16.6 hours", "1 hour"). Compact chips and rows may say "10 h". Plain words before trade terms, and no invented savings.
 - **Phones:** The same order with the answer in a bar at the foot. The bar keeps the runtime and the way on.
-- **Avoid:** A dark mode (the app has none); side-scrolling chip rows; a combobox where a short grouped select does the job; rail rows that wrap; more than one column to the right of the roof; additions above the parts list on the printed spec sheet.
+- **Avoid:** A dark mode (the app has none); side-scrolling chip rows; a combobox where a short grouped select does the job; rail rows that wrap; anything beside the solar map but the controls to its left; additions above the parts list on the printed spec sheet.
 - **Users:** Owners sizing one backup kit, often on a phone, and repeat users comparing projects.
 
 ## Taste rules

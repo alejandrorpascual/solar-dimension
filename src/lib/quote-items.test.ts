@@ -130,6 +130,11 @@ describe('solar panels (AI-05)', () => {
     expect(checkItems(SAMPLE_QUOTES.solartec, KIT).map((c) => c.id)).not.toContain('panels')
     expect(DEFAULT_MUSTS.panels).toBe(true)
   })
+  test('an array past what a kit is made of asks a quote for no panels', () => {
+    const farm = compute({ qty: { fridge: 1, lights: 1 }, hours: 8, volts: 48, chemistry: 'lifepo4', solar: { roofM2: 4_000_000, panels: 1000, sunHours: 4.8, place: 'land' } }, CATALOG_SNAPSHOT)
+    expect(farm.solar?.isBeyondKit).toBe(true)
+    expect(kitNeeds(farm).arrayW).toBe(0)
+  })
   test("the kit's array comes from the engine's solar side", () => {
     const r = compute({ qty: { fridge: 1, lights: 1, tv: 1, router: 1, fan: 2 }, hours: 8, volts: 48, chemistry: 'lifepo4', solar: { roofM2: 40, panels: null, sunHours: 4.8 } }, CATALOG_SNAPSHOT)
     expect(r.solar?.arrayW).toBeGreaterThan(0)

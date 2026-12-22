@@ -17,7 +17,7 @@
   --faint: #93AD7C;
   --line: #DDE8C8;
   --line-strong: #CFDDB5;
-  /* The edge of a text field, a select or a free roof tile: 3.6:1 on the page and 3.4:1 on a card (WCAG 1.4.11 asks 3:1). */
+  /* The edge of a text field, a select or a free place on the map: 3.6:1 on the page and 3.4:1 on a card (WCAG 1.4.11 asks 3:1). */
   --field-line: #6E8A5B;
   /* The one filled colour of buttons, chips and marks is the ink itself. */
   --accent: #16291C;
@@ -34,11 +34,9 @@
   --lime-ink: #3A4D22;
   --success: #2F6B3F;
   --success-tint: #DDE8C8;
-  /* A solar panel on the roof. */
+  /* A solar panel on the map. */
   --panel: #1C2B4A;
-  --panel-hover: #23365C;
   --panel-line: #2E4370;
-  --panel-edge: #0F1A33;
   /* Amber is the one colour off the green, so it always means "look at this". */
   --warn-bg: #FCEBC4;
   --warn-border: #E3B35A;
@@ -97,8 +95,6 @@
   --dur-spin: 900ms;
   /* The cross a search field clears itself with, as a mask. */
   --icon-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
-  /* The beat between one roof panel and the next. */
-  --dur-stagger: 18ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.64, 0, 0.78, 0);
   --ease-sheet: cubic-bezier(0.22, 1, 0.36, 1);
