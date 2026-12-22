@@ -1,6 +1,6 @@
 import { en } from './en'
 import { es } from './es'
-import { fmtW } from './format'
+import { fmtInt, fmtW } from './format'
 import type { Dictionary, GlossaryEntry, Locale, QuoteKey, UiKey } from './types'
 import { SIZING, type ApplianceLabels } from '../lib/catalog'
 import { customNote } from '../lib/custom'
@@ -93,6 +93,14 @@ export function applianceCount(t: Dictionary, appliances: number, units: number)
   return tr(t, isOne ? 'applianceOneAndUnits' : 'appliancesAndUnits', { count: appliances, units })
 }
 
+/** What a kit is sized from, in the active language: the count of appliances, a measured home load, or both. */
+export function loadCount(t: Dictionary, items: readonly { qty: number; reading?: unknown }[]): string {
+  const rest = items.filter((i) => !i.reading)
+  const appliances = applianceCount(t, rest.length, rest.reduce((n, i) => n + i.qty, 0))
+  if (rest.length === items.length) return appliances
+  return rest.length === 0 ? t.ui.measuredLoad : tr(t, 'measuredPlus', { appliances })
+}
+
 /** "hour" / "hours" in the active language, for a figure that stands beside its unit. */
 export function hourWord(t: Dictionary, hours: number): string {
   return hours === 1 ? t.ui.hourWordOne : t.ui.hourWordMany
@@ -113,7 +121,7 @@ export function glossaryEntries(t: Dictionary): GlossaryEntry[] {
 
 /** "1 panel" / "5 panels" in the active language. */
 export function panelCount(t: Dictionary, count: number): string {
-  return tr(t, count === 1 ? 'panelCountOne' : 'panelCountMany', { count })
+  return tr(t, count === 1 ? 'panelCountOne' : 'panelCountMany', { count: fmtInt(count, t.locale) })
 }
 
 type Labelled = { id: string; name?: string; isCustom?: boolean; labels?: ApplianceLabels }

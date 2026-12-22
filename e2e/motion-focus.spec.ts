@@ -79,7 +79,7 @@ test('at 1440 px a room, Sign in and the duty select take the same 2 px green ri
 test('buttons, chips and links ease their hover colour with the same token as the solar tiles', async ({ page }) => {
   await page.setViewportSize(DESKTOP)
   await page.goto('/?step=3')
-  // A fresh project is battery-only; the roof planner and its tiles show once panels are on.
+  // A fresh project is battery-only; the map and its places to tap show once panels are on.
   const planner = page.getByRole('group', { name: /^Your roof/ })
   await expect(async () => {
     await page.getByRole('button', { name: /^Yes, add panels/ }).click()

@@ -1,4 +1,5 @@
-import type { Category, ChemistryId, LoadKind, Voltage } from '../lib/catalog'
+import type { Category, ChemistryId, Voltage } from '../lib/catalog'
+import type { ScheduleKind } from '../lib/load-kinds'
 import type { ItemId } from '../lib/quote-items'
 import type { InverterNote, ParallelNote, WarningCode, WarningParams } from '../lib/sizing'
 import type { quotesEn } from './quotes-en'
@@ -15,7 +16,7 @@ export interface Dictionary {
   warnings: Record<WarningCode, (p: WarningParams) => string>
   parts: Record<'inverter' | 'batteries' | 'mainCable' | 'interconnects' | 'stringLeads' | 'fuse' | 'stringFuses' | 'solarPanels' | 'chargeController' | 'controllerBattery' | 'pvCable' | 'pvDisconnect' | 'mounting', string>
   /** Load kinds as the schedule groups them. */
-  kinds: Record<LoadKind, string>
+  kinds: Record<ScheduleKind, string>
   /** Installation notes a bank with parallel strings carries. */
   parallelNotes: Record<ParallelNote, string>
   inverterNotes: Record<InverterNote, string>
@@ -42,11 +43,14 @@ export type UiKey =
   | 'applianceOne' | 'applianceOneAndUnits' | 'yourList' | 'rooms' | 'searchResults' | 'restoreExample' | 'listSum' | 'emptyListTitle' | 'emptyListText' | 'specStart'
   | 'specRuns' | 'specBursts' | 'hourWordOne' | 'hourWordMany' | 'hoursShortCut' | 'hoursEvening' | 'hoursNight' | 'hoursDay' | 'hoursTwoDays'
   | 'hoursThreeDays' | 'needLabel' | 'startsNote' | 'cableHelp' | 'kitTitle' | 'changeVoltage' | 'refilledBy' | 'refilledByOne' | 'changeAppliances' | 'changePanels'
-  | 'partsCountOne' | 'partsCountMany' | 'qtyShort' | 'batterySide' | 'batterySideNote' | 'solarSide' | 'solarSideNote' | 'coverOf' | 'coverSentenceOne'
-  | 'coverSentenceMany' | 'pathLabel' | 'pathSun' | 'pathPanels' | 'pathBattery' | 'pathHome' | 'pathPanelsNote' | 'pathBatteryNote' | 'pathHomeNote'
-  | 'clearDayRow' | 'howCounted' | 'railTitle' | 'coversOne' | 'coversMany' | 'shortOne' | 'shortMany' | 'askedFor' | 'runtimeStatus'
+  | 'partsCountOne' | 'partsCountMany' | 'qtyShort' | 'batterySide' | 'batterySideNote' | 'solarSide' | 'solarSideNote'
+ 
+  | 'howCounted' | 'railTitle' | 'coversOne' | 'coversMany' | 'shortOne' | 'shortMany' | 'askedFor' | 'runtimeStatus'
   | 'noLoadTitle' | 'noLoadText' | 'railBattery' | 'railVoltage' | 'railBackup' | 'railSolar' | 'none' | 'downloadKit' | 'nextLocked'
   | 'openProjects'
+  | 'measureTitle' | 'measureHelp' | 'measureWires' | 'measureTwo' | 'measureOne' | 'measureTwoHint' | 'measureOneHint' | 'measureVoltsTwo' | 'measureAmps1' | 'measureAmps2'
+  | 'measureStart' | 'measureShare' | 'measureShareAll' | 'measureShareSome' | 'measureShareHint' | 'measureTotal' | 'measureKeep' | 'measureUse' | 'measureUpdate' | 'measureUsed'
+  | 'errReadVolts' | 'errReadAmps' | 'errReadBig' | 'errReadStart' | 'measuredLoad' | 'measuredPlus' | 'step2SummaryMeasured'
   | 'siteDescription'
   | 'steps' | 'step1' | 'step2' | 'step3' | 'step4'
   | 'project' | 'projectName' | 'newProject' | 'duplicate' | 'delete' | 'untitled' | 'loadShare'
@@ -65,6 +69,7 @@ export type UiKey =
   | 'legal' | 'estimateNotice' | 'fine'
   | 'oversizeNote' | 'oversizeNoteSmallest' | 'batterySize' | 'batterySizeHelp' | 'batteryAuto' | 'batteryRecommended' | 'batteryGroup' | 'batteryInSeries' | 'manyStrings' | 'lowContinuous' | 'lowPeak'
   | 'batteryCountOne' | 'batteryCountMany' | 'panelCountOne' | 'panelCountMany' | 'inverterSizeOne' | 'inverterSizeMany' | 'footerEmpty'
+  | 'sceneLabel' | 'sceneLithiumOne' | 'sceneLithiumMany' | 'sceneAgmOne' | 'sceneAgmMany' | 'scenePanelOne' | 'sceneInverterMany' | 'sceneEach' | 'sceneInTotal'
   | 'back' | 'next' | 'buildKit' | 'backToKit' | 'addAppliances'
   | 'continueGoogle' | 'orDivider' | 'googleExists' | 'googleFailed' | 'connectGoogle' | 'signOutFailed'
   | 'signIn' | 'signUp' | 'signOut' | 'email' | 'password' | 'noAccount' | 'haveAccount' | 'authFailed' | 'authExists' | 'authTooMany' | 'authUnavailable' | 'signedInAs' | 'syncing' | 'syncFailed' | 'language'
@@ -79,11 +84,17 @@ export type UiKey =
   | 'downloadPdf' | 'downloadPng' | 'downloadCsv' | 'share' | 'making' | 'downloadReady' | 'exportFailed'
   | 'sheetAttention' | 'sheetAttentionChecks' | 'sheetAttentionNotes' | 'sheetNotes'
   | 'sheetTitle' | 'sheetEstimate' | 'date' | 'loadSchedule' | 'appliance' | 'each' | 'overHours' | 'total' | 'note' | 'eachW' | 'runningWatts' | 'whOver'
+  | 'spaceLabel' | 'spaceUnit' | 'unitM2' | 'unitFt2' | 'unitAcreOne' | 'unitAcreMany' | 'unitHaOne' | 'unitHaMany' | 'placeLabel'
+  | 'placeRoof' | 'placeLand' | 'panelsLabel' | 'panelsLess' | 'panelsMore' | 'aimsLabel' | 'aimBattery' | 'aimDay' | 'aimRoof'
+  | 'aimLand' | 'aimBudget' | 'budget' | 'pricePerW' | 'budgetHint' | 'budgetBuys' | 'plannerRoof' | 'plannerLand' | 'mapLabel'
+  | 'mapZoom' | 'zoomWhole' | 'zoomPanels' | 'zoomClose' | 'mapRoof' | 'mapLand' | 'mapGrid' | 'mapArray' | 'mapSize'
+  | 'mapPitch' | 'mapPanel' | 'mapRows' | 'figPower' | 'figClearDay' | 'figCloudy' | 'figCover' | 'figCoverTimes' | 'figRefill'
+  | 'refillInHours' | 'refillInDays' | 'refillSoon'
   | 'q3' | 'q3Help' | 'solarNo' | 'solarNoHelp' | 'solarYes' | 'solarYesHelp' | 'solarSkipped'
-  | 'roofSpace' | 'roofLess' | 'roofMore' | 'roofFitsOne' | 'roofFitsMany' | 'roofHint' | 'plannerLabel' | 'plannerTile' | 'setPanels' | 'setNoPanels'
-  | 'panelsLine' | 'recommendedPill' | 'recommendedPillLimited' | 'backToRecommended' | 'sunHours' | 'sunValueText' | 'sunHint'
-  | 'clearDay' | 'flowSun' | 'coverAxis'
-  | 'refillSameDay' | 'refillDays' | 'noPanelsYet' | 'cloudyDay' | 'cloudyNote' | 'solarAssumptions' | 'nextSolar'
+  | 'setPanels' | 'setNoPanels'
+  | 'sunHours' | 'sunValueText' | 'sunHint'
+ 
+  | 'noPanelsYet' | 'solarAssumptions' | 'solarPartsAdded' | 'nextSolar'
   | 'solarPanelsSpec' | 'solarPanelsNote' | 'chargeControllerSpec' | 'chargeControllerNote' | 'controllerBatterySpec' | 'controllerBatteryNote'
   | 'pvCableSpec' | 'pvCableNote' | 'solarNotSized'
   | 'pvDisconnectSpec' | 'pvDisconnectNote' | 'mountingSpec' | 'mountingNote' | 'fineSolar'

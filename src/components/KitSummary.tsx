@@ -12,6 +12,7 @@ import { ChecksList } from './ChecksList'
 import { Fold } from './Fold'
 import { Glossary } from './Glossary'
 import { keepUnits } from './keep-units'
+import { KitScene } from './kit-scene/KitScene'
 import { PartsList } from './PartsList'
 import { voltageAdvice } from './voltage-advice'
 
@@ -44,6 +45,7 @@ export function KitSummary({ result: r, oversize, onBatteryUnit, onChangeVoltage
           <button type="button" className="btn btn--plain" onClick={onChangeVoltage}>{t.ui.changeVoltage}</button>
         </div>
       )}
+      <KitScene result={r} />
       {!r.empty && <BatteryPicker options={r.batteryOptions} selected={r.batteryUnit} onSelect={onBatteryUnit} />}
       {parts.length > 0 && <PartsList parts={parts} t={t} />}
       {parts.length > 0 && <p className="estimate" role="note">{hasPanels(r) ? `${t.ui.estimateNotice} ${t.ui.solarNotSized}` : t.ui.estimateNotice}</p>}

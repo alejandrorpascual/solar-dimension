@@ -1,4 +1,4 @@
-import { applianceCount, hoursText, panelCount, tr, type Dictionary } from '../i18n'
+import { loadCount, hoursText, panelCount, tr, type Dictionary } from '../i18n'
 import { hasPanels, type SizingResult } from './sizing'
 import type { Step } from './steps'
 
@@ -10,7 +10,7 @@ function kitIntro(t: Dictionary, r: SizingResult, projectName: string, isOversiz
   // An oversized bank has a note of its own that says why it is big.
   const runsLonger = !isOversize && Math.round(r.battery.hoursActual) > r.hours
   return [
-    tr(t, 'kitSummary', { appliances: applianceCount(t, r.items.length, r.units), hours: hoursText(t, r.hours), volts: r.volts, chemistry: t.chemistries[r.chemistry] }),
+    tr(t, 'kitSummary', { appliances: loadCount(t, r.items), hours: hoursText(t, r.hours), volts: r.volts, chemistry: t.chemistries[r.chemistry] }),
     runsLonger ? tr(t, 'runtimeLonger', { hours: r.hours }) : '',
     hasPanels(r) ? tr(t, r.solar.panels === 1 ? 'refilledByOne' : 'refilledBy', { panels: panelCount(t, r.solar.panels) }) : '',
   ].filter(Boolean).join(' ')

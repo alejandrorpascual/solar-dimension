@@ -1,4 +1,5 @@
 import { needsSplitPhase, SIZING, VOLTAGES, type Voltage } from '../catalog'
+import { heavierWireWatts } from '../home-reading'
 import { HEADROOM_PCT, headroomPct } from './inverter'
 import { hasRuleOfThumbStart } from './loads'
 import type { BatteryPick, InverterNote, InverterPick, ParallelNote, SelectedItem, SurgeProfile, Warning, WarningParams } from './types'
@@ -42,11 +43,18 @@ export function buildWarnings(ctx: WarningContext): Warning[] {
   if (b?.overMaxParallel) {
     w.push({ code: 'parallelStrings', params: { strings: b.parallel, maxParallel: b.unit.maxParallel, unitLabel: b.unitLabel } })
   }
-  const dominant = ctx.items.find((i) => ctx.loadWh > 0 && i.wh / ctx.loadWh > SIZING.DOMINANT_SHARE)
+  // A reading stands for the whole home, so the advice for one appliance, to drop it or check its plate, does not apply.
+  const read = ctx.items.find((i) => i.reading)
+  if (read?.reading) {
+    const wireW = heavierWireWatts(read.reading)
+    const isUneven = read.reading.amps.length === 2 && wireW > inv.w / 2
+    w.push({ code: 'homeReading', params: { itemId: read.id, itemName: read.name, hasStart: read.reading.startAmps !== undefined, inverterW: inv.w, ...(isUneven ? { wireW } : {}) } })
+  }
+  const dominant = ctx.items.find((i) => !i.reading && ctx.loadWh > 0 && i.wh / ctx.loadWh > SIZING.DOMINANT_SHARE)
   if (dominant) {
     w.push({ code: 'dominantLoad', params: { itemId: dominant.id, itemName: dominant.name, sharePct: Math.round((dominant.wh / ctx.loadWh) * 100) } })
   }
-  const heavy = ctx.items.find(needsSplitPhase)
+  const heavy = ctx.items.find((i) => !i.reading && needsSplitPhase(i))
   if (heavy) {
     w.push({ code: 'splitPhase', params: { itemId: heavy.id, itemName: heavy.name } })
   }

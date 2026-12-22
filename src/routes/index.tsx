@@ -131,9 +131,9 @@ function KitBuilderPage() {
       {session.status === 'unreachable' && <div className="warn" role="status">{t.ui.accountUnreachable}</div>}
       {syncError && <div className="error" role="status">{t.ui.syncFailed}</div>}
       {syncing && <div className="muted">{t.ui.syncing}</div>}
-      <div className="cols">
+      <div className={`cols${step === 3 ? ' cols--strip' : ''}`}>
         <main className="cols__main">
-          <section className="stage" key={step}>
+          <section className={`stage${step === 3 ? ' stage--solar' : ''}`} key={step}>
             <StepHead headingRef={headingRef} copy={stepCopy(step, t, result, project.name, oversize !== null)} />
             {step === 1 && <ApplianceStep key={project.id} store={store} commit={commit} onAnnounce={status.announce} />}
             {step === 2 && <BackupWindow store={store} commit={commit} result={result} startsAtVoltage={isFromKit} />}
@@ -147,7 +147,7 @@ function KitBuilderPage() {
             )}
           </section>
         </main>
-        <KitRail {...rail} placement="side">
+        <KitRail {...rail} placement={step === 3 ? 'strip' : 'side'}>
           <StepActions {...actions} />
           {result.empty && step < 4 && <p className="krail__locked">{t.ui.nextLocked}</p>}
         </KitRail>

@@ -331,3 +331,14 @@ describe('solar rows on every bank voltage and roof', () => {
     expect(Math.max(...controllerCounts)).toBeGreaterThan(1)
   })
 })
+
+test('the solar side is listed up to the largest array a kit is made of, and left out with a warning past it', () => {
+  const farm = (panels: number) => compute({ qty: DEFAULT_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', solar: { roofM2: 4_000_000, panels, sunHours: 4.8, place: 'land' } }, CATALOG_SNAPSHOT)
+  const solarIds = (r: ReturnType<typeof farm>) => buildParts(r, getDictionary('en'), 'en').filter((p) => p.group === 'solar').map((p) => p.id)
+  expect(solarIds(farm(100))).toContain('solarPanels')
+  const big = farm(1815)
+  expect(big.solar?.panels).toBe(1815)
+  expect(solarIds(big)).toEqual([])
+  expect(big.warnings.map((w) => w.code)).toContain('solarBeyondKit')
+  expect(farm(100).warnings.map((w) => w.code)).not.toContain('solarBeyondKit')
+})

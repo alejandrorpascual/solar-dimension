@@ -159,8 +159,8 @@ describe('the spec sheet says what it is', () => {
 
 describe('a kit with panels says what its solar side does not size', () => {
   const PANELS: SizingInput = { ...SOUND, batteryUnit: '48-200', solar: { roofM2: 40, panels: 10, sunHours: 5 } }
-  const EN = "This kit does not size the solar side's ground-fault and overvoltage protection, grounding, the controller's voltage window or the roof structure; a qualified installer designs them."
-  const ES = 'De la parte solar, este kit no dimensiona la protección contra fallas a tierra y sobretensiones, la puesta a tierra, la ventana de voltaje del controlador ni la estructura del techo; las diseña un instalador calificado.'
+  const EN = "This kit does not size the solar side's ground-fault and overvoltage protection, grounding, the controller's voltage window or the structure that holds the panels; a qualified installer designs them."
+  const ES = 'De la parte solar, este kit no dimensiona la protección contra fallas a tierra y sobretensiones, la puesta a tierra, la ventana de voltaje del controlador ni la estructura que sostiene los paneles; las diseña un instalador calificado.'
 
   test.each<[string, ExportInclude]>([
     ['the assumptions off', { ...EVERYTHING, notes: false }],
