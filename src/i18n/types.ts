@@ -69,6 +69,7 @@ export type UiKey =
   | 'legal' | 'estimateNotice' | 'fine'
   | 'oversizeNote' | 'oversizeNoteSmallest' | 'batterySize' | 'batterySizeHelp' | 'batteryAuto' | 'batteryRecommended' | 'batteryGroup' | 'batteryInSeries' | 'manyStrings' | 'lowContinuous' | 'lowPeak'
   | 'batteryCountOne' | 'batteryCountMany' | 'panelCountOne' | 'panelCountMany' | 'inverterSizeOne' | 'inverterSizeMany' | 'footerEmpty'
+  | 'sceneLabel' | 'sceneLithiumOne' | 'sceneLithiumMany' | 'sceneAgmOne' | 'sceneAgmMany' | 'scenePanelOne' | 'sceneInverterMany' | 'sceneEach' | 'sceneInTotal'
   | 'back' | 'next' | 'buildKit' | 'backToKit' | 'addAppliances'
   | 'continueGoogle' | 'orDivider' | 'googleExists' | 'googleFailed' | 'connectGoogle' | 'signOutFailed'
   | 'signIn' | 'signUp' | 'signOut' | 'email' | 'password' | 'noAccount' | 'haveAccount' | 'authFailed' | 'authExists' | 'authTooMany' | 'authUnavailable' | 'signedInAs' | 'syncing' | 'syncFailed' | 'language'

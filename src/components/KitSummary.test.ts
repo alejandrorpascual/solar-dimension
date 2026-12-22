@@ -123,3 +123,16 @@ test('on screen no figure parts from its unit: the space between them does not b
   expect(texts.length).toBeGreaterThan(0)
   expect(texts.filter((text) => /\d (?:kWh|kW|W|V|A|m|cm|AWG|mm²)\b/.test(text))).toEqual([])
 })
+
+test('the kit is drawn over the battery picker with a name for the set, and not before there is a load', () => {
+  view.locale = 'es'
+  const kit = (qty: Record<string, number>) => renderToStaticMarkup(createElement(KitSummary, {
+    result: compute({ qty, hours: 10, volts: 48, chemistry: 'lifepo4', solar: { roofM2: 40, panels: 4, sunHours: 5 } }, CATALOG_SNAPSHOT),
+    oversize: null, onBatteryUnit: () => {}, onChangeVoltage: () => {},
+  }))
+  const html = kit({ fridge: 1 })
+  expect(html).toContain('<ul class="kscene" aria-label="Tu kit en dibujo"')
+  expect(html.match(/class="kscene__art"/g)).toHaveLength(3)
+  expect(html).not.toMatch(/NaN|undefined/)
+  expect(kit({})).not.toContain('kscene')
+})
