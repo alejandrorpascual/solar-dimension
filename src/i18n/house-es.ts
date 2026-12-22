@@ -96,6 +96,8 @@ export const houseEs: Record<HouseKey, string> = {
   signIn: 'Iniciar sesión',
   verifyTitle: 'Conecta Google para hablar con tu casa',
   verifyText: 'Así confirmamos tu correo. Puedes armar el mismo kit a mano sin hacerlo.',
+  lockedTitle: 'Para hablar con tu casa hace falta una cuenta verificada.',
+  lockedText: 'Puedes armar el mismo kit a mano sin ella.',
   connect: 'Conectar Google',
   connectFailed: 'No se pudo conectar Google. Inténtalo de nuevo.',
   byHand: 'Mejor elegir de una lista',

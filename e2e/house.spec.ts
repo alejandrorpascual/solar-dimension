@@ -135,3 +135,13 @@ test('signed out, the house opens and says how to talk to it, in both languages'
   await expect(page.getByRole('heading', { name: 'Tu lista' })).toBeVisible()
   expect(await sideways(page)).toBe(0)
 })
+
+test('an account that is not verified is told what talking needs, and can still pick from the list', PHONE, async ({ page }) => {
+  await signUp(page, { verified: false })
+  await page.goto('/?house=ask')
+  await expect(page.getByText(/(needs a verified account|Connect Google to talk to your house)/)).toBeVisible()
+  await expect(page.getByText(/quotes/i).and(page.locator('.hgate *'))).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Talk', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Pick from a list instead' }).click()
+  await expect(page.getByRole('heading', { name: 'Your list' })).toBeVisible()
+})

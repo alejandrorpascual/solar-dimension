@@ -28,8 +28,8 @@ export function HouseGate({ onByHand }: { onByHand: () => void }) {
   }
   return (
     <div className="hgate">
-      <p className="hgate__title">{google.canConnect ? t.house.verifyTitle : t.quotes.lockedNote}</p>
-      {google.canConnect && <p className="muted">{t.house.verifyText}</p>}
+      <p className="hgate__title">{google.canConnect ? t.house.verifyTitle : t.house.lockedTitle}</p>
+      <p className="muted">{google.canConnect ? t.house.verifyText : t.house.lockedText}</p>
       {google.canConnect && <button type="button" className="btn btn--primary" onClick={() => void google.connect()}>{t.house.connect}</button>}
       {google.hasFailed && <p className="error" role="alert">{t.house.connectFailed}</p>}
       {byHand}

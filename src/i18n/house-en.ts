@@ -94,6 +94,8 @@ export const houseEn = {
   signIn: 'Sign in',
   verifyTitle: 'Connect Google to talk to your house',
   verifyText: 'It confirms your email. You can build the same kit by hand without it.',
+  lockedTitle: 'Talking to your house needs a verified account.',
+  lockedText: 'You can build the same kit by hand without one.',
   connect: 'Connect Google',
   connectFailed: 'Google could not be connected. Try again.',
   byHand: 'Pick from a list instead',
