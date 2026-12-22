@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Locale } from '../i18n'
 import { joinSpeech } from '../lib/house/transcript'
 
@@ -18,6 +18,11 @@ function recognitionClass(): RecognitionClass | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null
 }
 
+const neverChanges = () => () => {}
+const hasRecognition = () => recognitionClass() !== null
+/** The server cannot ask the browser, and nearly every one can listen: guessing no flashed the text field on every load. */
+const expectsRecognition = () => true
+
 const DEFAULT_TAGS: Record<Locale, string> = { en: 'en-US', es: 'es-MX' }
 /** The device's own variety of the app's language, so a Venezuelan phone is heard as one. */
 const speechTag = (locale: Locale): string => navigator.languages.find((l) => l.toLowerCase().startsWith(`${locale}-`)) ?? DEFAULT_TAGS[locale]
@@ -34,16 +39,12 @@ interface Options { locale: Locale; onText: (text: string) => void; onFail: (why
  * own after a silence, so `isListening` says whether it still is.
  */
 export function useSpeech({ locale, onText, onFail }: Options) {
-  // False on the server and in the first render, so the page hydrates the same, then what this browser has.
-  const [isSupported, setSupported] = useState(false)
+  const isSupported = useSyncExternalStore(neverChanges, hasRecognition, expectsRecognition)
   const [isListening, setListening] = useState(false)
   const current = useRef<Recognition | null>(null)
   const handlers = useRef({ onText, onFail })
   handlers.current = { onText, onFail }
-  useEffect(() => {
-    setSupported(recognitionClass() !== null)
-    return () => { current.current?.abort(); current.current = null }
-  }, [])
+  useEffect(() => () => { current.current?.abort(); current.current = null }, [])
 
   const start = useCallback(() => {
     const Recognizer = recognitionClass()

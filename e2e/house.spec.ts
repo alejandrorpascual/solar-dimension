@@ -145,3 +145,25 @@ test('an account that is not verified is told what talking needs, and can still 
   await page.getByRole('button', { name: 'Pick from a list instead' }).click()
   await expect(page.getByRole('heading', { name: 'Your list' })).toBeVisible()
 })
+
+test('opens on the microphone, on a load and on a press, with no text field shown first', PHONE, async ({ page }) => {
+  await fakeMicrophone(page)
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      if (document.querySelector('.hbar')) Object.assign(window, { __sawField: true })
+    }).observe(document, { childList: true, subtree: true })
+  })
+  const sawField = () => page.evaluate(() => '__sawField' in window)
+  await signUp(page)
+  await page.goto('/?house=ask')
+  await page.getByRole('button', { name: 'Talk', exact: true }).click()
+  await expect(page.getByText('Listening')).toBeVisible()
+  expect(await sawField()).toBe(false)
+
+  await page.goto('/')
+  await expect(async () => {
+    await page.getByRole('button', { name: /^(Talk to your house|Just say it)$/ }).click()
+    await expect(page.getByRole('button', { name: 'Talk', exact: true })).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  expect(await sawField()).toBe(false)
+})
