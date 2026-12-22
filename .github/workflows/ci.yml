@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
-# The job's token can read the repository and nothing else.
+# Each job's token can read the repository and nothing else.
 permissions:
   contents: read
 # A newer push to a pull request replaces the run of the older one. On main a newer push never stops a run that has
@@ -14,7 +14,7 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  verify:
+  prepare:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -59,10 +59,50 @@ jobs:
       - run: npm run test:db
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - run: npm run build
+      # Ship the build, test sources and installed dependencies once. tar keeps the executable bits and symlinks
+      # in node_modules. Never include the checkout's .git, env files or credentials in the artifact.
+      - run: tar --zstd -cf e2e.tar.zst .output node_modules package.json tsconfig.json playwright.config.ts e2e src scripts drizzle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2e-bundle
+          path: e2e.tar.zst
+          compression-level: 0
+          overwrite: true
+          retention-days: 7
+
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          cache: npm
+      - run: npm ci
       - run: npm run typecheck
       - run: npm run test:coverage
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium
+
+  e2e:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      # Finish every shard even when one fails, so the same run reports all regressions.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: e2e-bundle
+      - run: tar --zstd -xf e2e.tar.zst
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+      # Both projects use Chromium's headless shell. The full headed browser is a separate download.
+      - run: npx playwright install --with-deps --only-shell chromium
       # Signs the sessions of this run's test servers and nothing else: made here, never a stored secret, so a leak
       # of the workflow's secrets cannot mint a session anywhere.
       - name: Make a throwaway auth secret
@@ -70,16 +110,31 @@ jobs:
           secret="$(openssl rand -hex 32)"
           echo "::add-mask::$secret"
           echo "BETTER_AUTH_SECRET=$secret" >> "$GITHUB_ENV"
-      - run: npm run e2e
+      - run: npm run e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }} --workers=4
         env:
           CI: 'true'
+          E2E_PREBUILT: '1'
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
       # Also when the run passed: a test that needed its retry leaves the trace of the attempt that failed.
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
-          name: playwright-results
+          name: playwright-results-${{ matrix.shard }}-${{ github.run_attempt }}
           path: |
             playwright-report
             test-results
           if-no-files-found: ignore
+
+  # Keep the one required check. A skipped job can satisfy branch protection, so always run the gate and
+  # explicitly require success, including when preparation failed and the matrix never started.
+  verify:
+    needs: [prepare, checks, e2e]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require preparation, checks and every Playwright shard to pass
+        run: |
+          test "${{ needs.prepare.result }}" = success
+          test "${{ needs.checks.result }}" = success
+          test "${{ needs.e2e.result }}" = success

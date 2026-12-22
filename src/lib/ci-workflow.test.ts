@@ -45,3 +45,22 @@ test('a hung migration or drop ends long before the job does, so the drop still 
 
   expect(minutes(make) + minutes(drop)).toBeLessThan(job / 2)
 })
+
+test('the matrix runs every Playwright shard once and keeps each shard’s results', () => {
+  const e2e = workflow.split('\n  e2e:\n')[1].split('\n  verify:\n')[0]
+  const shards = /shard: \[([\d, ]+)\]/.exec(e2e)![1].split(',').map(Number)
+  expect(shards).toEqual(Array.from({ length: shards.length }, (_, i) => i + 1))
+  expect(e2e).toContain('needs: prepare')
+  expect(e2e).toContain('fail-fast: false')
+  expect(e2e).toContain('npm run e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}')
+  expect(e2e).toContain('name: playwright-results-${{ matrix.shard }}')
+})
+
+test('the required verify check runs even after a failure and requires every job to succeed', () => {
+  const verify = workflow.split('\n  verify:\n')[1]
+  expect(verify).toContain('needs: [prepare, checks, e2e]')
+  expect(verify).toContain('if: ${{ always() }}')
+  for (const job of ['prepare', 'checks', 'e2e']) {
+    expect(verify).toContain(`test "\${{ needs.${job}.result }}" = success`)
+  }
+})

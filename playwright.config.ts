@@ -5,6 +5,9 @@ import { loadTestEnv } from './e2e/test-env'
 
 loadTestEnv()
 
+// Only the CI shards receive the build from this run. Even then, start fresh servers with the checked test env.
+const build = process.env.CI && process.env.E2E_PREBUILT === '1' ? '' : 'npm run build && '
+
 const GOOGLE_TEST_CLIENT_ID = 'e2e-google-client-id'
 /**
  * The stubbed model answers in a moment, and the page asks about a quote being read this often (3 s in production,
@@ -49,7 +52,7 @@ export default defineConfig({
   // server on the port makes the run fail ("already used") instead; set E2E_PORT to run beside it.
   webServer: [
     {
-      command: `npm run build && ${serverEnv(PORT, E2E_DAILY_READS)} npm run start`,
+      command: `${build}${serverEnv(PORT, E2E_DAILY_READS)} npm run start`,
       url: `http://localhost:${PORT}`,
       reuseExistingServer: false,
       timeout: 180_000,
