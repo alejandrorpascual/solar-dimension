@@ -50,6 +50,7 @@ export function heardLines(turn: HouseTurn, items: readonly CatalogItem[], t: Di
       ...use.byHour.map((b) => line(`${clock(b.from)}–${clock(b.to)}`, kwh(b.kwh))),
       ...(use.busiestKwh === null ? [] : [line(t.house.useBusiest, kwh(use.busiestKwh))]),
       ...(use.outageKwh === null ? [] : [line(t.house.useOutage, kwh(use.outageKwh))]),
+      ...(use.peakAmps === null ? [] : [line(t.house.usePeak, joined(`${num(use.peakAmps)} A`, use.peakVolts !== null && `${num(use.peakVolts)} V`))]),
       ...(use.peakKw === null ? [] : [line(t.house.usePeak, fmtW(use.peakKw * 1000, locale))]),
     ] : []),
     ...(turn.hours === null ? [] : [line(t.ui.windowLabel, hoursText(t, turn.hours))]),

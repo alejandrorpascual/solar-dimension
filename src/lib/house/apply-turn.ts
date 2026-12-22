@@ -1,7 +1,7 @@
 import { MAX_APPLIANCE_WATTS, SIZING, type CatalogItem, type CompressorType } from '../catalog'
 import { CUSTOM_NAME_MAX, nextId } from '../custom'
 import { EMPTY_READING, readingLoad, USUAL_VOLTS, type Wires } from '../home-reading'
-import { joinTurns, knowsUse, homeLoad, homeQuestion } from './home-use'
+import { ampsAsPeak, assumedPeakVolts, joinTurns, knowsUse, homeLoad, homeQuestion } from './home-use'
 import type { CustomLoad, Project } from '../schema'
 import { clampDuty, clampHours, clampQty, currentProject, isSampleList, removeCustom, setReading, setSolarIn, takenLoadIds, withSolarDetails, withSolarSpace } from '../store'
 import { BULBS_PER_ITEM, LIGHTS_ID, type HeardAc, type HeardUse, type HouseQuestion, type HouseTurn, type LabelledLoad, type MeasuredLoad } from './turn'
@@ -215,7 +215,7 @@ function applySolar(p: Project, turn: HouseTurn): Project {
 
 /** The house after a message. What it leaves open is in `pending`, for the app to ask. */
 export function applyTurn(before: Project, items: readonly CatalogItem[], heard: HouseTurn, waiting: Pending): Applied {
-  const turn = waiting.held ? joinTurns(waiting.held, heard) : heard
+  const turn = waiting.held ? joinTurns(waiting.held, ampsAsPeak(heard)) : heard
   if (turn.homeUse && knowsUse(turn.homeUse) && homeQuestion(turn.homeUse)) {
     return { project: before, pending: { ...waiting, held: turn }, unsized: [], needsUse: false, cappedTons: null, assumedVolts: null }
   }
@@ -257,6 +257,6 @@ function applyWhole(before: Project, items: readonly CatalogItem[], turn: HouseT
     unsized,
     needsUse: turn.homeUse !== null && !logged,
     cappedTons: turn.airConditioners.some((a) => a.qty > 0 && a.tons !== null && a.tons > largest) ? largest : null,
-    assumedVolts: turn.homeAmps && turn.homeAmps.volts === null ? Number(USUAL_VOLTS[turn.homeAmps.amps2 === null ? 1 : 2]) : null,
+    assumedVolts: logged ? assumedPeakVolts(turn.homeUse!) : turn.homeAmps && turn.homeAmps.volts === null ? Number(USUAL_VOLTS[turn.homeAmps.amps2 === null ? 1 : 2]) : null,
   }
 }

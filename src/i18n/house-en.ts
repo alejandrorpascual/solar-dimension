@@ -36,7 +36,7 @@ export const houseEn = {
   scopeWhole: 'The whole house, as usual',
   perHour: '{kwh} an hour',
   peakTitle: 'What is the most power your home draws at once?',
-  peakHint: 'It decides the size of the inverter. Look for the highest kW, not kWh, in your app or meter.',
+  peakHint: 'It decides the size of the inverter. Say it in kW, or in amps and volts, like “60 amps at 220”. Not in kWh.',
   peakBusiest: 'I don’t know. Use {w}',
   peakBusiestHint: 'Your busiest hour. For a few minutes it can go higher.',
   peakPhoto: 'Send a photo of it',

@@ -38,7 +38,7 @@ export const houseEs: Record<HouseKey, string> = {
   scopeWhole: 'Toda la casa, como siempre',
   perHour: '{kwh} por hora',
   peakTitle: '¿Cuál es la mayor potencia que usa tu casa a la vez?',
-  peakHint: 'Decide el tamaño del inversor. Busca el máximo en kW, no en kWh, en tu app o medidor.',
+  peakHint: 'Decide el tamaño del inversor. Dilo en kW, o en amperios y voltios, como «60 amperios a 220». No en kWh.',
   peakBusiest: 'No lo sé. Usa {w}',
   peakBusiestHint: 'Es tu hora de más consumo. Por unos minutos puede ser mayor.',
   peakPhoto: 'Enviar una foto',

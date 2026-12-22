@@ -59,6 +59,28 @@ describe('a home history', () => {
   })
 })
 
+describe('a highest power given in amps', () => {
+  const asked = say(own, home({ ...HISTORY, runs: 'whole' }))
+  test('is worked out from the volts said with it', () => {
+    const { project, assumedVolts } = say(asked.project, home({ peakAmps: 60, peakVolts: 220 }), asked.pending)
+    expect(load(project)).toMatchObject({ watts: 13200, use: { isPeakGuessed: false } })
+    expect(assumedVolts).toBeNull()
+  })
+  test('takes 240 V when none are said, and says so', () => {
+    const answer = say(asked.project, home({ peakAmps: 50 }), asked.pending)
+    expect(load(answer.project)).toMatchObject({ watts: 12000 })
+    expect(answer.assumedVolts).toBe(240)
+  })
+  test.each([[60, null, 13200], [60, 40, 11000]])('is the answer even when heard as a panel reading: %s and %s A', (amps1, amps2, watts) => {
+    const { project } = say(asked.project, { homeAmps: { volts: 220, amps1, amps2, startAmps: null } }, asked.pending)
+    expect(load(project)).toMatchObject({ watts })
+  })
+  test('corrects a home already sized', () => {
+    const sized = say(asked.project, home({ peakKw: 9 }), asked.pending).project
+    expect(load(say(sized, home({ peakAmps: 60, peakVolts: 220 })).project)).toMatchObject({ watts: 13200 })
+  })
+})
+
 test('the highest power said later corrects the home already sized, and keeps what stands beside it', () => {
   const sized = say(own, home({ ...HISTORY, runs: 'whole', peakUnknown: true })).project
   const beside = { ...sized, qty: { ...sized.qty, laptop: 1 } }

@@ -1,4 +1,5 @@
 import { MAX_APPLIANCE_WATTS, SIZING } from '../catalog'
+import { USUAL_VOLTS } from '../home-reading'
 import { loggedHomeName, windowWatts, type HomeUse } from '../home-use'
 import type { CustomLoad } from '../schema'
 import { EMPTY_USE, type HeardUse, type HouseQuestion, type HouseTurn } from './turn'
@@ -12,7 +13,9 @@ const mean = (list: readonly number[]) => list.reduce((a, b) => a + b, 0) / list
 function joinUse(first: HeardUse | null, then: HeardUse | null): HeardUse | null {
   if (!first || !then) return then ?? first
   const said = Object.fromEntries(Object.entries(then).filter(([, v]) => v !== null && v !== false && !(Array.isArray(v) && v.length === 0)))
-  return { ...EMPTY_USE, ...first, ...said }
+  // Amps said after a figure in kW correct it, though they are kept apart.
+  const isNewPeak = then.peakAmps !== null || then.peakVolts !== null
+  return { ...EMPTY_USE, ...first, ...(isNewPeak ? { peakKw: null } : {}), ...said }
 }
 
 /** Two messages as one, for when the first had to wait for an answer. */
@@ -62,10 +65,29 @@ export function busiestKwh(use: HeardUse): number | null {
   return all.length > 0 ? Math.max(...all) : null
 }
 
+const HOME_VOLTS = Number(USUAL_VOLTS[2])
+/** The volts taken for a highest power given in amps alone: those between the two live wires. */
+export const assumedPeakVolts = (use: HeardUse): number | null => (!isAmount(use.peakKw) && isAmount(use.peakAmps) && !isAmount(use.peakVolts) ? HOME_VOLTS : null)
+
+/** The highest power in kW, as said or from its amps. */
+export function peakKwOf(use: HeardUse): number | null {
+  if (isAmount(use.peakKw)) return use.peakKw
+  return isAmount(use.peakAmps) ? (use.peakAmps * (isAmount(use.peakVolts) ? use.peakVolts : HOME_VOLTS)) / WATTS_PER_KW : null
+}
+
+/** Amps heard while the highest power was being asked for are the answer to it, not a reading to size the home by. */
+export function ampsAsPeak(turn: HouseTurn): HouseTurn {
+  const { homeAmps, homeUse } = turn
+  if (!homeAmps || (homeUse && peakKwOf(homeUse) !== null)) return turn
+  // With an amp figure for each of two wires, what crosses both is their mean.
+  const peakAmps = homeAmps.amps2 === null ? homeAmps.amps1 : (homeAmps.amps1 + homeAmps.amps2) / 2
+  return { ...turn, homeAmps: null, homeUse: { ...EMPTY_USE, ...homeUse, peakAmps, peakVolts: homeAmps.volts } }
+}
+
 /** What the whole home's figures leave open, or null once they can be sized or cannot be helped. */
 export function homeQuestion(use: HeardUse): Extract<HouseQuestion, 'homeScope' | 'homePeak'> | null {
   if (use.runs === null && isAmount(use.outageKwh) && wholeKwh(use) !== null) return 'homeScope'
-  return isAmount(use.peakKw) || use.peakUnknown ? null : 'homePeak'
+  return peakKwOf(use) !== null || use.peakUnknown ? null : 'homePeak'
 }
 
 /**
@@ -75,8 +97,9 @@ export function homeQuestion(use: HeardUse): Extract<HouseQuestion, 'homeScope' 
 export function homeLoad(use: HeardUse, saved: HomeUse | undefined, id: string, hours: number): CustomLoad | null {
   const kwh = isOutage(use) ? [use.outageKwh!] : wholeKwh(use)
   const hourlyWatts = kwh ? kwh.map((k) => Math.round(k * WATTS_PER_KW)) : saved?.hourlyWatts
-  const isPeakGuessed = !isAmount(use.peakKw)
-  const peak = isAmount(use.peakKw) ? use.peakKw : busiestKwh(use)
+  const said = peakKwOf(use)
+  const isPeakGuessed = said === null
+  const peak = said ?? busiestKwh(use)
   if (!hourlyWatts || peak === null) return null
   const watts = Math.max(Math.round(peak * WATTS_PER_KW), ...hourlyWatts)
   if (watts < 1 || watts > MAX_APPLIANCE_WATTS) return null

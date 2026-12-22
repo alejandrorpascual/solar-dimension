@@ -23,12 +23,15 @@ const HomeUse = z.object({
   byHour: z.array(z.object({ from: z.number(), to: z.number(), kwh: z.number() })),
   outageKwh: nullableNumber,
   peakKw: nullableNumber,
+  /** The highest power said as amps instead, at the volts said with them. */
+  peakAmps: nullableNumber,
+  peakVolts: nullableNumber,
   peakUnknown: z.boolean(),
   runs: z.enum(['whole', 'outage']).nullable(),
 })
 /** What the whole home uses, as logged: kWh in an hour, unless the name says otherwise. */
 export type HeardUse = z.infer<typeof HomeUse>
-export const EMPTY_USE: HeardUse = { averageKwh: null, dayKwh: null, busiestKwh: null, byHour: [], outageKwh: null, peakKw: null, peakUnknown: false, runs: null }
+export const EMPTY_USE: HeardUse = { averageKwh: null, dayKwh: null, busiestKwh: null, byHour: [], outageKwh: null, peakKw: null, peakAmps: null, peakVolts: null, peakUnknown: false, runs: null }
 
 /** The appliances the model may name: what the picker offers, less the ones it reports in fields of their own. */
 export const nameableAppliances = (items: readonly CatalogItem[]): CatalogItem[] =>
