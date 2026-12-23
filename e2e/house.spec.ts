@@ -53,12 +53,10 @@ test('speaking lights the house up, the app asks what is missing, and the kit go
   await expect(page.getByText('Which AC?')).toBeVisible()
   await expect(page.getByRole('button', { name: /^10 lights, / })).toBeVisible()
   await page.getByRole('button', { name: /^Inverter/ }).click()
+  await expect(page.getByRole('button', { name: /^AC, / })).toBeVisible()
   await page.getByRole('button', { name: /^10 hours/ }).click()
   await page.getByRole('button', { name: /^Yes, on the roof/ }).click()
 
-  await expect(heading(page, 'Your kit is in')).toBeVisible()
-  await expect(page.getByRole('button', { name: /^AC, / })).toBeVisible()
-  await page.getByRole('button', { name: 'Show me the kit' }).click()
   await expect(page.getByRole('list', { name: 'Your kit, drawn' }).getByRole('listitem')).toHaveCount(3)
   await expect(heading(page, /Covers the 10 hours you asked for/)).toBeVisible()
   expect(await sideways(page)).toBe(0)
@@ -138,8 +136,6 @@ test('a picture of the home history stays in view, and its hours size the kit af
   await page.getByRole('button', { name: /^I don’t know\. Use 6,600\sW/ }).click()
   await page.getByRole('button', { name: /^10 hours/ }).click()
   await page.getByRole('button', { name: /^No, only the battery/ }).click()
-  await expect(page.getByRole('button', { name: /^Whole home, 6,600\sW/ })).toBeVisible()
-  await page.getByRole('button', { name: 'Show me the kit' }).click()
   await expect(heading(page, /10 hours you asked for/)).toBeVisible()
   await expect(seePhoto).toHaveCount(0)
 })
@@ -161,7 +157,9 @@ test('a message that fails keeps its words, and pressing what is on opens the li
   await page.getByRole('button', { name: 'Done' }).click()
   await expect(page.getByRole('button', { name: /^2 × TV, / })).toBeVisible()
   await page.getByRole('button', { name: /^No, only the battery/ }).click()
-  await expect(page.getByText('The battery and the inverter are in.', { exact: false })).toBeVisible()
+  // The last answer brings the kit itself, drawn, with nothing to press in between.
+  await expect(page.getByRole('list', { name: 'Your kit, drawn' }).getByRole('listitem')).toHaveCount(2)
+  await expect(heading(page, /Covers the 5 hours you asked for/)).toBeVisible()
 })
 
 test('signed out, the house opens and says how to talk to it, in both languages', PHONE, async ({ page }) => {

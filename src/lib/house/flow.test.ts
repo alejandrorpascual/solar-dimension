@@ -24,10 +24,9 @@ test('a first conversation asks the AC, the hours and the panels, then puts the 
   const cooled = say(named.project, named.flow, { airConditioners: [{ tons: null, compressor: 'inverter', qty: 1 }] })
   const timed = say(cooled.project, cooled.flow, { hours: 10 })
   const done = say(timed.project, timed.flow, { solar: 'roof' })
-  expect([start, named.flow, cooled.flow, timed.flow, done.flow].map((f) => f.phase.name)).toEqual(['ask', 'question', 'question', 'question', 'fitted'])
+  expect([start, named.flow, cooled.flow, timed.flow, done.flow].map((f) => f.phase.name)).toEqual(['ask', 'question', 'question', 'question', 'kit'])
   expect(done.project.qty).toEqual({ fridge: 1, 'ac1i': 1 })
-  const seen = { ...done.flow, hasSeenKit: true }
-  expect(say(done.project, seen, { hours: 12 }).flow.phase).toEqual({ name: 'kit' })
+  expect(say(done.project, done.flow, { hours: 12 }).flow.phase).toEqual({ name: 'kit' })
 })
 
 test('the example list is nobody\'s house: hours alone leave it dark, and the kit entry starts by asking', () => {
