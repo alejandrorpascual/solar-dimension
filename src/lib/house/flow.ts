@@ -1,6 +1,7 @@
 import { hasOwnLoads, isFreshHouse, nextQuestion, startingPending, type Applied, type Pending, type TypicalLoad } from './apply-turn'
 import type { Project } from '../schema'
-import { saysSomething, type HouseRefusal, type HouseTurn } from './turn'
+import type { Locale } from '../../i18n'
+import { saysSomething, type HouseRefusal, type HouseState, type HouseTurn } from './turn'
 
 /** `kit` opens on the kit the project already has; `ask` opens by asking what stays on. */
 export const HOUSE_ENTRIES = ['ask', 'kit'] as const
@@ -22,6 +23,19 @@ export function startFlow(p: Project, entry: HouseEntry): HouseFlow {
   const pending = startingPending(p)
   const isKit = entry === 'kit' && !isFreshHouse(p)
   return { phase: { name: isKit ? 'kit' : 'ask' }, pending, notes: [], hasSeenKit: !isFreshHouse(p) }
+}
+
+/**
+ * What the model is told of the house. The example's own appliances are left out: told they are on already, it does not
+ * report the ones a first message names, and the example is cleared by that same message, so they would be lost.
+ */
+export function stateToSend(p: Project, { phase, pending }: HouseFlow, locale: Locale): HouseState {
+  const isTheirs = hasOwnLoads(p, pending)
+  return {
+    qty: isTheirs ? Object.fromEntries(Object.entries(p.qty).filter(([, n]) => n > 0)) : {},
+    custom: isTheirs ? p.custom.map((c) => ({ name: c.name, watts: c.watts, qty: p.qty[c.id] ?? 0 })) : [],
+    hours: p.hours, hasPanels: p.solar !== null, asked: phase.name === 'question' ? nextQuestion(pending) : null, locale,
+  }
 }
 
 /** Figures read off a picture or a table are shown to the person before they size anything: a misread digit is a wrong kit. */

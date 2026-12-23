@@ -13,6 +13,7 @@ describe('what the model is sent', () => {
     const text = messageText(ask({ table: 'fridge: average 62 W' }), ITEMS)
     expect(text).toContain('Language: Spanish')
     expect(text).toContain('[fridge]')
+    expect(text).toContain('(750 W) [labelled]')
     expect(text).not.toMatch(/\[tv\]|\[gone\]/)
     expect(text).toContain('The app just asked: Is the AC an inverter or a conventional one?')
     expect(text).toContain('Message: el aire\nAttached table:\nfridge: average 62 W')

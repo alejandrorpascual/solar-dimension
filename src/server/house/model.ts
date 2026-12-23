@@ -28,7 +28,7 @@ export function instructions(catalog: readonly CatalogItem[]): string {
     'Report only what the person says or a picture or table shows. Never estimate, size or complete a figure: use null for anything not given. The only exceptions are typicalWatts and hoursPerDay in labelled.',
     'Report only what this message changes. Leave out everything it does not mention. qty is the new total; qty 0 takes a thing off.',
     'The list, hours and panels the house has now are only there to make sense of the message. Never report them back: hours and solar are null unless the message itself, or its answer to the question just asked, says them.',
-    'Put each thing in one field only. A thing already on the list is corrected where it is: by its id when it has one, or in labelled under the very name it has on the list. Never report it a second time as something else.',
+    'Put each thing in one field only. A thing on the list now is corrected where the brackets after it say: by that id, or, for [labelled], in labelled under the very name it has there and never in appliances, even when the catalog has something like it.',
     'Speech is written down by a machine that mishears names: read an odd word by its sound and the things around it ("nbr" beside cameras is an NVR, a recorder).',
     'appliances: things in the catalog below, by id. Use one when it is the same kind of thing and about as powerful. A missing size, model or count never keeps a thing out: take the nearest size to the one said (over 40 inches is nearest to 40), or the usual one for a home, and with no count qty is 1. The electric water heater is a whole-house tank: one under 100 litres (26 gallons) is not it and goes in labelled.',
     'airConditioners: any air conditioner. tons: 12,000 BTU is 1 ton; null when no size is given. compressor: inverter or conventional; null unless the person or the label says which.',
@@ -58,7 +58,7 @@ const QUESTIONS: Record<NonNullable<HouseState['asked']>, string> = {
 export function messageText({ text, table, state }: HouseAsk, catalog: readonly CatalogItem[]): string {
   const names = new Map(catalog.map((i) => [i.id, i.labels?.en.name ?? i.name]))
   const listed = Object.entries(state.qty).filter(([id, n]) => n > 0 && names.has(id)).map(([id, n]) => `${n} × ${names.get(id)} [${id}]`)
-  const custom = state.custom.filter((c) => c.qty > 0).map((c) => `${c.qty} × ${JSON.stringify(c.name)} (${c.watts} W)`)
+  const custom = state.custom.filter((c) => c.qty > 0).map((c) => `${c.qty} × ${JSON.stringify(c.name)} (${c.watts} W) [labelled]`)
   return [
     `Language: ${LANGUAGE[state.locale]}`,
     `On the list now: ${[...listed, ...custom].join(', ') || 'nothing'}`,

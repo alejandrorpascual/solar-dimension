@@ -5,7 +5,7 @@ import type { Project } from '../schema'
 import { compute } from '../sizing'
 import { currentProject, initialStore } from '../store'
 import { applyTurn } from './apply-turn'
-import { dropHeld, hearTurn, parseEntry, rejectTurn, settle, settleEdit, startFlow, type HouseFlow } from './flow'
+import { dropHeld, hearTurn, parseEntry, rejectTurn, settle, settleEdit, startFlow, type HouseFlow, stateToSend } from './flow'
 import { heardLines } from './heard-lines'
 import { houseSpots } from './spots'
 import { EMPTY_TURN, EMPTY_USE, type HouseTurn } from './turn'
@@ -86,6 +86,12 @@ test('a usual figure is marked as one before and after it is used', () => {
   expect(heardLines(heard, CATALOG_SNAPSHOT, getDictionary('en'), 'en').map((l) => l.figure)).toEqual(['usually 15 W', '500 W · 1 hour a day'])
   const mine = { ...EXAMPLE, qty: { tv: 1 } }
   expect(say(mine, startFlow(mine, 'kit'), heard).flow.notes).toEqual([{ kind: 'typical', loads: [{ name: 'Mini PC', watts: 15, hoursPerDay: null }, { name: 'Pump', watts: 500, hoursPerDay: 1 }] }])
+})
+
+test('the model is not told the example is on, and is told their own list', () => {
+  expect(stateToSend(EXAMPLE, startFlow(EXAMPLE, 'ask'), 'en')).toMatchObject({ qty: {}, custom: [], asked: null })
+  const mine = { ...EXAMPLE, qty: { tv: 1, fridge: 0, custom1: 2 }, custom: [{ id: 'custom1', name: 'Pump', watts: 500, surge: 500, note: '' }] }
+  expect(stateToSend(mine, startFlow(mine, 'kit'), 'en')).toMatchObject({ qty: { tv: 1, custom1: 2 }, custom: [{ name: 'Pump', watts: 500, qty: 2 }] })
 })
 
 test('taking the last thing off by hand goes back to asking', () => {

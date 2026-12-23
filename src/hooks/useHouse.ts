@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { prepareQuoteFile } from '../client/prepare-quote-file'
 import { signedInUser } from '../lib/account-session'
-import { applyTurn, nextQuestion } from '../lib/house/apply-turn'
-import { dropHeld, hearTurn, rejectTurn, settle, settleEdit, startFlow, type HouseEntry, type HouseFlow, type HouseNote } from '../lib/house/flow'
+import { applyTurn } from '../lib/house/apply-turn'
+import { dropHeld, hearTurn, rejectTurn, settle, settleEdit, startFlow, stateToSend, type HouseEntry, type HouseFlow, type HouseNote } from '../lib/house/flow'
 import { readTable } from '../lib/house/table'
-import { EMPTY_TURN, HOUSE_LIMITS, saysSomething, type HouseState, type HouseTurn } from '../lib/house/turn'
+import { EMPTY_TURN, HOUSE_LIMITS, saysSomething, type HouseTurn } from '../lib/house/turn'
 import { checkBasics } from '../lib/quote-limits'
 import type { Project, Store } from '../lib/schema'
 import { currentProject, patchProject } from '../lib/store'
@@ -98,11 +98,7 @@ export function useHouse(store: Store, commit: (s: Store) => void, entry: HouseE
     try {
       const attached = await readAttachment(file)
       if (!attached.ok) return refuse(attached.note)
-      const state: HouseState = {
-        qty: Object.fromEntries(Object.entries(project.qty).filter(([, n]) => n > 0)),
-        custom: project.custom.map((c) => ({ name: c.name, watts: c.watts, qty: project.qty[c.id] ?? 0 })),
-        hours: project.hours, hasPanels: project.solar !== null, asked: flow.phase.name === 'question' ? nextQuestion(flow.pending) : null, locale,
-      }
+      const state = stateToSend(project, flow, locale)
       const form = new FormData()
       if (account) form.set('account', account)
       form.set('text', text.trim().slice(0, HOUSE_LIMITS.textMax))
