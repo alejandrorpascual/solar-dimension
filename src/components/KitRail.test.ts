@@ -14,7 +14,7 @@ vi.mock('../hooks/useLocale', async () => {
 
 const size = (input: Partial<SizingInput> = {}) => compute({ qty: { fridge: 1 }, hours: 10, volts: 48, chemistry: 'lifepo4', ...input }, CATALOG_SNAPSHOT)
 /** A microwave for 8 h on 12 V 100 Ah AGM units: the bank's continuous current and the fuse need attention. */
-const twoFailing = () => size({ qty: { micro: 1 }, hours: 8, volts: 12, chemistry: 'agm', batteryUnit: '12-100' })
+const twoFailing = () => size({ qty: { micro: 1 }, dutyOverrides: { micro: 0.08 }, hours: 8, volts: 12, chemistry: 'agm', batteryUnit: '12-100' })
 
 function rail(result: SizingResult, { isKitStep = true, baseline = null, locale = 'en' }: { isKitStep?: boolean; baseline?: SizingResult | null; locale?: Locale } = {}): string {
   view.locale = locale

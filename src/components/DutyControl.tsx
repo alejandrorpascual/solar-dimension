@@ -15,7 +15,7 @@ interface Props {
 /** The catalog duty plus the presets, one per percent, ascending. */
 export function dutyOptions(item: SelectedItem): number[] {
   const seen = new Set<number>()
-  return [item.duty, ...DUTY_PRESETS]
+  return [item.typicalDuty, ...DUTY_PRESETS]
     .filter((d) => (seen.has(dutyPct(d)) ? false : (seen.add(dutyPct(d)), true)))
     .sort((a, b) => a - b)
 }
@@ -31,12 +31,12 @@ export function DutyControl({ item, name, onDuty }: Props) {
   const options = dutyOptions(item)
   const current = options.find((d) => dutyPct(d) === dutyPct(item.effectiveDuty)) ?? item.effectiveDuty
   const label = (d: number): string => {
-    if (dutyPct(d) === dutyPct(item.duty)) return tr(t, 'dutyTypical', { pct: dutyPct(d) })
+    if (dutyPct(d) === dutyPct(item.typicalDuty)) return tr(t, 'dutyTypical', { pct: dutyPct(d) })
     return d >= 1 ? t.ui.dutyNonstop : tr(t, 'dutyOption', { pct: dutyPct(d) })
   }
   const choose = (value: string) => {
     const d = Number(value)
-    onDuty(dutyPct(d) === dutyPct(item.duty) ? null : d)
+    onDuty(dutyPct(d) === dutyPct(item.typicalDuty) ? null : d)
   }
   return (
     <span className={`duty${item.overridden ? ' duty--on' : ''}`}>

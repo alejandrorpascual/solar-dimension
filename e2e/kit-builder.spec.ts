@@ -435,8 +435,9 @@ for (const language of ['English', 'Español'] as const) {
       await expect(fridge).toBeVisible({ timeout: 1000 })
     }).toPass()
     const more = fridge.locator('.st').last()
+    // Nine compressors, of which eight at most are likely to run at the same moment.
     for (let i = 0; i < 8; i++) await more.click()
-    await expect(rows.first().locator('.delta')).toContainText('+1,200 W')
+    await expect(rows.first().locator('.delta')).toContainText('+1,050 W')
     for (const width of RAIL_WIDTHS) {
       await page.setViewportSize({ width, height: RAIL_VIEWPORT_HEIGHT })
       const after = await measure()

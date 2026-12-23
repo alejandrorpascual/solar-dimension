@@ -48,7 +48,7 @@ test.describe('on a device set to Spanish (Venezuela), where decimals take a com
       'Project name;Home', `Date;${date}`, 'Hours without the grid;10 h', 'Battery voltage;48 V', '',
       'Appliance;Kind;Quantity;Each (W);Running (W);Average (W);Wh over 10 h',
     ])
-    expect(english).toContain('TV, 55-inch LED;Always on;1;120;120;120;1200')
+    expect(english).toContain('TV, 55-inch LED;Cycles on and off;1;120;120;120;1200')
   })
 })
 
@@ -66,7 +66,7 @@ test.describe('on a device set to English (US)', () => {
       'Project name,Home', `Date,"${date}"`, 'Hours without the grid,10 h', 'Battery voltage,48 V', '',
       'Appliance,Kind,Quantity,Each (W),Running (W),Average (W),Wh over 10 h',
     ])
-    expect(lines).toContain('"TV, 55-inch LED",Always on,1,120,120,120,1200')
+    expect(lines).toContain('"TV, 55-inch LED",Cycles on and off,1,120,120,120,1200')
   })
 })
 
@@ -334,6 +334,8 @@ test('notes and failing checks stay on the sheet and in the files with their Inc
   await page.goto('/?step=1')
   await addAppliance(page, 'Electric water heater')
   await page.getByRole('button', { name: 'Step 2: Backup hours' }).click()
+  // A whole day of it: the bank then needs more strings side by side than a maker allows.
+  await page.getByRole('group', { name: 'Quick choices' }).getByRole('button', { name: /^24/ }).click()
   await openBatterySettings(page)
   await page.getByRole('button', { name: /^12 V/ }).click()
   await page.getByRole('button', { name: 'Step 4: Your kit' }).click()

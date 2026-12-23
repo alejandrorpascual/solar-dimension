@@ -128,7 +128,7 @@ describe('figures read off a label or a meter', () => {
     expect(nonstop.project.custom.find((c) => c.name === 'Pump')).not.toHaveProperty('duty')
     expect(nonstop.typical).toEqual([])
   })
-  test('a named house comes out near what its meter logged: 3.5 to 4 kW, not 4.9', () => {
+  test('a named house comes out near what its meter logged: 3 to 3.6 kW, not 4.9', () => {
     const bare = { watts: null, volts: null, amps: null, typicalWatts: null, hoursPerDay: 24, qty: 1 }
     const { project } = say(sample, {
       appliances: [['tv', 4], ['fridge', 1], ['micro', 1], ['laptop', 1], ['cctv', 2], ['nvr16', 1], ['router', 1]].map(([id, qty]) => ({ id: String(id), qty: Number(qty) })),
@@ -137,8 +137,8 @@ describe('figures read off a label or a meter', () => {
     }, startingPending(sample))
     const kit = computeProject(project, CATALOG_SNAPSHOT)
     const average = kit.items.reduce((sum, i) => sum + i.wh, 0) / project.hours
-    expect(average).toBeGreaterThan(3500)
-    expect(average).toBeLessThan(4000)
+    expect(average).toBeGreaterThan(3000)
+    expect(average).toBeLessThan(3600)
     expect(kit.battery?.bankWh).toBe(53_760)
   })
   test('amps read at the panel stand in place of the list; an impossible reading changes nothing', () => {

@@ -37,7 +37,7 @@ for (const width of [1440, RAIL_FROM, RAIL_FROM - 1]) test(`at ${width} px the a
 })
 
 /** A 12 V AGM kit with three failing checks, so the rail has its attention pill too: its tallest. */
-const FAILING_KIT = { name: 'Garita', qty: { micro: 1, fridge: 2, ac3c: 2 }, hours: 8, volts: 12, chemistry: 'agm', batteryUnit: '12-100' }
+const FAILING_KIT = { name: 'Garita', qty: { micro: 1, fridge: 2, ac3c: 2 }, dutyOverrides: { micro: 0.08 }, hours: 8, volts: 12, chemistry: 'agm', batteryUnit: '12-100' }
 // What a laptop's browser leaves of its screen. From 1024 to about 1250 px the header takes two rows and the rail starts lower.
 for (const [width, height] of [[1366, 650], [1280, 620], [1152, 600]] as const) {
   for (const lang of ['en', 'es']) {
@@ -97,7 +97,7 @@ for (const lang of ['en', 'es']) {
 const LONG_NAME = 'N'.repeat(60) // PROJECT_NAME_MAX
 
 for (const { title, lang, step, name, patch } of [
-  { title: 'step 4 in es with 2 failing checks', lang: 'es', step: 4, name: 'Garita', patch: { qty: { micro: 1 }, hours: 8, batteryUnit: '12-100' } },
+  { title: 'step 4 in es with 2 failing checks', lang: 'es', step: 4, name: 'Garita', patch: { qty: { micro: 1 }, dutyOverrides: { micro: 0.08 }, hours: 8, batteryUnit: '12-100' } },
   { title: 'step 1 with a 60-character project name', lang: 'en', step: 1, name: LONG_NAME, patch: { qty: {}, hours: 4, batteryUnit: null } },
 ]) {
   test(`the end of the page stays clear of a footer that wraps, ${title}, at 375 px`, async ({ page, context }) => {

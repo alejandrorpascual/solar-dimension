@@ -127,7 +127,7 @@ export function ApplianceStep({ store, commit, onAnnounce, onHouse }: Props) {
         onInc={() => setCount(item.id, qty + 1)}
         onSet={(n) => setCount(item.id, n)}
         onRemove={item.isCustom || isWholeHome(item) ? () => commit(removeCustom(store, item.id)) : undefined}
-        duty={dutyHint(item, project.dutyOverrides)}
+        duty={dutyHint(item, project.dutyOverrides, selectedById.get(item.id))}
         selected={selectedById.get(item.id)}
         onDuty={(d) => commit(setDutyIn(store, project.id, item.id, d))}
       />

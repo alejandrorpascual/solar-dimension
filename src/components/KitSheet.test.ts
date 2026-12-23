@@ -28,8 +28,8 @@ function sheetText(input: SizingInput, locale: Locale, include: ExportInclude = 
     .split('\n').map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n')
 }
 
-/** The audit's 12 V stress project: the default home plus heaters, kettles and a 240 V water heater, 11 kW at 12 V. */
-const STRESS_12V: SizingInput = { qty: { ...DEFAULT_QTY, heater: 2, kettle: 2, wheater: 1 }, hours: 10, volts: 12, chemistry: 'lifepo4' }
+/** The audit's 12 V stress project: the default home plus heaters, kettles and a 240 V water heater, all left on: 11 kW at 12 V. */
+const STRESS_12V: SizingInput = { qty: { ...DEFAULT_QTY, heater: 2, kettle: 2, wheater: 1 }, dutyOverrides: { heater: 1, kettle: 1, wheater: 1 }, hours: 10, volts: 12, chemistry: 'lifepo4' }
 const SOUND: SizingInput = { qty: DEFAULT_QTY, hours: 10, volts: 48, chemistry: 'lifepo4' }
 
 describe('the spec sheet carries what a supplier must read', () => {
@@ -150,10 +150,10 @@ describe('the spec sheet says what it is', () => {
     }
   })
 
-  test('the assumptions start by saying every appliance counts in every hour of the window, in English and Spanish', () => {
+  test('the assumptions start by saying how much of the power cut each appliance counts for, in English and Spanish', () => {
     const lineAfter = (text: string, sentence: string) => text.split('\n')[text.split('\n').indexOf(sentence) + 1]
-    expect(lineAfter(sheetText(SOUND, 'en'), EN)).toMatch(/^Every appliance counts in every hour of the window\. Assumes 90%/)
-    expect(lineAfter(sheetText(SOUND, 'es'), ES)).toMatch(/^Cada aparato cuenta en todas las horas del respaldo\. Supone 90%/)
+    expect(lineAfter(sheetText(SOUND, 'en'), EN)).toMatch(/^Counts normal daily use, in the hours your home uses most\. Assumes 90%/)
+    expect(lineAfter(sheetText(SOUND, 'es'), ES)).toMatch(/^Cuenta el uso diario normal, en las horas de más consumo\. Supone 90%/)
   })
 })
 

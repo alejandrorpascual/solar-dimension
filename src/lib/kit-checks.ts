@@ -105,7 +105,14 @@ function contributorsLine(t: Dictionary, r: SizingResult, locale: Locale): strin
     const item = r.items.find((i) => i.id === s.itemId)
     return `${fmtW(s.delta, locale)} (${item ? applianceName(t, item) : s.itemName})`
   })
-  return tr(t, 'checkSurgeContributors', { running: fmtW(r.runningW, locale), list: fmtList(named, locale) })
+  return tr(t, 'checkSurgeContributors', { running: fmtW(r.surgeProfile.runningW, locale), list: fmtList(named, locale) })
+}
+
+/** What the whole list would draw, when the inverter is sized for less because a home rarely has it all on at once. */
+function connectedLine(t: Dictionary, r: SizingResult, locale: Locale): string | null {
+  if (r.connectedW <= r.runningW) return null
+  const key = r.connectedW > r.inverter.w ? 'checkConnectedOver' : 'checkConnected'
+  return tr(t, key, { connected: fmtW(r.connectedW, locale), running: fmtW(r.runningW, locale), inverter: fmtW(r.inverter.w, locale) })
 }
 
 /** The warnings that fail one check. */
@@ -118,8 +125,8 @@ export function kitChecks(t: Dictionary, r: SizingResult, locale: Locale): KitCh
     const failing = failingWarnings(r, id)
     const status: CheckStatus = failing.length > 0 ? 'warn' : 'pass'
     const main = status === 'pass' ? [passLine(t, r, id, locale)] : failing.map((w) => warningText(t, w, r))
-    const extra = id === 'surge' ? contributorsLine(t, r, locale) : null
-    return { id, name: t.ui[NAME_KEY[id]], status, lines: extra ? [...main, extra] : main }
+    const extra = id === 'surge' ? [contributorsLine(t, r, locale), connectedLine(t, r, locale)].filter((l) => l !== null) : []
+    return { id, name: t.ui[NAME_KEY[id]], status, lines: [...main, ...extra] }
   })
 }
 

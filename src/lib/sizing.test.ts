@@ -63,7 +63,7 @@ describe('compute', () => {
   })
 
   test('warns on a big load at 12 V with AGM and flags the dominant appliance', () => {
-    const r = compute({ qty: { fridge: 1, ac1c: 1, well: 1, micro: 1, lights: 1 }, hours: 10, volts: 12, chemistry: 'agm' }, CATALOG_SNAPSHOT)
+    const r = compute({ qty: { fridge: 1, ac1c: 1, well: 1, micro: 1, lights: 1 }, dutyOverrides: { micro: 0.08 }, hours: 10, volts: 12, chemistry: 'agm' }, CATALOG_SNAPSHOT)
     expect(r.inverter.voltsOk).toBe(false)
     expect(r.cable.runs).toBe(3)
     const codes = r.warnings.map((w) => w.code)
@@ -694,10 +694,10 @@ describe('engineering checks', () => {
     expect(at48(ESSENTIALS, { dutyOverrides: { ghost: 0.5 } }).loadWh).toBe(base.loadWh)
   })
 
-  test('a microwave set to 5% of each hour counts 1,440 Wh over 24 h, not the 2,304 Wh of its typical 8%', () => {
+  test('a microwave set to 5% of each hour counts 1,440 Wh over 24 h, not the 360 Wh of its typical 18 minutes a day', () => {
     const day = (dutyOverrides: Record<string, number> = {}) =>
       compute({ qty: { micro: 1 }, hours: 24, volts: 48, chemistry: 'lifepo4', dutyOverrides }, CATALOG_SNAPSHOT)
-    expect(day().loadWh).toBe(2304)
+    expect(day().loadWh).toBe(360)
     expect(day({ micro: 0.05 }).loadWh).toBe(1440)
     expect(day({ micro: 0.05 }).items[0]).toMatchObject({ wh: 1440, effectiveDuty: 0.05, overridden: true })
   })

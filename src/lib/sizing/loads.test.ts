@@ -81,6 +81,6 @@ describe('surgeProfile', () => {
 
   test('no surging item means the running load is the peak', () => {
     const flat = selectItems([make({ id: 'led', watts: 10, surge: 10 })], { led: 1 }, 10, {})
-    expect(surgeProfile(flat, 10, 'all')).toEqual({ surgeW: 10, seconds: 0, starters: [] })
+    expect(surgeProfile(flat, 10, 'all')).toEqual({ surgeW: 10, runningW: 10, seconds: 0, starters: [] })
   })
 })

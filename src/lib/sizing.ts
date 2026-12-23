@@ -5,7 +5,8 @@ import { ambientFactor, ampsAt, bundleFactor } from './nec'
 import { autoPick, batteryCandidates, toBatteryPick, type BankCandidate, type BankDemand } from './sizing/battery'
 import { canInterruptFault, maxStringAmps, sizeBankWiring, sizeControllerFeed, sizeMainCable, undersized } from './sizing/cable'
 import { dcAmps, pickInverter, toInverterPick } from './sizing/inverter'
-import { selectItems, surgeProfile, unitsOf } from './sizing/loads'
+import { mostAtOnce } from './sizing/at-once'
+import { hourlyWattsOf, selectItems, surgeProfile, unitsOf } from './sizing/loads'
 import { runtimeScenarios, type RuntimeContext } from './sizing/runtime'
 import type {
   BatteryOption, BatteryPick, CableConditions, CustomLoadLike, SelectedItem, SimultaneousStarts, SizingInput, SizingResult, Warning,
@@ -95,7 +96,9 @@ export function compute(input: SizingInput, appliances: readonly CatalogItem[], 
   const list = catalog(appliances, input.custom).filter(isSizable)
   const items = selectItems(list, input.qty ?? {}, hours, input.dutyOverrides ?? {})
   const missing = missingCount(list, input.qty ?? {})
-  const runningW = sum(items, (i) => i.totalWatts)
+  const runs = items.flatMap((i) => i.runs)
+  const connectedW = sum(items, (i) => i.totalWatts)
+  const runningW = mostAtOnce(runs)
   const largest = largestSurge(items)
   const profile = surgeProfile(items, runningW, starts)
   const loadWh = sum(items, (i) => i.wh)
@@ -126,9 +129,12 @@ export function compute(input: SizingInput, appliances: readonly CatalogItem[], 
   const runtimeCtx: RuntimeContext = { chem, items, hours, loadWh, runningW, volts }
   const battery: BatteryPick | null = bank ? toBatteryPick(bank, runtimeScenarios(bank, runtimeCtx)) : null
   const averageW = Math.round(loadWh / hours)
+  // Panels answer to a whole day, not to the hours of the power cut, which are the heaviest ones.
+  const hourly = hourlyWattsOf(runs)
+  const dayAverageW = Math.round(sum(hourly, (w) => w) / hourly.length)
   // An empty project still gets a (smallest) bank from autoPick; panels for it would be nonsense, so size against 0.
   const bankWh = items.length === 0 ? 0 : battery?.bankWh ?? 0
-  const solar = sizeSolar({ solar: input.solar ?? null, bankWh, chemistry: chem, volts, averageW })
+  const solar = sizeSolar({ solar: input.solar ?? null, bankWh, chemistry: chem, volts, averageW: dayAverageW })
   const solarWarning = solar && items.length > 0 ? solarWarnings(solar, volts) : []
 
   const main = sizeMain(battery)
@@ -141,7 +147,7 @@ export function compute(input: SizingInput, appliances: readonly CatalogItem[], 
     items,
     units: sum(items, (i) => i.qty),
     hours, volts, chemistry: chem.id, chemistryLabel: chem.label,
-    runningW, surgeW: profile.surgeW, surgeSeconds: profile.seconds, startupA, surgeProfile: profile, simultaneousStarts: starts,
+    runningW, connectedW, surgeW: profile.surgeW, surgeSeconds: profile.seconds, startupA, surgeProfile: profile, simultaneousStarts: starts,
     largestSurgeName: largest?.name ?? '', largestSurgeId: largest?.id ?? '',
     loadWh, averageW, requiredWh: Math.round(requiredWh), requiredAh: Math.round(requiredAh),
     inverter,

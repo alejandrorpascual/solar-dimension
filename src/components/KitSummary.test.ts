@@ -37,9 +37,9 @@ function noteOverPicker(locale: Locale, note: OversizeNote): string {
   return /<div class="warn"><p>([^<]*)<\/p>/.exec(kitHtml(note))?.[1] ?? ''
 }
 
-test('the fine print under the kit starts with every appliance counting in every hour of the window, in English and Spanish', () => {
-  expect(finePrintUnderKit('en')).toMatch(/^Every appliance counts in every hour of the window\. Assumes 90%/)
-  expect(finePrintUnderKit('es')).toMatch(/^Cada aparato cuenta en todas las horas del respaldo\. Supone 90%/)
+test('the fine print under the kit starts with how much of the power cut each appliance counts for, in English and Spanish', () => {
+  expect(finePrintUnderKit('en')).toMatch(/^Counts normal daily use, in the hours your home uses most\. Assumes 90%/)
+  expect(finePrintUnderKit('es')).toMatch(/^Cuenta el uso diario normal, en las horas de más consumo\. Supone 90%/)
 })
 
 test('the oversize note writes a large ratio with thousands separators, like the figures around it', () => {

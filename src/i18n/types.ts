@@ -110,7 +110,7 @@ export type UiKey =
   | 'bundledLabel' | 'bundledHelp' | 'insulationLabel' | 'insulation75' | 'insulation90'
   | 'runtimeHardDay' | 'runtimeLightDay'
   | 'checks' | 'incChecks' | 'checkPass' | 'checkWarn' | 'checkNote' | 'checksAttentionOne' | 'checksAttentionMany'
-  | 'checkSurge' | 'checkSurgeOk' | 'checkSurgeOkMany' | 'checkSurgeOkNoStart' | 'checkSurgeOkManyNoStart' | 'checkSurgeContributors' | 'checkBatteryContinuous' | 'checkBatteryContinuousOk' | 'checkBatteryContinuousOkMany'
+  | 'checkSurge' | 'checkSurgeOk' | 'checkSurgeOkMany' | 'checkSurgeOkNoStart' | 'checkSurgeOkManyNoStart' | 'checkConnected' | 'checkConnectedOver' | 'checkSurgeContributors' | 'checkBatteryContinuous' | 'checkBatteryContinuousOk' | 'checkBatteryContinuousOkMany'
   | 'checkBatteryPeak' | 'checkBatteryPeakOk' | 'checkBatteryPeakOkNoStart' | 'checkParallel' | 'checkParallelOk' | 'checkParallelSingle'
   | 'checkFuse' | 'checkFuseOk' | 'checkCable' | 'checkCableOk'
   | 'fuseAicNote' | 'stringFuseSpec' | 'stringFuseNote' | 'batteriesCurrentNote'
