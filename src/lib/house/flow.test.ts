@@ -67,7 +67,7 @@ test('every whole-home figure read off a picture is shown before it is used', ()
 
 test('figures from a file wait for a yes, and a no goes back to where it was', () => {
   const flow = startFlow(EXAMPLE, 'ask')
-  const read = turn({ labelled: [{ name: 'Pump', watts: 750, volts: null, amps: null, qty: 1 }] })
+  const read = turn({ labelled: [{ name: 'Pump', watts: 750, volts: null, amps: null, typicalWatts: null, hoursPerDay: null, qty: 1 }] })
   expect(hearTurn(flow, read, true).phase).toEqual({ name: 'confirm', turn: read })
   expect(hearTurn(flow, read, false).phase).toEqual({ name: 'ask' })
   expect(rejectTurn(hearTurn(flow, read, true), EXAMPLE).phase).toEqual({ name: 'ask' })
@@ -77,6 +77,15 @@ test('a message with nothing in it says so, or says why it was not used', () => 
   const flow = startFlow(EXAMPLE, 'ask')
   expect(hearTurn(flow, EMPTY_TURN, false).notes).toEqual([{ kind: 'nothing' }])
   expect(hearTurn(flow, turn({ notUsed: ' A bill. ' }), true)).toMatchObject({ notes: [{ kind: 'said', text: 'A bill.' }], phase: { name: 'ask' } })
+})
+
+test('a usual figure is marked as one before and after it is used', () => {
+  const heard = turn({ labelled: [
+    { name: 'Mini PC', watts: null, volts: null, amps: null, typicalWatts: 15, hoursPerDay: 24, qty: 1 }, { name: 'Pump', watts: 500, volts: null, amps: null, typicalWatts: null, hoursPerDay: 1, qty: 1 },
+  ] })
+  expect(heardLines(heard, CATALOG_SNAPSHOT, getDictionary('en'), 'en').map((l) => l.figure)).toEqual(['usually 15 W', '500 W · 1 hour a day'])
+  const mine = { ...EXAMPLE, qty: { tv: 1 } }
+  expect(say(mine, startFlow(mine, 'kit'), heard).flow.notes).toEqual([{ kind: 'typical', loads: [{ name: 'Mini PC', watts: 15, hoursPerDay: null }, { name: 'Pump', watts: 500, hoursPerDay: 1 }] }])
 })
 
 test('taking the last thing off by hand goes back to asking', () => {
@@ -104,7 +113,7 @@ test('lists every figure read off a file, so none is applied unseen', () => {
       { id: 'fridge', name: 'Fridge', averageWatts: 62, peakWatts: 180, kwh: null, days: null }, { id: null, name: 'Pump', averageWatts: null, peakWatts: null, kwh: 14, days: 7 },
       { id: null, name: 'Gate', averageWatts: null, peakWatts: null, kwh: null, days: null },
     ],
-    labelled: [{ name: 'Heater', watts: null, volts: 120, amps: 6.5, qty: 1 }], homeAmps: { volts: 120, amps1: 12, amps2: 9, startAmps: 40 },
+    labelled: [{ name: 'Heater', watts: null, volts: 120, amps: 6.5, typicalWatts: null, hoursPerDay: null, qty: 1 }], homeAmps: { volts: 120, amps1: 12, amps2: 9, startAmps: 40 },
     hours: 8, solar: 'land', solarSpaceM2: 30,
   }), CATALOG_SNAPSHOT, getDictionary('en'), 'en')
   const figures = lines.map((l) => l.figure)

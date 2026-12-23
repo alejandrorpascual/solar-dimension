@@ -1,4 +1,4 @@
-import { hasOwnLoads, isFreshHouse, nextQuestion, startingPending, type Applied, type Pending } from './apply-turn'
+import { hasOwnLoads, isFreshHouse, nextQuestion, startingPending, type Applied, type Pending, type TypicalLoad } from './apply-turn'
 import type { Project } from '../schema'
 import { saysSomething, type HouseRefusal, type HouseTurn } from './turn'
 
@@ -9,7 +9,7 @@ export const parseEntry = (v: unknown): HouseEntry | undefined => HOUSE_ENTRIES.
 
 export type HouseNote =
   | { kind: 'unsized'; names: string[] } | { kind: 'said'; text: string } | { kind: 'nothing' } | { kind: 'table' }
-  | { kind: 'needs_use' }
+  | { kind: 'needs_use' } | { kind: 'typical'; loads: TypicalLoad[] }
   | { kind: 'capped'; tons: number } | { kind: 'volts'; volts: number }
   | { kind: HouseRefusal } | { kind: 'mic_blocked' } | { kind: 'mic_failed' } | { kind: 'mic_paused' } | { kind: 'mic_full' }
 
@@ -38,10 +38,11 @@ const placeOf = (project: Project, { pending, hasSeenKit }: HouseFlow): HousePha
 }
 
 /** Where the sheet goes once a message has changed the house: the next question, or the kit when nothing is left to ask. */
-export function settle(flow: HouseFlow, { project, pending, unsized, needsUse, cappedTons, assumedVolts }: Applied): HouseFlow {
+export function settle(flow: HouseFlow, { project, pending, unsized, typical, needsUse, cappedTons, assumedVolts }: Applied): HouseFlow {
   const notes: HouseNote[] = [
     ...flow.notes,
     ...(unsized.length > 0 ? [{ kind: 'unsized' as const, names: unsized }] : []),
+    ...(typical.length > 0 ? [{ kind: 'typical' as const, loads: typical }] : []),
     ...(needsUse ? [{ kind: 'needs_use' as const }] : []),
     ...(cappedTons !== null ? [{ kind: 'capped' as const, tons: cappedTons }] : []),
     ...(assumedVolts !== null && unsized.length === 0 ? [{ kind: 'volts' as const, volts: assumedVolts }] : []),

@@ -20,11 +20,16 @@ export interface Pending {
 }
 export const NOTHING_PENDING: Pending = { held: null, acs: [], needsHours: false, needsSolar: false, isExample: false }
 
+/** `hoursPerDay` is null for what runs nonstop. */
+export interface TypicalLoad { name: string; watts: number; hoursPerDay: number | null }
+
 export interface Applied {
   project: Project
   pending: Pending
   /** Things named with no running watts to size them by. */
   unsized: string[]
+  /** Things counted at a usual figure, for the person to correct. */
+  typical: TypicalLoad[]
   /** The whole home was spoken of, with too little to size it by. */
   needsUse: boolean
   /** The largest AC sold, when one named was larger and was sized as this. */
@@ -144,17 +149,29 @@ function withCustom(p: Project, name: string, load: Omit<CustomLoad, 'id' | 'nam
 
 const isSizable = (watts: number | null): watts is number => watts !== null && watts >= 1 && watts <= MAX_APPLIANCE_WATTS
 
-function applyLabelled(p: Project, load: LabelledLoad): Project | null {
+const HOURS_PER_DAY = 24
+/** The watts a label or the person gives, before any usual figure. */
+export const saidWatts = (l: LabelledLoad): number | null => l.watts ?? (l.volts !== null && l.amps !== null ? l.volts * l.amps : null)
+/** The hours a day a load runs when it is less than all of them; null for one that runs nonstop, or that nobody spoke of. */
+export const partOfDay = (l: LabelledLoad): number | null =>
+  l.hoursPerDay !== null && l.hoursPerDay > 0 && l.hoursPerDay < HOURS_PER_DAY ? l.hoursPerDay : null
+
+function applyLabelled(p: Project, load: LabelledLoad): { project: Project; typical: TypicalLoad | null } | null {
   const held = p.custom.find((c) => sameName(c.name, load.name))
-  if (load.qty <= 0) return held ? inStore(p, (s) => removeCustom(s, held.id)) : p
-  const watts = load.watts ?? (load.volts !== null && load.amps !== null ? load.volts * load.amps : null)
-  if (watts === null && held) return withQty(p, held.id, load.qty)
+  if (load.qty <= 0) return { project: held ? inStore(p, (s) => removeCustom(s, held.id)) : p, typical: null }
+  const said = saidWatts(load)
+  const watts = said ?? held?.watts ?? load.typicalWatts
   if (!isSizable(watts) || !load.name.trim()) return null
   const whole = Math.round(watts)
-  return withCustom(p, load.name, { watts: whole, surge: whole, note: '' }, load.qty)
+  const hoursPerDay = partOfDay(load)
+  // Hours not spoken of leave a load already on the list as it was; 24 of them make it nonstop again.
+  const duty = hoursPerDay !== null ? Math.max(SIZING.DUTY_MIN, hoursPerDay / HOURS_PER_DAY) : load.hoursPerDay === null ? held?.duty : undefined
+  const surge = said === null && held ? held.surge : whole
+  const project = withCustom(p, load.name, { watts: whole, surge, note: said === null && held ? held.note : '', ...(duty !== undefined ? { duty } : {}) }, load.qty)
+  const isTypical = !held && (said === null || hoursPerDay !== null)
+  return { project, typical: isTypical ? { name: load.name.trim(), watts: whole, hoursPerDay } : null }
 }
 
-const HOURS_PER_DAY = 24
 /** The watts a load averages: as read, or from the energy it used over a number of days. */
 export function averageWattsOf(m: Pick<MeasuredLoad, 'averageWatts' | 'kwh' | 'days'>): number | null {
   if (m.averageWatts !== null) return m.averageWatts > 0 ? m.averageWatts : null
@@ -217,13 +234,14 @@ function applySolar(p: Project, turn: HouseTurn): Project {
 export function applyTurn(before: Project, items: readonly CatalogItem[], heard: HouseTurn, waiting: Pending): Applied {
   const turn = waiting.held ? joinTurns(waiting.held, ampsAsPeak(heard)) : heard
   if (turn.homeUse && knowsUse(turn.homeUse) && homeQuestion(turn.homeUse)) {
-    return { project: before, pending: { ...waiting, held: turn }, unsized: [], needsUse: false, cappedTons: null, assumedVolts: null }
+    return { project: before, pending: { ...waiting, held: turn }, unsized: [], typical: [], needsUse: false, cappedTons: null, assumedVolts: null }
   }
   return applyWhole(before, items, turn, { ...waiting, held: null })
 }
 
 function applyWhole(before: Project, items: readonly CatalogItem[], turn: HouseTurn, waiting: Pending): Applied {
   const unsized: string[] = []
+  const typical: TypicalLoad[] = []
   const orSkip = (next: Project | null, held: Project, name: string): Project => {
     if (!next && name.trim()) unsized.push(name.trim())
     return next ?? held
@@ -240,7 +258,11 @@ function applyWhole(before: Project, items: readonly CatalogItem[], turn: HouseT
   const known = new Set(items.map((i) => i.id))
   const listed = turn.appliances.filter((a) => known.has(a.id)).reduce((p, a) => withQty(p, a.id, a.qty), read)
   const lit = turn.lightBulbs === null ? listed : withQty(listed, LIGHTS_ID, Math.ceil(Math.max(0, turn.lightBulbs) / BULBS_PER_ITEM))
-  const labelled = turn.labelled.reduce((p, l) => orSkip(applyLabelled(p, l), p, l.name), lit)
+  const labelled = turn.labelled.reduce((p, l) => {
+    const next = applyLabelled(p, l)
+    if (next?.typical) typical.push(next.typical)
+    return orSkip(next && next.project, p, l.name)
+  }, lit)
   // What one appliance was measured to use is already in what the whole home was.
   const measured = (logged ? [] : turn.measured).reduce((p, m) => orSkip(applyMeasured(p, items, m), p, m.name), labelled)
   const { project: cooled, acs } = applyAcs(measured, items, turn.airConditioners, logged ? [] : waiting.acs)
@@ -255,6 +277,7 @@ function applyWhole(before: Project, items: readonly CatalogItem[], turn: HouseT
       needsSolar: waiting.needsSolar && turn.solar === null && turn.solarSpaceM2 === null,
     },
     unsized,
+    typical,
     needsUse: turn.homeUse !== null && !logged,
     cappedTons: turn.airConditioners.some((a) => a.qty > 0 && a.tons !== null && a.tons > largest) ? largest : null,
     assumedVolts: logged ? assumedPeakVolts(turn.homeUse!) : turn.homeAmps && turn.homeAmps.volts === null ? Number(USUAL_VOLTS[turn.homeAmps.amps2 === null ? 1 : 2]) : null,

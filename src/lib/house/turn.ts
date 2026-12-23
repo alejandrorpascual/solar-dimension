@@ -11,7 +11,14 @@ const nullableNumber = z.number().nullable()
 const AirConditioner = z.object({ tons: nullableNumber, compressor: z.enum(['inverter', 'conventional']).nullable(), qty: z.number() })
 export type HeardAc = z.infer<typeof AirConditioner>
 
-const Labelled = z.object({ name: z.string(), watts: nullableNumber, volts: nullableNumber, amps: nullableNumber, qty: z.number() })
+const Labelled = z.object({
+  name: z.string(), watts: nullableNumber, volts: nullableNumber, amps: nullableNumber,
+  /** The usual watts of such a thing, for when none were given: the one figure the model may supply, and always shown as such. */
+  typicalWatts: nullableNumber,
+  /** Hours in a day it really runs, as said or as usual for such a thing; 24 for what never stops. */
+  hoursPerDay: nullableNumber,
+  qty: z.number(),
+})
 export type LabelledLoad = z.infer<typeof Labelled>
 
 const HomeAmps = z.object({ volts: nullableNumber, amps1: z.number(), amps2: nullableNumber, startAmps: nullableNumber })

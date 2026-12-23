@@ -80,7 +80,7 @@ describe('changing a house', () => {
   })
   test('leaves the project it was given as it was', () => {
     const before = structuredClone(own)
-    say(own, { appliances: [{ id: 'tv', qty: 0 }], hours: 3, labelled: [{ name: 'Pump', watts: 750, volts: null, amps: null, qty: 1 }] })
+    say(own, { appliances: [{ id: 'tv', qty: 0 }], hours: 3, labelled: [{ name: 'Pump', watts: 750, volts: null, amps: null, typicalWatts: null, hoursPerDay: null, qty: 1 }] })
     expect(own).toEqual(before)
   })
 })
@@ -104,7 +104,7 @@ describe('figures read off a label or a meter', () => {
     expect(project.custom[0]).toMatchObject({ watts: 400, surge: 1200, duty: 0.5 })
   })
   test('a label gives watts or volts and amps; the same name again corrects it, and none takes it off', () => {
-    const pump = { name: 'Pump', watts: null, volts: 120, amps: 6.25, qty: 1 }
+    const pump = { name: 'Pump', watts: null, volts: 120, amps: 6.25, typicalWatts: null, hoursPerDay: null, qty: 1 }
     const first = say(own, { labelled: [pump] }).project
     expect(first.custom).toMatchObject([{ name: 'Pump', watts: 750 }])
     const fixed = say(first, { labelled: [{ ...pump, name: 'pump', watts: 900 }] }).project
@@ -112,7 +112,34 @@ describe('figures read off a label or a meter', () => {
     expect(say(fixed, { labelled: [{ ...pump, qty: 0 }] }).project.custom).toEqual([])
   })
   test.each([0, -5, 40_000, Number.NaN])('a label of %s watts sizes nothing', (watts) => {
-    expect(say(own, { labelled: [{ name: 'Oven', watts, volts: null, amps: null, qty: 1 }] })).toMatchObject({ unsized: ['Oven'], project: { custom: [] } })
+    expect(say(own, { labelled: [{ name: 'Oven', watts, volts: null, amps: null, typicalWatts: null, hoursPerDay: null, qty: 1 }] })).toMatchObject({ unsized: ['Oven'], project: { custom: [] } })
+  })
+  test('a thing with no watts is counted at its usual ones, and says so; what is said later replaces them', () => {
+    const bare = { watts: null, volts: null, amps: null, typicalWatts: null, hoursPerDay: null, qty: 1 }
+    const first = say(own, { labelled: [{ ...bare, name: 'Mini PC', typicalWatts: 15, hoursPerDay: 24 }, { ...bare, name: 'Pump', watts: 500, hoursPerDay: 6 }] })
+    expect(first.project.custom).toMatchObject([{ watts: 15 }, { watts: 500, duty: 0.25 }])
+    expect(first.project.custom[0]).not.toHaveProperty('duty')
+    expect(first).toMatchObject({ unsized: [], typical: [{ name: 'Mini PC', watts: 15, hoursPerDay: null }, { name: 'Pump', watts: 500, hoursPerDay: 6 }] })
+
+    const louder = say(first.project, { labelled: [{ ...bare, name: 'pump', watts: 800 }] })
+    expect(louder.project.custom.find((c) => c.name === 'Pump')).toMatchObject({ watts: 800, duty: 0.25 })
+    const nonstop = say(louder.project, { labelled: [{ ...bare, name: 'pump', hoursPerDay: 24, qty: 2 }] })
+    expect(nonstop.project.custom.find((c) => c.name === 'Pump')).toMatchObject({ watts: 800 })
+    expect(nonstop.project.custom.find((c) => c.name === 'Pump')).not.toHaveProperty('duty')
+    expect(nonstop.typical).toEqual([])
+  })
+  test('a named house comes out near what its meter logged: 3.5 to 4 kW, not 4.9', () => {
+    const bare = { watts: null, volts: null, amps: null, typicalWatts: null, hoursPerDay: 24, qty: 1 }
+    const { project } = say(sample, {
+      appliances: [['tv', 4], ['fridge', 1], ['micro', 1], ['laptop', 1], ['cctv', 2], ['nvr16', 1], ['router', 1]].map(([id, qty]) => ({ id: String(id), qty: Number(qty) })),
+      airConditioners: [{ tons: 3, compressor: 'conventional', qty: 1 }, { tons: 2, compressor: 'conventional', qty: 1 }], lightBulbs: 30, hours: 10, solar: 'none',
+      labelled: [{ ...bare, name: 'Heater', typicalWatts: 1500, hoursPerDay: 2 }, { ...bare, name: 'Pump', watts: 500, hoursPerDay: 1 }, { ...bare, name: 'Mini PC', typicalWatts: 15 }, { ...bare, name: 'Switch', typicalWatts: 10 }],
+    }, startingPending(sample))
+    const kit = computeProject(project, CATALOG_SNAPSHOT)
+    const average = kit.items.reduce((sum, i) => sum + i.wh, 0) / project.hours
+    expect(average).toBeGreaterThan(3500)
+    expect(average).toBeLessThan(4000)
+    expect(kit.battery?.bankWh).toBe(53_760)
   })
   test('amps read at the panel stand in place of the list; an impossible reading changes nothing', () => {
     const read = say(own, { homeAmps: { volts: 240, amps1: 20, amps2: 10, startAmps: null } }).project

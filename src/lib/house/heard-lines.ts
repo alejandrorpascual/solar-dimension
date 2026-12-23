@@ -1,7 +1,8 @@
 import { applianceName, hoursText, tr, trh, type Dictionary, type Locale } from '../../i18n'
 import { fmtKwh, fmtNumberUpTo, fmtW } from '../../i18n/format'
 import type { CatalogItem } from '../catalog'
-import type { HouseTurn } from './turn'
+import { partOfDay, saidWatts, type TypicalLoad } from './apply-turn'
+import type { HouseTurn, LabelledLoad } from './turn'
 
 /** One thing a photo or table was read to say, with the figure to check it by. */
 export interface HeardLine { name: string; figure: string }
@@ -14,6 +15,22 @@ export const acBtu = (tons: number): number => tons * BTU_PER_TON
 
 const times = (qty: number) => (qty === 1 ? '' : `× ${qty}`)
 const joined = (...parts: (string | false)[]) => parts.filter(Boolean).join(' · ')
+
+/** "500 W, 1 hour a day", or only the watts for one that runs nonstop. */
+export function typicalText(t: Dictionary, { watts, hoursPerDay }: Omit<TypicalLoad, 'name'>, locale: Locale): string {
+  return [fmtW(watts, locale), hoursPerDay !== null && hoursADay(t, hoursPerDay, locale)].filter(Boolean).join(', ')
+}
+const hoursADay = (t: Dictionary, hours: number, locale: Locale): string =>
+  hours === 1 ? t.house.oneHourADay : trh(t, 'hoursADay', { h: fmtNumberUpTo(hours, 1, locale) })
+
+function labelledFigure(l: LabelledLoad, t: Dictionary, locale: Locale): string {
+  const num = (n: number) => fmtNumberUpTo(n, 1, locale)
+  const watts = l.watts !== null ? fmtW(l.watts, locale)
+    : saidWatts(l) !== null ? `${num(l.volts!)} V × ${num(l.amps!)} A`
+      : l.typicalWatts !== null ? trh(t, 'usually', { w: fmtW(l.typicalWatts, locale) }) : t.house.noFigure
+  const hours = partOfDay(l)
+  return joined(watts, hours !== null && hoursADay(t, hours, locale))
+}
 
 /** Everything in a turn that will change the house, so nothing read off a file is applied unseen. */
 export function heardLines(turn: HouseTurn, items: readonly CatalogItem[], t: Dictionary, locale: Locale): HeardLine[] {
@@ -39,7 +56,7 @@ export function heardLines(turn: HouseTurn, items: readonly CatalogItem[], t: Di
       m.averageWatts === null && m.kwh !== null && m.days !== null && trh(t, 'usedOver', { kwh: fmtKwh(m.kwh * 1000, locale), days: num(m.days) }),
       m.peakWatts !== null && trh(t, 'peak', { w: fmtW(m.peakWatts, locale) }),
     ) || t.house.noFigure)),
-    ...turn.labelled.map((l) => line(l.name, (l.watts !== null ? fmtW(l.watts, locale) : l.volts !== null && l.amps !== null ? `${num(l.volts)} V × ${num(l.amps)} A` : '') || t.house.noFigure, l.qty)),
+    ...turn.labelled.map((l) => line(l.name, labelledFigure(l, t, locale), l.qty)),
     ...(amps ? [line(t.house.pillMeter, joined(
       amps.volts !== null && `${num(amps.volts)} V`, [amps.amps1, amps.amps2].filter((a) => a !== null).map((a) => `${num(a)} A`).join(' + '),
       amps.startAmps !== null && trh(t, 'startsAt', { a: `${num(amps.startAmps)} A` }),
