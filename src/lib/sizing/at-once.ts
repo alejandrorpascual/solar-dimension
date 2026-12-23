@@ -15,6 +15,10 @@ const HOURS_IN_DAY = 24
 const RARE = 0.001
 const MIN_GRAIN_W = 5
 const MAX_STEPS = 2000
+/** Units of one appliance go in this many blocks at most, each on or off as one: past it the figure errs high, not the clock. */
+const MAX_BLOCKS = 24
+/** No home has more blocks than this: such a list counts as if it were all on. */
+const MAX_BLOCKS_IN_ALL = 400
 
 interface Chance { watts: number; p: number }
 
@@ -40,6 +44,12 @@ function mealOdds(units: readonly Chance[], hour: number, grain: number): Float6
   return odds.map((p, i) => p * making + (i === 0 ? 1 - making : 0))
 }
 
+/** How many units go in each block: as even as they come. */
+const blocksOf = (count: number): number[] => {
+  const blocks = Math.min(count, MAX_BLOCKS)
+  return Array.from({ length: blocks }, (_, i) => Math.floor((count + i) / blocks))
+}
+
 function rarelyPassed(odds: Float64Array): number {
   let above = 0
   let step = odds.length - 1
@@ -62,10 +72,11 @@ export function mostAtOnce(runs: readonly UnitRun[]): number {
   const steadyW = total(used.filter(isSteady))
   const varyingW = total(varying)
   if (varying.length === 0) return steadyW
+  if (varying.reduce((n, r) => n + Math.min(r.count, MAX_BLOCKS), 0) > MAX_BLOCKS_IN_ALL) return steadyW + varyingW
   const grain = Math.max(MIN_GRAIN_W, Math.ceil(varyingW / MAX_STEPS))
   const steps = Array.from({ length: varying.some((r) => r.shares.length > 1) ? HOURS_IN_DAY : 1 }, (_, hour) => {
     const chances = (list: readonly UnitRun[]): Chance[] =>
-      list.flatMap((r) => Array.from({ length: r.count }, () => ({ watts: r.watts, p: r.shares[hour % r.shares.length]! })))
+      list.flatMap((r) => blocksOf(r.count).map((units) => ({ watts: r.watts * units, p: r.shares[hour % r.shares.length]! })))
     const meal = mealOdds(chances(varying.filter((r) => r.isCooking)), hour, grain)
     return rarelyPassed(withUnits(meal, chances(varying.filter((r) => !r.isCooking)), grain))
   })

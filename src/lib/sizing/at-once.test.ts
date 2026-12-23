@@ -49,6 +49,20 @@ describe('mostAtOnce', () => {
     expect(mostAtOnce([{ ...run(1000, 0.35, 12), mayStayOn: true }, run(200, 0.01)])).toBe(12_200)
   })
 
+  test('ninety-nine of one thing are never counted for less than the odds of it', () => {
+    // 99 units on 1% of the time: more than 5 at once is passed under 1 time in 1,000 (binomial).
+    const w = mostAtOnce([run(100, 0.01, 99)])
+    expect(w).toBeGreaterThanOrEqual(500)
+    expect(w).toBeLessThan(9900)
+  })
+
+  test('a list no home has is answered at once, as if it were all on', () => {
+    const list = Array.from({ length: 5000 }, () => run(1, 0.5, 99))
+    const start = performance.now()
+    expect(mostAtOnce(list)).toBe(495_000)
+    expect(performance.now() - start).toBeLessThan(500)
+  })
+
   test('never above the sum of the list', () => {
     expect(mostAtOnce([run(333, 0.9), run(7, 0.9)])).toBe(340)
   })
