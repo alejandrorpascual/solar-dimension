@@ -1,7 +1,8 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import { switchLanguage, switchLanguageOnLoad } from './header'
 import { PHONE } from './phone'
 import { acceptNewProjectName, pickRoom, startNewProject } from './projects'
+import { test } from './typical-home'
 
 type Language = 'English' | 'Español'
 

@@ -1,6 +1,7 @@
 import type { CatalogItem, LoadKind } from './catalog'
 import { isWholeHome } from './home-use'
 import { effectiveDuty, loadKindOf } from './sizing/loads'
+import { hourlyShares, usePatternOf } from './use-patterns'
 import type { SelectedItem } from './sizing'
 
 /** How the schedule labels a load: by how it draws, or as a home reading, which is many loads at once. */
@@ -36,7 +37,17 @@ export const dutyPct = (duty: number): number => Math.round(duty * PERCENT)
  * What an appliance card says about how much of each hour it runs: nothing for an always-on load, the share in effect
  * for one that cycles, whole minutes for one that runs in bursts.
  */
-export function dutyHint(item: CatalogItem, overrides: Record<string, number>): DutyHint | null {
+export function dutyHint(item: CatalogItem, overrides: Record<string, number>, selected?: SelectedItem): DutyHint | null {
+  const pattern = usePatternOf(item.id)
+  if (pattern) {
+    if (selected) {
+      return { kind: 'cycling', pct: dutyPct(selected.effectiveDuty), typicalPct: dutyPct(selected.typicalDuty), isOverridden: selected.overridden }
+    }
+    if (pattern.keptOn) return null
+    const shares = hourlyShares(pattern)
+    const pct = Math.max(1, dutyPct(shares.reduce((a, b) => a + b, 0) / shares.length))
+    return { kind: 'cycling', pct, typicalPct: pct, isOverridden: false }
+  }
   const kind = loadKindOf(item)
   if (kind === 'continuous') return null
   const { duty, overridden } = effectiveDuty(item, overrides)

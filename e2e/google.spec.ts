@@ -1,8 +1,9 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { firstProjectId } from './db'
 import { captureGoogleRedirect, expectOurGoogleRequest } from './google'
 import { accountAction } from './header'
 import { signUp } from './quotes'
+import { test } from './typical-home'
 
 const CONNECT_FAILED = "Couldn't connect Google. Try again."
 

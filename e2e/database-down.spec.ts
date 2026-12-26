@@ -1,8 +1,9 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { OWNER_KEY, STORAGE_KEY } from '../src/lib/persistence'
 import { addAppliance, openProjectTitle, renameOpenProject, RETRY_AFTER_MS, showDownload } from './projects'
 import { signUp } from './quotes'
 import { DOWN_PORT } from './servers'
+import { test } from './typical-home'
 
 const DOWN_SERVER = `http://localhost:${DOWN_PORT}`
 const ACCOUNT_PROJECT = 'Clinica Lopez'

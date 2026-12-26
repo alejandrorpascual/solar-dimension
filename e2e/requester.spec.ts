@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises'
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import { PHONE } from './phone'
 import { hideProjects, openInclude, showDownload, showProjects } from './projects'
+import { test } from './typical-home'
 
 const STORAGE_KEY = 'solar-dimension.projects.v1'
 const LOS_SAMANES = {

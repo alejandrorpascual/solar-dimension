@@ -5,7 +5,7 @@ import { csvDelimiter } from './export-csv'
 import { csvFor, type KitCsvFile } from './kit-csv'
 import { buildParts } from './kit-parts'
 import { compute } from './sizing'
-import { DEFAULT_QTY } from './store'
+import { EXAMPLE_QTY } from './store'
 
 const en = getDictionary('en')
 const es = getDictionary('es')
@@ -25,9 +25,9 @@ const rows = (csv: string) => csv.slice(1).split('\r\n')
 const body = (csv: string) => rows(csv).slice(5)
 
 describe('csvFor', () => {
-  const result = compute({ qty: { ...DEFAULT_QTY, barrier: 1 }, hours: 10, volts: 48, chemistry: 'lifepo4' }, CATALOG_SNAPSHOT)
+  const result = compute({ qty: { ...EXAMPLE_QTY, barrier: 1 }, hours: 10, volts: 48, chemistry: 'lifepo4' }, CATALOG_SNAPSHOT)
   /** The audit's 12 V stress project: several checks fail and several notes apply. */
-  const stress = compute({ qty: { ...DEFAULT_QTY, heater: 2, kettle: 2, wheater: 1 }, hours: 10, volts: 12, chemistry: 'lifepo4' }, CATALOG_SNAPSHOT)
+  const stress = compute({ qty: { ...EXAMPLE_QTY, heater: 2, kettle: 2, wheater: 1 }, dutyOverrides: { heater: 1, kettle: 1, wheater: 1 }, hours: 10, volts: 12, chemistry: 'lifepo4' }, CATALOG_SNAPSHOT)
 
   test('opens with the project name, date, backup hours and bank voltage in the UI language, then a blank row', () => {
     const english = rows(csvFor(result, [], { appliances: true, parts: false }, en, FILE))
@@ -51,17 +51,18 @@ describe('csvFor', () => {
     expect(venezuela[0]).toBe('Appliance;Kind;Quantity;Each (W);Running (W);Average (W);Wh over 10 h')
     expect(venezuela).toContain('Refrigerator;Cycles on and off;1;150;150;53;525')
     // The TV's name holds a comma, the delimiter of en-US but not of es-VE: quoted in one file, plain in the other.
-    expect(venezuela).toContain('TV, 55-inch LED;Always on;1;120;120;120;1200')
+    expect(venezuela).toContain('TV, 55-inch LED;Cycles on and off;1;120;120;120;1200')
     expect(venezuela).toContain('Part;Specification;Note;Quantity')
     const us = forLocale('en-US')
     expect(us[0]).toBe('Appliance,Kind,Quantity,Each (W),Running (W),Average (W),Wh over 10 h')
-    expect(us).toContain('"TV, 55-inch LED",Always on,1,120,120,120,1200')
+    expect(us).toContain('"TV, 55-inch LED",Cycles on and off,1,120,120,120,1200')
   })
 
   test('writes the schedule by kind with an average column, then the parts', () => {
     const lines = body(csvFor(result, buildParts(result, en, 'en'), { appliances: true, parts: true }, en, FILE))
     expect(lines[0]).toBe('Appliance,Kind,Quantity,Each (W),Running (W),Average (W),Wh over 10 h')
-    expect(lines.slice(1, 4)).toEqual(['LED lighting (10 bulbs),Always on,1,90,90,90,900', '"TV, 55-inch LED",Always on,1,120,120,120,1200', 'Wi-Fi router + modem,Always on,1,20,20,20,200'])
+    expect(lines[1]).toBe('Wi-Fi router + modem,Always on,1,20,20,20,200')
+    expect(lines).toContain('LED lighting (10 bulbs),Cycles on and off,1,90,90,90,900')
     expect(lines).toContain('Refrigerator,Cycles on and off,1,150,150,53,525')
     expect(lines).toContain('Parking barrier,Short bursts,1,150,150,5,50')
     expect(lines).toContain('Part,Specification,Note,Quantity')
@@ -69,7 +70,7 @@ describe('csvFor', () => {
   })
 
   test('the parts block carries the link and string-lead rows the kit prints, at their own gauge', () => {
-    const bank = compute({ qty: DEFAULT_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit: '12-100' }, CATALOG_SNAPSHOT)
+    const bank = compute({ qty: EXAMPLE_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit: '12-100' }, CATALOG_SNAPSHOT)
     const parts = buildParts(bank, en, 'en')
     const lines = csvFor(bank, parts, { appliances: false, parts: true }, en, FILE).slice(1).split('\r\n')
     expect(parts.map((p) => p.id)).toEqual(['inverter', 'batteries', 'mainCable', 'interconnects', 'stringLeads', 'fuse', 'stringFuses'])
@@ -123,7 +124,7 @@ describe('csvFor', () => {
   })
 
   test('a kit with panels lists one controller-to-battery row per controller and, whatever is ticked, closes with what the solar side does not size', () => {
-    const solar = compute({ qty: DEFAULT_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit: '48-200', solar: { roofM2: 40, panels: 10, sunHours: 5 } }, CATALOG_SNAPSHOT)
+    const solar = compute({ qty: EXAMPLE_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit: '48-200', solar: { roofM2: 40, panels: 10, sunHours: 5 } }, CATALOG_SNAPSHOT)
     const english = rows(csvFor(solar, buildParts(solar, en, 'en'), { appliances: false, parts: true }, en, FILE))
     expect(english.filter((l) => l.startsWith('Controller to battery: cable and fuse,125 A class T fuse · 1 AWG (42.4 mm²) copper,') && l.endsWith(',1'))).toHaveLength(1)
     expect(english.slice(-3)).toEqual(['', ESTIMATE_EN, NOT_SIZED_EN])
@@ -152,7 +153,7 @@ describe('csvFor', () => {
     expect(csvFor(result, buildParts(result, en, 'en'), { appliances: false, parts: true }, en, FILE)).not.toContain('Refrigerator')
   })
 
-  test('a microwave set to 5% of each hour lists 1,440 Wh over 24 h, where its typical 8% lists 2,304', () => {
+  test('a microwave set to 5% of each hour lists 1,440 Wh over 24 h, where its typical 18 minutes a day list 360', () => {
     const microwave = (dutyOverrides: Record<string, number>) => {
       const day = compute({ qty: { micro: 1 }, hours: 24, volts: 48, chemistry: 'lifepo4', dutyOverrides }, CATALOG_SNAPSHOT)
       return body(csvFor(day, [], { appliances: true, parts: false }, en, FILE))
@@ -160,6 +161,6 @@ describe('csvFor', () => {
     expect(microwave({ micro: 0.05 }).slice(0, 2)).toEqual([
       'Appliance,Kind,Quantity,Each (W),Running (W),Average (W),Wh over 24 h', 'Microwave (1000 W),Cycles on and off,1,1200,1200,60,1440',
     ])
-    expect(microwave({})[1]).toBe('Microwave (1000 W),Cycles on and off,1,1200,1200,96,2304')
+    expect(microwave({})[1]).toBe('Microwave (1000 W),Cycles on and off,1,1200,1200,15,360')
   })
 })

@@ -1,6 +1,7 @@
 import type { BmsComms, CatalogItem, ChemistryId, FuseClass, InsulationC, LoadKind, SurgeClass, Voltage } from '../catalog'
 import type { HomeReading } from '../home-reading'
 import type { HomeUse } from '../home-use'
+import type { UnitRun } from './at-once'
 import type { SolarChoice, SolarPick } from '../solar'
 
 export interface CustomLoadLike {
@@ -51,6 +52,12 @@ export interface SelectedItem extends CatalogItem {
   kind: LoadKind
   /** Duty actually used: the override, the momentary burst math, or the catalog duty. */
   effectiveDuty: number
+  /** The duty it has when the user sets none, over the same hours. */
+  typicalDuty: number
+  /** How its units run through a day, for what is on at the same moment. */
+  runs: readonly UnitRun[]
+  /** Someone could leave every one of them on, so a hard day counts it as if they did. */
+  mayStayOn: boolean
   overridden: boolean
   /** The surge class in effect (stated or derived); null when the appliance has no start-up surge. */
   startClass: SurgeClass | null
@@ -61,7 +68,8 @@ export interface SelectedItem extends CatalogItem {
 
 export interface SurgeStarter { itemId: string; itemName: string; delta: number; seconds: number }
 /** The start-up the inverter must ride: which units were assumed to start together, and for how long. */
-export interface SurgeProfile { surgeW: number; seconds: number; starters: SurgeStarter[] }
+/** `runningW` is what runs while the starters start: at least the kit's running load, and always with the starters in it. */
+export interface SurgeProfile { surgeW: number; runningW: number; seconds: number; starters: SurgeStarter[] }
 
 /** The kit's inverter: one unit, or identical units in parallel. Every rating and current is the whole set's. */
 export interface InverterPick {
@@ -342,7 +350,10 @@ export interface SizingResult {
   volts: Voltage
   chemistry: ChemistryId
   chemistryLabel: string
+  /** The most likely to be on in one moment: what the inverter carries. */
   runningW: number
+  /** Everything on the list at once, which is only the same when it is likely. */
+  connectedW: number
   surgeW: number
   surgeSeconds: number
   /** DC current at the battery while the load starts: the surge watts over the bank voltage and the inverter's losses. */

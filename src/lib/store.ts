@@ -6,7 +6,8 @@ import { DEFAULT_ELECTRICAL, HOURS_MAX, HOURS_MIN, PROJECT_NAME_MAX, type Custom
 import { MOST_PANELS, SOLAR } from './solar'
 import { newestById } from './sync'
 
-export const DEFAULT_QTY: Record<string, number> = { fridge: 1, lights: 1, router: 1, tv: 1, phone: 2, laptop: 1 }
+/** A typical home. Every first project started with this list once, so copies of it are still saved in browsers and accounts. */
+export const EXAMPLE_QTY: Record<string, number> = { fridge: 1, lights: 1, router: 1, tv: 1, phone: 2, laptop: 1 }
 const DEFAULT_HOURS = 10
 const DEFAULT_ROOF_M2 = 40
 /** The smallest duty a typed value can store; the engine applies its own floor too. */
@@ -26,12 +27,16 @@ function nextId(projects: readonly Project[]): string {
 
 const now = (): number => Date.now()
 
-/** `qty` is the appliance list it starts with: the example list for a first visit's project, none for one added later. */
-function newProject(projects: readonly Project[], name: string, qty: Record<string, number>, id: string = nextId(projects), updatedAt: number = now()): Project {
-  return {
-    id, name, qty: { ...qty }, custom: [], hours: DEFAULT_HOURS, volts: 48, chemistry: 'lifepo4',
-    batteryUnit: null, solar: null, requester: null, dutyOverrides: {}, electrical: { ...DEFAULT_ELECTRICAL }, updatedAt,
-  }
+type Blank = Omit<Project, 'id' | 'name' | 'requester' | 'updatedAt'>
+
+/** What a project holds before anyone has chosen anything: no appliances, and the app's starting battery settings. */
+const blank = (): Blank => ({
+  qty: {}, custom: [], hours: DEFAULT_HOURS, volts: 48, chemistry: 'lifepo4', batteryUnit: null, solar: null,
+  dutyOverrides: {}, electrical: { ...DEFAULT_ELECTRICAL },
+})
+
+function newProject(projects: readonly Project[], name: string, id: string = nextId(projects), updatedAt: number = now()): Project {
+  return { id, name, ...blank(), requester: null, updatedAt }
 }
 
 /**
@@ -39,20 +44,25 @@ function newProject(projects: readonly Project[], name: string, qty: Record<stri
  * any saved copy outranks it.
  */
 export function initialStore(t: Dictionary = DEFAULT_NAMES): Store {
-  const p = newProject([], t.ui.firstProject, DEFAULT_QTY, SEED_ID, 0)
+  const p = newProject([], t.ui.firstProject, SEED_ID, 0)
   return { version: 1, projects: [p], currentId: p.id }
 }
 
 /**
- * The store with a first project nobody has edited named in `t`'s language. Such a project is still stamped 0 and
- * still has the first project's name in some language, so it is still the one a page made up, in whatever language
- * that page was in. One that was edited, or one saved unstamped under a name a person chose, keeps its name.
+ * The store with a first project nobody has edited as a first visit shows it now: named in `t`'s language, and without
+ * the example list such a project once started with. It is still stamped 0 and still has the first project's name in
+ * some language, so it is still the one a page made up. One that was edited, or one saved unstamped under a name a
+ * person chose, stays as it is.
  */
-export function nameFirstProject(store: Store, t: Dictionary): Store {
-  const name = t.ui.firstProject
-  const isOtherLanguageDefault = (p: Project) => p.updatedAt === 0 && p.name !== name && FIRST_NAMES.includes(p.name)
-  if (!store.projects.some(isOtherLanguageDefault)) return store
-  return { ...store, projects: store.projects.map((p) => (isOtherLanguageDefault(p) ? { ...p, name } : p)) }
+export function freshenFirstProject(store: Store, t: Dictionary): Store {
+  const freshen = (p: Project): Project => {
+    if (p.updatedAt !== 0 || !FIRST_NAMES.includes(p.name)) return p
+    const isUntouchedExample = isSampleList(p) && isBlank({ ...p, qty: {} })
+    if (p.name === t.ui.firstProject && !isUntouchedExample) return p
+    return { ...p, name: t.ui.firstProject, qty: isUntouchedExample ? {} : p.qty }
+  }
+  const projects = store.projects.map(freshen)
+  return projects.every((p, i) => p === store.projects[i]) ? store : { ...store, projects }
 }
 
 /**
@@ -90,21 +100,31 @@ export function withSetAside(store: Store, setAside: readonly Project[], isOwn: 
 export function isSampleList(p: Project): boolean {
   const added = Object.entries(p.qty).filter(([, n]) => n > 0)
   return Object.keys(p.dutyOverrides).length === 0
-    && added.length === Object.keys(DEFAULT_QTY).length
-    && added.every(([id, n]) => DEFAULT_QTY[id] === n)
+    && added.length === Object.keys(EXAMPLE_QTY).length
+    && added.every(([id, n]) => EXAMPLE_QTY[id] === n)
 }
 
 /** A project's custom appliances, without the meter reading: a reading is only kept while it counts. */
 const withoutReading = (p: Project): CustomLoad[] => p.custom.filter((c) => !isWholeHome(c))
 
-/** The open project with the example list in place of its own. Its custom appliances stay in the catalog, at none. */
-export function restoreExample(store: Store): Store {
-  return patchCurrent(store, { qty: { ...DEFAULT_QTY }, custom: withoutReading(currentProject(store)), dutyOverrides: {} })
+/** Whether nothing has been chosen in a project yet: starting over would change nothing. Its name and its client do not count. */
+export function isBlank(p: Project): boolean {
+  const start = blank()
+  const electrical = Object.keys(start.electrical) as (keyof Electrical)[]
+  return hasSameLoads(p, { ...p, ...start })
+    && p.volts === start.volts && p.chemistry === start.chemistry && p.batteryUnit === null && p.solar === null
+    && electrical.every((key) => p.electrical[key] === start.electrical[key])
 }
 
-/** The open project with no appliances, to start a list of one's own. */
-export function clearAppliances(store: Store): Store {
-  return patchCurrent(store, { qty: {}, custom: withoutReading(currentProject(store)), dutyOverrides: {} })
+/** The open project with nothing chosen in it. It keeps its name and its client. */
+export function startOver(store: Store): Store {
+  return patchCurrent(store, blank())
+}
+
+/** Undo a list that was replaced, or a project started over: everything `before` had chosen, under the name and client the project has now. */
+export function takeBack(store: Store, before: Project): Store {
+  const { id, name: _name, requester: _requester, updatedAt: _updatedAt, ...chosen } = before
+  return patchProject(store, id, chosen)
 }
 
 export function currentProject(store: Store): Project {
@@ -126,9 +146,9 @@ export function numberedName(store: Store, t: Dictionary): string {
   return tr(t, 'projectNumbered', { n: store.projects.length + 1 })
 }
 
-/** A project of one's own, opened: it starts with no appliances. Only a first visit's project has the example list. */
+/** A project of one's own, opened: it starts with no appliances. */
 export function addProject(store: Store, name: string = numberedName(store, DEFAULT_NAMES)): Store {
-  const p = newProject(store.projects, name, {})
+  const p = newProject(store.projects, name)
   return { ...store, projects: [...store.projects, p], currentId: p.id }
 }
 

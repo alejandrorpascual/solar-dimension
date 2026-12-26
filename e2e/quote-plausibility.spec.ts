@@ -1,7 +1,8 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { quotesEn } from '../src/i18n/quotes-en'
 import { firstProjectId, misreadQuoteSpec, quoteRetryStates, setQuoteRetries, setQuoteTotalOverride } from './db'
 import { quotePdf, quotePdfOfPages, signUp, uploadQuotes, verdictHeading } from './quotes'
+import { test } from './typical-home'
 
 /** SolarTec's battery line in SAMPLE_QUOTES (src/lib/quote-fixtures.ts): 8 batteries of 5.12 kWh. */
 const SOLARTEC_BATTERY_LINE = 1

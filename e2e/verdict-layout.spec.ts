@@ -1,6 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { firstProjectId, renameQuoteVendor } from './db'
 import { openVerdictFromTray, quotePdf, signUp, uploadQuotes, verdictHeading } from './quotes'
+import { test } from './typical-home'
 
 /** A vendor name that a 400 px column cuts short and a page-wide card does not. */
 const LONG_VENDOR = 'Sol del Valle Instalaciones'

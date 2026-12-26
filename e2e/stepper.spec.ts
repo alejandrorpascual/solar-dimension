@@ -1,8 +1,9 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
-import { DEFAULT_QTY } from '../src/lib/store'
+import { expect, type Locator, type Page } from '@playwright/test'
+import { EXAMPLE_QTY } from '../src/lib/store'
 import { switchLanguage } from './header'
 import { PHONE } from './phone'
 import { hideProjects, openProjectCard, renameOpenProject, showProjects } from './projects'
+import { test } from './typical-home'
 
 type Language = 'English' | 'Español'
 interface Box { x: number; y: number; width: number; height: number }
@@ -48,7 +49,7 @@ const TWO_ROW_WIDTH = 1100
 /** As long as a project name can be, so it cannot fit beside the button on a phone. */
 const LONG_NAME = 'Grandmother’s beach house, upstairs flat and the garage shed'
 /** How many units a first visit's project starts with: the example list's 6 appliances, with two phone chargers among them. */
-const STARTING_APPLIANCES = Object.values(DEFAULT_QTY).reduce((sum, qty) => sum + qty, 0)
+const STARTING_APPLIANCES = Object.values(EXAMPLE_QTY).reduce((sum, qty) => sum + qty, 0)
 
 /** Web fonts swap in late on a cold browser and change every width in the header; measure after they settle. */
 const fontsReady = (page: Page) => page.evaluate(() => document.fonts.ready.then(() => undefined))

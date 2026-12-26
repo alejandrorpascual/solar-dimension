@@ -16,12 +16,12 @@ export interface BankForRuntime { bankWh: number; bankAh: number; bankContinuous
 /**
  * Energy over the window with every cycling or momentary duty scaled; continuous loads do not move. No floor here:
  * a barrier's 3% stays 3%, the override floor lives in effectiveDuty. With `acDuty`, every air conditioner runs at
- * that duty instead, its own or the user's set aside.
+ * that duty instead, its own or the user's set aside, and so does what people may simply leave on.
  */
 export function scenarioLoadWh(items: readonly SelectedItem[], hours: number, dutyFactor: number, acDuty?: number): number {
   return items.reduce((sum, i) => {
-    const duty = i.acType && acDuty !== undefined ? acDuty
-      : i.kind === 'continuous' ? i.effectiveDuty : Math.min(1, i.effectiveDuty * dutyFactor)
+    const duty = acDuty !== undefined && i.mayStayOn ? acDuty
+      : i.kind === 'continuous' || (i.typicalDuty >= 1 && !i.overridden) ? i.effectiveDuty : Math.min(1, i.effectiveDuty * dutyFactor)
     return sum + i.watts * duty * hours * i.qty
   }, 0)
 }

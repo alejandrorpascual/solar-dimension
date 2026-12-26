@@ -11,11 +11,11 @@ describe('groupByKind', () => {
   test('orders always-on, cycling, then momentary, keeping catalog order inside each group', () => {
     const groups = groupByKind(kit({ barrier: 1, fridge: 1, lights: 1, freezer: 1, router: 1 }).items)
     expect(groups.map((g) => g.kind)).toEqual(['continuous', 'cycling', 'momentary'])
-    expect(groups.map((g) => g.items.map((i) => i.id))).toEqual([['lights', 'router'], ['fridge', 'freezer'], ['barrier']])
+    expect(groups.map((g) => g.items.map((i) => i.id))).toEqual([['router'], ['fridge', 'freezer', 'lights'], ['barrier']])
   })
 
   test('drops kinds with nothing selected', () => {
-    expect(groupByKind(kit({ lights: 1 }).items).map((g) => g.kind)).toEqual(['continuous'])
+    expect(groupByKind(kit({ router: 1 }).items).map((g) => g.kind)).toEqual(['continuous'])
     expect(groupByKind([])).toEqual([])
   })
 })

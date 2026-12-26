@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { switchLanguage } from './header'
+import { test } from './typical-home'
 
 test('the kit is drawn at the end: battery and inverter with their sizes, and the panels once there are some', async ({ page }) => {
   await page.goto('/?step=4')

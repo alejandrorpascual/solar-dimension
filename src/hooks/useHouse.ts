@@ -145,7 +145,7 @@ export function useHouse(store: Store, commit: (s: Store) => void, entry: HouseE
       setFlow(dropHeld(flow))
     },
     askMore: () => setFlow({ ...flow, phase: { name: 'ask' }, notes: [] }),
-    showKit: () => setFlow({ ...flow, phase: { name: 'kit' }, hasSeenKit: true }),
+    showKit: () => setFlow({ ...flow, phase: { name: 'kit' } }),
     edit: (next: Project) => write(next, settleEdit(flow, next)),
     note: (note: HouseNote) => setFlow({ ...latest.current.flow, notes: [note] }),
     clearNotes: () => { if (flow.notes.length > 0) setFlow({ ...flow, notes: [] }) },

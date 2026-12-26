@@ -1,12 +1,13 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import { switchLanguageOnLoad } from './header'
 import { PHONE } from './phone'
 import { RETRY_AFTER_MS } from './projects'
+import { test } from './typical-home'
 
 const STORAGE_KEY = 'solar-dimension.projects.v1'
 
 /** A saved 12 V AGM project with these loads and this battery, opened on first load. */
-const seedAgmProject = (page: Page, patch: { qty: Record<string, number>; hours: number; batteryUnit: string | null }) =>
+const seedAgmProject = (page: Page, patch: { qty: Record<string, number>; dutyOverrides?: Record<string, number>; hours: number; batteryUnit: string | null }) =>
   page.addInitScript(({ key, patch }) => {
     if (localStorage.getItem(key)) return
     const project = { id: 'p1', name: 'Garita', custom: [], volts: 12, chemistry: 'agm', updatedAt: 1, ...patch }
@@ -37,7 +38,7 @@ for (const language of ['English', 'Español'] as const) {
 
   test(`a kit with 2 failing checks says so beside its figures, and the line moves to the checks, in ${language}`, PHONE, async ({ page }) => {
     // A microwave for 8 h on 12 V 100 Ah AGM units: the bank's continuous current and the fuse need attention.
-    await seedAgmProject(page, { qty: { micro: 1 }, hours: 8, batteryUnit: '12-100' })
+    await seedAgmProject(page, { qty: { micro: 1 }, dutyOverrides: { micro: 0.08 }, hours: 8, batteryUnit: '12-100' })
     await page.goto('/?step=4')
     if (language !== 'English') await switchLanguageOnLoad(page, language)
     const kitLine = page.getByRole('button', { name: words.line, exact: true })

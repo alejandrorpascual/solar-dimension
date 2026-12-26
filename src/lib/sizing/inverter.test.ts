@@ -17,7 +17,7 @@ describe('surgeRatedFor', () => {
 })
 
 describe('pickInverter', () => {
-  const profile = (surgeW: number, seconds: number) => ({ surgeW, seconds, starters: [] })
+  const profile = (surgeW: number, seconds: number) => ({ surgeW, seconds })
 
   test('needs headroom over the running load and a surge rating that lasts long enough', () => {
     expect(pickInverter(2000, profile(5000, 3), 48, INVERTERS)).toMatchObject({ unit: { w: 3000 }, count: 1 })
@@ -32,7 +32,7 @@ describe('pickInverter', () => {
 })
 
 describe('pickInverter with units that run in parallel', () => {
-  const profile = (surgeW: number, seconds: number) => ({ surgeW, seconds, starters: [] })
+  const profile = (surgeW: number, seconds: number) => ({ surgeW, seconds })
   const unit = (w: number, maxParallel?: number, volts: Inverter['volts'] = [48]): Inverter =>
     ({ w, surge: w * 2, volts, surgeSeconds: 5, ...(maxParallel ? { maxParallel } : {}) })
 
@@ -58,7 +58,7 @@ describe('pickInverter with units that run in parallel', () => {
   })
 
   test('the count agrees with the test a single unit takes, whatever the ratings divide to', () => {
-    const profileOf = (surgeW: number) => ({ surgeW, seconds: 1, starters: [] })
+    const profileOf = (surgeW: number) => ({ surgeW, seconds: 1 })
     for (const w of [2999.7, 3333.3, 7000.1, 8000]) {
       for (const running of [4000.3, 9601, 12800, 15999.9, 16000.1]) {
         const table = [{ ...unit(w, 50), surge: w * 1.7 }]
@@ -148,7 +148,7 @@ describe('wholeUnits', () => {
 
 describe('an empty hardware list', () => {
   test('says so, instead of failing somewhere inside the pick', () => {
-    expect(() => pickInverter(1000, { surgeW: 1000, seconds: 1, starters: [] }, 48, [])).toThrow('The hardware catalog lists no inverter')
+    expect(() => pickInverter(1000, { surgeW: 1000, seconds: 1 }, 48, [])).toThrow('The hardware catalog lists no inverter')
   })
 })
 
@@ -162,16 +162,16 @@ describe('asOne', () => {
 
 describe('toInverterPick', () => {
   test('reports the applicable surge rating, whether it covers the peak, and the DC currents', () => {
-    const pick = toInverterPick(single(three), { surgeW: 5000, seconds: 20, starters: [] }, 48, 2000)
+    const pick = toInverterPick(single(three), { surgeW: 5000, seconds: 20 }, 48, 2000)
     expect(pick).toMatchObject({ count: 1, unitW: 3000, w: 3000, voltsOk: true, surgeRatedW: 4500, surgeOk: false, surgeSeconds: 5, surgeLong: { w: 4500, seconds: 30 } })
     expect(pick.continuousA).toBeCloseTo(3000 / 48 / 0.9)
     expect(pick.surgeA).toBeCloseTo(6000 / 48 / 0.9)
     const noLong: Inverter = { w: 1000, surge: 2000, volts: [12], surgeSeconds: 3 }
-    expect(toInverterPick(single(noLong), { surgeW: 1500, seconds: 1, starters: [] }, 24, 500)).toMatchObject({ voltsOk: false, surgeLong: null, surgeOk: true })
+    expect(toInverterPick(single(noLong), { surgeW: 1500, seconds: 1 }, 24, 500)).toMatchObject({ voltsOk: false, surgeLong: null, surgeOk: true })
   })
 
   test('says whether the rating covers the running load, and whether the headroom is on top', () => {
-    const quiet = { surgeW: 0, seconds: 0, starters: [] }
+    const quiet = { surgeW: 0, seconds: 0 }
     expect(toInverterPick(single(three), quiet, 48, 2400)).toMatchObject({ runningOk: true, headroomOk: true })
     expect(toInverterPick(single(three), quiet, 48, 2401)).toMatchObject({ runningOk: true, headroomOk: false })
     expect(toInverterPick(single(three), quiet, 48, 3000)).toMatchObject({ runningOk: true, headroomOk: false })
@@ -179,14 +179,14 @@ describe('toInverterPick', () => {
   })
 
   test('a parallel set is reported as a whole: totals for the ratings and currents, with the unit and the count beside them', () => {
-    const pick = toInverterPick({ unit: three, count: 2 }, { surgeW: 8000, seconds: 20, starters: [] }, 48, 4800)
+    const pick = toInverterPick({ unit: three, count: 2 }, { surgeW: 8000, seconds: 20 }, 48, 4800)
     expect(pick).toMatchObject({
       count: 2, unitW: 3000, w: 6000, surge: 12000, surgeSeconds: 5, surgeLong: { w: 9000, seconds: 30 },
       surgeRatedW: 9000, surgeOk: true, runningOk: true, headroomOk: true, voltsOk: true,
     })
     expect(pick.continuousA).toBeCloseTo(6000 / 48 / 0.9)
     expect(pick.surgeA).toBeCloseTo(12000 / 48 / 0.9)
-    expect(toInverterPick({ unit: three, count: 2 }, { surgeW: 0, seconds: 0, starters: [] }, 48, 4801)).toMatchObject({ runningOk: true, headroomOk: false })
+    expect(toInverterPick({ unit: three, count: 2 }, { surgeW: 0, seconds: 0 }, 48, 4801)).toMatchObject({ runningOk: true, headroomOk: false })
   })
 
   test('headroom is a whole percent rounded down, exact at whole fractions and never negative', () => {

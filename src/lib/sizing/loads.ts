@@ -1,5 +1,7 @@
 import { SIZING, type CatalogItem, type LoadKind, type SurgeClass } from '../catalog'
-import { isWholeHome, windowWatts } from '../home-use'
+import { averageFrom, isWholeHome, worstStart } from '../home-use'
+import { hourlyShares, usePatternOf } from '../use-patterns'
+import { mostAtOnce, type UnitRun } from './at-once'
 import type { SelectedItem, SimultaneousStarts, SurgeProfile, SurgeStarter } from './types'
 
 const SECONDS_PER_HOUR = 3600
@@ -57,16 +59,67 @@ export function effectiveDuty(item: CatalogItem, overrides: Record<string, numbe
 /** The whole units counted for an appliance: a fraction rounds down, and a quantity that is not a finite number counts as none. */
 export const unitsOf = (qty: number | undefined): number => (typeof qty === 'number' && Number.isFinite(qty) ? Math.trunc(qty) : 0)
 
+const HOURS_IN_DAY = 24
+const ALWAYS: readonly number[] = [1]
+
+interface Use { item: CatalogItem; runs: UnitRun[]; typical: UnitRun[]; overridden: boolean }
+
+/** The ids whose first unit stays on for the whole power cut: the largest of each group people keep one of on. */
+function keptOnIds(chosen: readonly CatalogItem[]): ReadonlySet<string> {
+  const byGroup = new Map<string, CatalogItem>()
+  for (const item of chosen) {
+    const group = usePatternOf(item.id)?.keptOn
+    const held = group && byGroup.get(group)
+    if (group && (!held || item.watts > held.watts)) byGroup.set(group, item)
+  }
+  return new Set([...byGroup.values()].map((i) => i.id))
+}
+
+/** How the units of one appliance run through a day, as a home uses them or as the person set them to. */
+function useOf(item: CatalogItem, count: number, isKeptOn: boolean, overrides: Record<string, number>): Use {
+  const pattern = usePatternOf(item.id)
+  const { duty, overridden } = effectiveDuty(pattern ? { ...item, kind: 'cycling' } : item, overrides)
+  // The heat keeps every air conditioner on, whatever share it was given; the rest stay as the person said.
+  const mayStayOn = Boolean(item.acType) || (pattern?.keptOn !== undefined && !overridden)
+  const run = (n: number, shares: readonly number[]): UnitRun => ({ count: n, watts: item.watts, shares, isCooking: pattern?.isCooking ?? false, mayStayOn })
+  if (item.use) {
+    const logged = [run(count, item.use.hourlyWatts.map((w) => Math.min(1, w / item.watts)))]
+    return { item, runs: logged, typical: logged, overridden: false }
+  }
+  const typical = !pattern ? [run(count, [effectiveDuty(item, {}).duty])]
+    : isKeptOn ? [run(1, ALWAYS), run(count - 1, hourlyShares(pattern))].filter((r) => r.count > 0)
+      : [run(count, hourlyShares(pattern))]
+  return { item, runs: overridden ? [run(count, [duty])] : typical, typical, overridden }
+}
+
+/** The watts each hour of the day takes on average. */
+export const hourlyWattsOf = (runs: readonly UnitRun[]): number[] =>
+  Array.from({ length: HOURS_IN_DAY }, (_, h) => runs.reduce((sum, r) => sum + r.count * r.watts * r.shares[h % r.shares.length]!, 0))
+
+/** The share of the time the units run, together, in the hours of the power cut. */
+const dutyFrom = (runs: readonly UnitRun[], start: number, hours: number): number =>
+  runs.reduce((sum, r) => sum + r.count * averageFrom(r.shares, start, hours), 0) / runs.reduce((sum, r) => sum + r.count, 0)
+
+/**
+ * The appliances counted, each with what it takes in a power cut of `hours` that starts when the whole home uses the
+ * most: every appliance is read over the same hours, not over its own worst ones.
+ */
 export function selectItems(items: readonly CatalogItem[], qty: Record<string, number>, hours: number, overrides: Record<string, number>): SelectedItem[] {
-  return items
-    .filter((a) => unitsOf(qty[a.id]) > 0)
-    .map((a) => {
+  const chosen = items.filter((a) => unitsOf(qty[a.id]) > 0)
+  const kept = keptOnIds(chosen)
+  const uses = chosen.map((a) => useOf(a, unitsOf(qty[a.id]), kept.has(a.id), overrides))
+  const start = worstStart(hourlyWattsOf(uses.flatMap((u) => u.runs)), hours)
+  return uses
+    .map(({ item: a, runs, typical, overridden }) => {
       const n = unitsOf(qty[a.id])
-      const { duty, overridden } = a.use ? { duty: Math.min(1, windowWatts(a.use, hours) / a.watts), overridden: false } : effectiveDuty(a, overrides)
+      const duty = dutyFrom(runs, start, hours)
+      const typicalDuty = dutyFrom(typical, start, hours)
       const startClass = surgeClassOf(a)
+      const pattern = usePatternOf(a.id)
       return {
         ...a, qty: n, totalWatts: a.watts * n, wh: Math.round(a.watts * duty * hours * n),
-        kind: loadKindOf(a), effectiveDuty: duty, overridden,
+        kind: pattern ? 'cycling' as const : loadKindOf(a), effectiveDuty: duty, typicalDuty, overridden, runs,
+        mayStayOn: runs.some((r) => r.mayStayOn),
         startClass, surgeSeconds: startClass ? SIZING.SURGE_SECONDS[startClass] : 0, surgeDelta: a.surge - a.watts,
       }
     })
@@ -84,20 +137,35 @@ function startUnits(items: readonly SelectedItem[]): StartUnit[] {
     .sort((a, b) => b.delta - a.delta || b.seconds - a.seconds || a.itemId.localeCompare(b.itemId))
 }
 
+/** The most likely on at once while these units are on for sure: they start, whatever the odds of the rest. */
+function runningWith(items: readonly SelectedItem[], starters: readonly SurgeStarter[], runningW: number): number {
+  const others = items.flatMap((item) => {
+    const starting = starters.filter((s) => s.itemId === item.id).length
+    return item.runs.reduceRight<{ left: number; runs: UnitRun[] }>(({ left, runs }, run) => {
+      const taken = Math.min(left, run.count)
+      return { left: left - taken, runs: [...runs, { ...run, count: run.count - taken }] }
+    }, { left: starting, runs: [] }).runs
+  })
+  const startersW = starters.reduce((sum, s) => sum + (items.find((i) => i.id === s.itemId)?.watts ?? 0), 0)
+  return Math.max(runningW, mostAtOnce(others) + startersW)
+}
+
 /**
- * The start-up peak: the running load plus the surge of the units assumed to start together. The largest always
- * counts, so one starter gives today's single-motor figure. Momentary loads (a gate) are not assumed to start with
- * the rest unless every motor is.
+ * The start-up peak: the load running while the units assumed to start together do so, plus their surge. The largest
+ * always counts, so one starter gives today's single-motor figure. Momentary loads (a gate) are not assumed to start
+ * with the rest unless every motor is.
  */
 export function surgeProfile(items: readonly SelectedItem[], runningW: number, starts: SimultaneousStarts): SurgeProfile {
   const all = startUnits(items)
   const first = all[0]
-  if (!first) return { surgeW: runningW, seconds: 0, starters: [] }
+  if (!first) return { surgeW: runningW, runningW, seconds: 0, starters: [] }
   const pool = starts === 'all' ? all.slice(1) : all.slice(1).filter((u) => !u.momentary)
   const rest = starts === 'all' ? pool : pool.slice(0, Math.max(0, Math.trunc(starts) - 1))
   const starters = [first, ...rest].map(({ momentary: _m, ...s }) => s)
+  const withStarters = runningWith(items, starters, runningW)
   return {
-    surgeW: runningW + starters.reduce((sum, s) => sum + s.delta, 0),
+    runningW: withStarters,
+    surgeW: withStarters + starters.reduce((sum, s) => sum + s.delta, 0),
     seconds: Math.max(...starters.map((s) => s.seconds)),
     starters,
   }

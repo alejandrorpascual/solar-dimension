@@ -5,32 +5,23 @@ import { EMPTY_FORM, parseCustom } from './custom'
 import { computeProject } from './project-summary'
 import { compute } from './sizing'
 import {
-  addCustom, addProject, clampHours, clearAppliances, currentProject, deleteProject, duplicateProject, initialStore, parseQty, patchCurrent, patchProject,
-  hasSameLoads, isSampleList, nameFirstProject, numberedName, rekeySeed, removeCustom, removeUnreadCustom, restoreExample, restoreProject, selectProject, setDutyIn, setElectricalIn, setHoursIn, setQty, setQtyIn,
+  addCustom, addProject, clampHours, currentProject, deleteProject, duplicateProject, initialStore, parseQty, patchCurrent, patchProject,
+  EXAMPLE_QTY, hasSameLoads, isBlank, isSampleList, freshenFirstProject, numberedName, rekeySeed, removeCustom, removeUnreadCustom, restoreProject, selectProject, setDutyIn, startOver, takeBack, setElectricalIn, setHoursIn, setQty, setQtyIn,
   renameProject, setSolarIn, takenLoadIds, unreadCustomCount, withSetAside, withSolarAim, withSolarDetails, withSolarPanels, withSolarSpace, withSolarSun,
 } from './store'
 import { DEFAULT_ELECTRICAL, PROJECT_NAME_MAX, ProjectSchema, StoreSchema, type Project, type Store } from './schema'
 
 describe('project store', () => {
-  test('starts with one Home project of essentials at 48 V for 10 h', () => {
+  test('starts with one empty Home project at 48 V for 10 h', () => {
     const s = initialStore()
     expect(s.projects).toHaveLength(1)
     const p = currentProject(s)
     expect(p.name).toBe('Home')
-    expect(p.qty.fridge).toBe(1)
+    expect(p.qty).toEqual({})
     expect(p.volts).toBe(48)
     expect(p.hours).toBe(10)
     expect(p.updatedAt).toBe(0)
     expect(p.batteryUnit).toBeNull()
-  })
-
-  test('a new project starts with no appliances, while the first visit keeps the example list', () => {
-    const first = initialStore()
-    expect(isSampleList(currentProject(first))).toBe(true)
-    const added = currentProject(addProject(first, 'Cabin'))
-    expect(added.qty).toEqual({})
-    expect(added.custom).toEqual([])
-    expect(isSampleList(currentProject(first))).toBe(true)
   })
 
   test('new and duplicated projects keep the battery choice rules', () => {
@@ -138,7 +129,9 @@ describe('editing any project, not just the open one', () => {
   })
 
   test('hasSameLoads ignores zero quantities and notices hours, quantities and custom loads', () => {
-    const { s, homeId } = twoProjects()
+    const two = twoProjects()
+    const { homeId } = two
+    const s = patchProject(two.s, homeId, { qty: { ...EXAMPLE_QTY } })
     const home = s.projects[0]!
     const zeroed = setQtyIn(setQtyIn(s, homeId, 'tv', 0), homeId, 'tv', 1).projects[0]!
     const withEmptyKey = patchProject(s, homeId, { qty: { ...home.qty, kettle: 0 } }).projects[0]!
@@ -414,22 +407,22 @@ describe('default project names', () => {
 
   test('a first project nobody edited takes the name of the language now shown, and stays unedited', () => {
     const english = addProject(initialStore(), 'Office')
-    const spanish = nameFirstProject(english, es)
+    const spanish = freshenFirstProject(english, es)
     expect(namesOf(spanish)).toEqual(['Casa', 'Office'])
     expect(spanish.projects[0]!.updatedAt).toBe(0)
-    expect(namesOf(nameFirstProject(spanish, en))).toEqual(['Home', 'Office'])
+    expect(namesOf(freshenFirstProject(spanish, en))).toEqual(['Home', 'Office'])
   })
 
   test('a first project someone edited keeps its name, and so does one saved unstamped under a name they chose', () => {
     const edited = patchCurrent(initialStore(), { hours: 24 })
     const namedByHand: Store = { ...initialStore(), projects: [{ ...currentProject(initialStore()), name: 'Taller' }] }
-    expect(nameFirstProject(edited, es)).toBe(edited)
-    expect(nameFirstProject(namedByHand, es)).toBe(namedByHand)
+    expect(freshenFirstProject(edited, es)).toBe(edited)
+    expect(freshenFirstProject(namedByHand, es)).toBe(namedByHand)
   })
 
   test('a store whose first project already has the name comes back as it was', () => {
     const spanish = initialStore(es)
-    expect(nameFirstProject(spanish, es)).toBe(spanish)
+    expect(freshenFirstProject(spanish, es)).toBe(spanish)
   })
 })
 
@@ -605,44 +598,66 @@ describe('work that was set aside, coming back to its account', () => {
   })
 })
 
-describe('the example list', () => {
-  test('a new project holds it, and any edit ends it', () => {
-    const store = initialStore()
-    const id = currentProject(store).id
+const typicalHome = (): Store => patchCurrent(initialStore(), { qty: { ...EXAMPLE_QTY } })
+
+describe('the example list first projects once started with', () => {
+  test('any edit ends it, and putting the appliance back is the example again', () => {
+    const store = typicalHome()
     expect(isSampleList(currentProject(store))).toBe(true)
     expect(isSampleList(currentProject(setQty(store, 'fridge', 2)))).toBe(false)
-    expect(isSampleList(currentProject(setQty(store, 'fridge', 0)))).toBe(false)
-    expect(isSampleList(currentProject(setDutyIn(store, id, 'fridge', 0.5)))).toBe(false)
+    expect(isSampleList(currentProject(setDutyIn(store, 'p1', 'fridge', 0.5)))).toBe(false)
+    expect(isSampleList(currentProject(setQty(setQty(store, 'fridge', 0), 'fridge', 1)))).toBe(true)
   })
 
-  test('taking an appliance out and putting it back is the example list again', () => {
-    const store = setQty(setQty(initialStore(), 'fridge', 0), 'fridge', 1)
-    expect(isSampleList(currentProject(store))).toBe(true)
+  test('a saved copy nobody touched opens empty and stays unedited', () => {
+    const saved = patchCurrent(initialStore(), { qty: { ...EXAMPLE_QTY }, updatedAt: 0 })
+    expect(freshenFirstProject(saved, getDictionary('en'))).toEqual(initialStore())
   })
 
-  test('clearing it leaves no appliances and keeps the rest of the project', () => {
-    const before = currentProject(initialStore())
-    const after = currentProject(clearAppliances(initialStore()))
-    expect(after.qty).toEqual({})
-    expect(after.dutyOverrides).toEqual({})
-    expect({ name: after.name, hours: after.hours, volts: after.volts }).toEqual({ name: before.name, hours: before.hours, volts: before.volts })
-    expect(isSampleList(after)).toBe(false)
+  test('one with any choice in it, an edit stamp or a name of its own keeps its list', () => {
+    const list = { qty: { ...EXAMPLE_QTY } }
+    const kept = [
+      patchCurrent(initialStore(), { ...list, updatedAt: 1 }),
+      patchCurrent(initialStore(), { ...list, updatedAt: 0, name: 'Taller' }),
+      patchCurrent(initialStore(), { ...list, updatedAt: 0, hours: 24 }),
+      patchCurrent(initialStore(), { ...list, updatedAt: 0, volts: 24 }),
+      patchCurrent(initialStore(), { qty: { ...EXAMPLE_QTY, fridge: 2 }, updatedAt: 0 }),
+    ]
+    for (const store of kept) expect(freshenFirstProject(store, getDictionary('en'))).toBe(store)
   })
 })
 
-describe('restoreExample', () => {
-  test('puts the example list back over an emptied or changed one, at its own quantities and typical running time', () => {
-    const changed = setDutyIn(setQty(initialStore(), 'fridge', 3), initialStore().currentId, 'fridge', 1)
-    for (const store of [changed, clearAppliances(initialStore())]) {
-      expect(isSampleList(currentProject(store))).toBe(false)
-      expect(isSampleList(currentProject(restoreExample(store)))).toBe(true)
-    }
+describe('starting over', () => {
+  const chosen = (): Store => {
+    const loads = addCustom(typicalHome(), { id: 'custom1', name: 'Kiln', watts: 900, surge: 900, duty: 1, note: '' })
+    const tuned = setElectricalIn(setSolarIn(setDutyIn(loads, 'p1', 'fridge', 0.5), 'p1', true), 'p1', { ambientC: 40 })
+    return patchCurrent(tuned, { name: 'Beach house', hours: 24, volts: 24, chemistry: 'agm', batteryUnit: '12-200' })
+  }
+
+  test('leaves nothing chosen but the name, and no other project changes', () => {
+    const store = { ...addProject(chosen(), 'Office'), currentId: 'p1' }
+    const after = startOver(store)
+    expect(currentProject(after)).toEqual({ ...currentProject(initialStore()), name: 'Beach house', updatedAt: expect.any(Number) })
+    expect(isBlank(currentProject(after))).toBe(true)
+    expect(after.projects[1]).toBe(store.projects[1])
   })
 
-  test('keeps the name, the hours and the custom appliances of the open project', () => {
-    const own = addCustom(patchCurrent(initialStore(), { hours: 24 }), { id: 'custom1', name: 'Kiln', watts: 900, surge: 900, duty: 1, note: '' })
-    const restored = currentProject(restoreExample(own))
-    expect(restored.hours).toBe(24)
-    expect(restored.custom.map((c) => c.name)).toEqual(['Kiln'])
+  test('is taken back whole, under the name the project was given meanwhile', () => {
+    const before = currentProject(chosen())
+    const renamed = patchCurrent(startOver(chosen()), { name: 'Cabin' })
+    const { updatedAt, ...back } = currentProject(takeBack(renamed, before))
+    const { updatedAt: _before, ...was } = before
+    expect(back).toEqual({ ...was, name: 'Cabin' })
+    expect(updatedAt).toBeGreaterThan(0)
+  })
+
+  test('each choice alone makes a project worth starting over; a name or an appliance back at none does not', () => {
+    const fresh = initialStore()
+    const choices = [
+      setQty(fresh, 'fridge', 1), patchCurrent(fresh, { hours: 12 }), patchCurrent(fresh, { volts: 24 }), patchCurrent(fresh, { chemistry: 'agm' }),
+      patchCurrent(fresh, { batteryUnit: '12-200' }), setSolarIn(fresh, 'p1', true), setElectricalIn(fresh, 'p1', { ambientC: 40 }),
+    ]
+    expect(choices.map((s) => isBlank(currentProject(s)))).toEqual(choices.map(() => false))
+    expect(isBlank(currentProject(setQty(patchCurrent(fresh, { name: 'Cabin' }), 'fridge', 0)))).toBe(true)
   })
 })

@@ -4,7 +4,7 @@ import { expect, test, vi } from 'vitest'
 import type { Locale } from '../i18n'
 import { CATALOG_SNAPSHOT } from '../lib/catalog-snapshot'
 import { computeProject } from '../lib/project-summary'
-import { currentProject, initialStore, patchCurrent, setElectricalIn } from '../lib/store'
+import { currentProject, EXAMPLE_QTY, initialStore, patchCurrent, setElectricalIn } from '../lib/store'
 import type { Store } from '../lib/schema'
 import { BackupWindow } from './BackupWindow'
 import { RangeInput } from './RangeInput'
@@ -18,7 +18,7 @@ vi.mock('../hooks/useLocale', async () => {
 
 function stepTwo(locale: Locale, setup: (store: Store) => Store = (store) => store): string {
   view.locale = locale
-  const store = setup(initialStore())
+  const store = setup(patchCurrent(initialStore(), { qty: EXAMPLE_QTY }))
   const result = computeProject(currentProject(store), CATALOG_SNAPSHOT)
   return renderToStaticMarkup(createElement(BackupWindow, { store, commit: () => {}, result }))
 }
@@ -28,7 +28,7 @@ function windowSummary(locale: Locale): string {
   return /<p class="muted">([^<]*)<\/p>/.exec(stepTwo(locale))?.[1] ?? ''
 }
 
-test('step 2 counts the starting project as 6 appliances and names its 7 units, in English and Spanish', () => {
+test('step 2 counts a typical home as 6 appliances and names its 7 units, in English and Spanish', () => {
   expect(windowSummary('en')).toMatch(/^Your 6 appliances \(7 units\) draw /)
   expect(windowSummary('es')).toMatch(/^Tus 6 aparatos \(7 unidades\) consumen /)
 })

@@ -77,7 +77,7 @@ describe('kitChecks', () => {
   })
 
   test('a failing check shows its warnings instead of the pass line, and lists every starter', () => {
-    const r = kit({ fridge: 1, micro: 1 }, { volts: 12, chemistry: 'agm', batteryUnit: '12-100', simultaneousStarts: 2 })
+    const r = kit({ fridge: 1, micro: 1 }, { dutyOverrides: { micro: 0.08 }, volts: 12, chemistry: 'agm', batteryUnit: '12-100', simultaneousStarts: 2 })
     const by = Object.fromEntries(kitChecks(en, r, 'en').map((c) => [c.id, c]))
     expect(by.batteryContinuous!.status).toBe('warn')
     expect(by.batteryContinuous!.lines[0]).toContain('allows 90 A continuous')
@@ -410,7 +410,7 @@ describe('kitChecks', () => {
 
 describe('the attention line', () => {
   // A microwave for 8 h on 12 V 100 Ah AGM units: two strings cannot give its current, and the fuse is above the bank.
-  const twoFailing = () => compute({ qty: { micro: 1 }, hours: 8, volts: 12, chemistry: 'agm', batteryUnit: '12-100' }, CATALOG_SNAPSHOT)
+  const twoFailing = () => compute({ qty: { micro: 1 }, dutyOverrides: { micro: 0.08 }, hours: 8, volts: 12, chemistry: 'agm', batteryUnit: '12-100' }, CATALOG_SNAPSHOT)
 
   test('a kit with 2 failing checks says 2 checks need attention, in English and Spanish', () => {
     const r = twoFailing()

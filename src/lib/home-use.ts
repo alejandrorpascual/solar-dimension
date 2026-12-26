@@ -21,12 +21,21 @@ const sum = (list: readonly number[]) => list.reduce((a, b) => a + b, 0)
  * The average watts over a power cut of `hours`, for the cut that starts at the worst time: ten hours through a heavy
  * night take more than ten average ones. Whole days count every hour once.
  */
-export function windowWatts({ hourlyWatts }: HomeUse, hours: number): number {
+export const windowWatts = ({ hourlyWatts }: Pick<HomeUse, 'hourlyWatts'>, hours: number): number =>
+  averageFrom(hourlyWatts, worstStart(hourlyWatts, hours), hours)
+
+/** The average of an hourly figure (one for every hour, or 24) over the `hours` from `start`. */
+export function averageFrom(hourly: readonly number[], start: number, hours: number): number {
+  if (hourly.length === 1) return hourly[0]!
   const length = Math.max(1, Math.ceil(hours))
-  const day = Array.from({ length: HOURS_IN_DAY }, (_, h) => hourlyWatts[h % hourlyWatts.length]!)
-  const rest = length % HOURS_IN_DAY
-  const worst = Math.max(...day.map((_, start) => sum(Array.from({ length: rest }, (_h, i) => day[(start + i) % HOURS_IN_DAY]!))))
-  return (Math.floor(length / HOURS_IN_DAY) * sum(day) + worst) / length
+  const rest = Array.from({ length: length % HOURS_IN_DAY }, (_, i) => hourly[(start + i) % HOURS_IN_DAY]!)
+  return (Math.floor(length / HOURS_IN_DAY) * sum(hourly) + sum(rest)) / length
+}
+
+/** The hour of the day a power cut of this length takes the most from. */
+export function worstStart(hourly: readonly number[], hours: number): number {
+  const averages = hourly.map((_, start) => averageFrom(hourly, start, hours))
+  return averages.indexOf(Math.max(...averages))
 }
 
 const WATTS_PER_KW = 1000

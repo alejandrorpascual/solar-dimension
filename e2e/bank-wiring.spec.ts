@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
-import { expect, test, type Download, type Page } from '@playwright/test'
+import { expect, type Download, type Page } from '@playwright/test'
 import { RETRY_AFTER_MS, showDownload } from './projects'
+import { test } from './typical-home'
 
 /** The default 48 V kit on 12 V 100 Ah units: eight batteries, four in series on each of two strings. */
 async function buildSeriesParallelKit(page: Page): Promise<void> {

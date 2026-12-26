@@ -2,18 +2,16 @@
 .appliances { display: flex; flex-direction: column; gap: var(--space-6); }
 .listnote { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .listnote > .hint { margin-right: var(--space-2); }
-/* A phone opens on the list itself: the note shares its line with Clear all, and what stands above the first row is closer set. */
+/* A phone opens on the list itself: the note shares its line with Start over, and what stands above the first row is closer set. */
 @media (max-width: 639.98px) {
   .stage:has(> .appliances) { gap: var(--space-4); }
   .appliances { gap: var(--space-2); }
-  /* The meter reading keeps to one line until opened, and takes the room of the intro, which the note under it repeats. */
+  /* The meter reading keeps to one line until opened, and takes the room of the intro. */
   .stage:has(> .appliances) .step-head__intro { display: none; }
   .reading-fold:not([open]) > .fold__line { min-height: var(--tap); padding-block: 0; }
   .reading-fold:not([open]) .fold__values { display: none; }
   .listnote > .hint { flex: 1 1 0; min-width: 160px; line-height: 1.4; text-wrap: pretty; }
 }
-/* Where the note and both chips do not fit one line, a chip with nothing to do yet does not take a second one. */
-@container step (max-width: 679.98px) { .listnote__idle { display: none; } }
 .picker { display: grid; gap: var(--space-3); }
 .picker__main { min-width: 0; display: flex; flex-direction: column; gap: var(--space-5); }
 .find > .rooms-select { flex: 0 1 auto; max-width: 50%; padding-right: var(--space-2); text-overflow: ellipsis; field-sizing: content; }

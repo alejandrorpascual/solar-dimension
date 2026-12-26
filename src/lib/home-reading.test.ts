@@ -7,7 +7,7 @@ import { kitNotes } from './kit-checks'
 import { buildParts } from './kit-parts'
 import { computeProject } from './project-summary'
 import { ProjectSchema, type CustomLoad, type Project } from './schema'
-import { clearAppliances, currentProject, hasSameLoads, initialStore, restoreExample, restoreProject, setReading } from './store'
+import { currentProject, EXAMPLE_QTY, hasSameLoads, initialStore, patchCurrent, setReading, startOver, takeBack } from './store'
 
 const HOME: ReadingForm = { ...EMPTY_READING, amps: ['80', '80'] }
 const ONE_WIRE: ReadingForm = { ...EMPTY_READING, wires: 1, volts: '120', amps: ['20', ''] }
@@ -17,7 +17,8 @@ function load(form: ReadingForm): CustomLoad {
   if (!r.ok) throw new Error(r.error)
   return r.item
 }
-const projectWith = (form: ReadingForm, keepsList = false): Project => currentProject(setReading(initialStore(), load(form), keepsList))
+const typicalHome = () => patchCurrent(initialStore(), { qty: { ...EXAMPLE_QTY } })
+const projectWith = (form: ReadingForm, keepsList = false): Project => currentProject(setReading(typicalHome(), load(form), keepsList))
 const kit = (form: ReadingForm, keepsList = false) => computeProject(projectWith(form, keepsList), CATALOG_SNAPSHOT)
 
 describe('readingLoad', () => {
@@ -68,11 +69,11 @@ describe('a reading in the project', () => {
   })
 
   test('it takes the list off unless the user keeps it, and undo brings the list back', () => {
-    const before = currentProject(initialStore())
-    const store = setReading(initialStore(), load(HOME), false)
+    const before = currentProject(typicalHome())
+    const store = setReading(typicalHome(), load(HOME), false)
     expect(currentProject(store).qty).toEqual({ custom1: 1 })
     expect(projectWith(HOME, true).qty).toEqual({ ...before.qty, custom1: 1 })
-    expect(currentProject(restoreProject(store, before))).toMatchObject({ qty: before.qty, custom: [] })
+    expect(currentProject(takeBack(store, before))).toMatchObject({ qty: before.qty, custom: [] })
   })
 
   test('a second reading takes the place of the first, and counts as a change', () => {
@@ -82,10 +83,9 @@ describe('a reading in the project', () => {
     expect(hasSameLoads(currentProject(first), currentProject(second))).toBe(false)
   })
 
-  test('emptying the list or going back to the example drops it', () => {
+  test('starting over drops it', () => {
     const store = setReading(initialStore(), load(HOME), false)
-    expect(currentProject(clearAppliances(store)).custom).toEqual([])
-    expect(currentProject(restoreExample(store)).custom).toEqual([])
+    expect(currentProject(startOver(store)).custom).toEqual([])
   })
 })
 

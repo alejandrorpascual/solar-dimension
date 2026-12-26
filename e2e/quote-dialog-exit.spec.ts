@@ -1,6 +1,7 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import { PHONE } from './phone'
 import { openVerdictFromTray, quotePdf, signUp, uploadQuotes } from './quotes'
+import { test } from './typical-home'
 
 // Issue #192: the hand-off dialog and the must-haves sheet faded in but vanished in one frame when closed. Each must
 // play a short exit, at 1440 px and as the 390 px sheet, and with Reduce Motion on, close with none.

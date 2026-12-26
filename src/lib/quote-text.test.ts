@@ -76,7 +76,7 @@ describe("the kit's own warnings on the verdict", () => {
     expect(kitHold(en, sized(ESSENTIALS))).toBeNull()
   })
   test('a kit that fails its own checks gets one line with how many, in both languages', () => {
-    const r = sized({ micro: 1 }, { hours: 8, volts: 12, chemistry: 'agm', batteryUnit: '12-100' })
+    const r = sized({ micro: 1 }, { dutyOverrides: { micro: 0.08 }, hours: 8, volts: 12, chemistry: 'agm', batteryUnit: '12-100' })
     expect(kitAttentionText(en, r)).toBe('2 checks on your kit need attention. Open the kit to see them.')
     expect(kitAttentionText(es, r)).toBe('2 verificaciones de tu kit necesitan atención. Abre el kit para verlas.')
     const one = { ...r, warnings: r.warnings.filter((w) => w.code !== 'bankDischarge') }

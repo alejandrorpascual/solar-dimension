@@ -252,8 +252,8 @@ describe('kits the audit found with bank wiring under its current', () => {
     expect(printedConductors(r).filter(isShort)).toEqual([])
   })
 
-  test('12 V AGM, twelve sliding-gate motors on 6 V batteries: the one link gets a jumper for each of the six main runs', () => {
-    const r = kit({ qty: { 'gate-slide': 12 }, hours: 1, volts: 12, chemistry: 'agm', batteryUnit: '6-225' })
+  test('12 V AGM, a load as large as twelve gate motors on 6 V batteries: the one link gets a jumper for each of the six main runs', () => {
+    const r = kit({ qty: { load: 1 }, custom: [{ id: 'load', name: 'Motors', watts: 6600, surge: 7700, note: '', duty: 0.033 }], hours: 1, volts: 12, chemistry: 'agm', batteryUnit: '6-225' })
     expect([r.battery!.config, r.batteryUnit, r.cable.runs]).toEqual(['2S1P', '6-225', 6])
     expect(row(r, 'interconnects')).toMatchObject({ gauge: r.cable.gauge, sideBySide: 6 })
     expect(printedConductors(r).filter(isShort)).toEqual([])

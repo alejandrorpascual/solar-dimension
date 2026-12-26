@@ -6,8 +6,8 @@ import { useLocale } from '../../hooks/useLocale'
 import { applianceName, hoursText, trh } from '../../i18n'
 import { heardLines } from '../../lib/house/heard-lines'
 import type { HouseTurn } from '../../lib/house/turn'
-import { coversAsked, runtimeHours, runtimeVerdict } from '../../lib/runtime-text'
-import { hasPanels, type SizingResult } from '../../lib/sizing'
+import { runtimeHours, runtimeVerdict } from '../../lib/runtime-text'
+import type { SizingResult } from '../../lib/sizing'
 import { clampQty } from '../../lib/store'
 import { HOURS_MAX } from '../../lib/schema'
 import { keepUnits } from '../keep-units'
@@ -82,22 +82,6 @@ export function ConfirmSheet({ house, draft, headingRef, turn }: SheetProps & { 
         <button type="button" className="btn btn--primary" onClick={house.confirm}>{t.house.confirmYes}</button>
         <button type="button" className="btn" onClick={() => { house.reject(); draft.restore() }}>{t.house.confirmNo}</button>
       </div>
-    </>
-  )
-}
-
-export function FittedSheet({ house, result, headingRef }: SheetProps) {
-  const { t } = useLocale()
-  const hours = hoursText(t, result.hours)
-  const runs = runtimeHours(result)
-  const text = runs === null || !coversAsked(runs, result.hours) ? 'fittedShort' : hasPanels(result) ? 'fittedPanels' : 'fittedNoPanels'
-  return (
-    <>
-      <div className="hsheet__body">
-        <h1 ref={headingRef} tabIndex={-1} className="hsheet__title">{t.house.fittedTitle}</h1>
-        <p className="hsheet__line">{keepUnits(trh(t, text, { hours }))}</p>
-      </div>
-      <div className="hsheet__foot"><button type="button" className="btn btn--primary" onClick={house.showKit}>{t.house.showKit}</button></div>
     </>
   )
 }

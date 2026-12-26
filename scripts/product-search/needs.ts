@@ -1,7 +1,7 @@
 import { CATALOG_SNAPSHOT } from '../../src/lib/catalog-snapshot'
 import { SIZING, type ChemistryId, type Voltage } from '../../src/lib/catalog'
 import { compute, hasPanels, type SizingInput, type SizingResult } from '../../src/lib/sizing'
-import { DEFAULT_QTY } from '../../src/lib/store'
+import { EXAMPLE_QTY } from '../../src/lib/store'
 
 /** What a found inverter and battery must meet, read from the engine's result. */
 export interface ProductNeeds {
@@ -23,7 +23,7 @@ export interface ProductNeeds {
 
 /** A typical home: the app's default loads plus a 1-ton inverter AC and a washer, 10 hours at 48 V LiFePO₄. */
 export const SPIKE_KIT: SizingInput = {
-  qty: { ...DEFAULT_QTY, ac1i: 1, washer: 1 },
+  qty: { ...EXAMPLE_QTY, ac1i: 1, washer: 1 },
   hours: 10,
   volts: 48,
   chemistry: 'lifepo4',

@@ -1,7 +1,8 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { PHONE } from './phone'
 import { hideProjects, renameOpenProject } from './projects'
 import { pickQuoteFiles, quotePdf, signUp, signUpWithProject, slowQuotePdf, tray, uploadQuotes } from './quotes'
+import { test } from './typical-home'
 
 /** A phone as wide as the app's test device, and the narrowest one: the tray's text wraps there, so it is tallest. */
 const PHONE_WIDTHS = [390, 320] as const

@@ -1,6 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { switchLanguageOnLoad } from './header'
 import { PHONE } from './phone'
+import { test } from './typical-home'
 
 const STORAGE_KEY = 'solar-dimension.projects.v1'
 
@@ -24,7 +25,7 @@ async function openGlossary(page: Page): Promise<void> {
   }).toPass()
 }
 
-test('the kit step\'s Glossary opens on click and lists 11 terms, with the hard and light day figures', async ({ page }, info) => {
+test('the kit step\'s Glossary opens on click and lists 12 terms, with the hard and light day figures', async ({ page }, info) => {
   await seedMicrowave(page)
   await page.goto('/?step=4')
   await expect(glossary(page)).toBeVisible()
@@ -32,7 +33,7 @@ test('the kit step\'s Glossary opens on click and lists 11 terms, with the hard 
   await glossary(page).scrollIntoViewIfNeeded()
   await page.screenshot({ path: info.outputPath(`${info.project.name}-closed.png`) })
   await openGlossary(page)
-  await expect(glossary(page).locator('dt')).toHaveCount(11)
+  await expect(glossary(page).locator('dt')).toHaveCount(12)
   await expect(glossary(page).locator('dt').first()).toHaveText('Running watts')
   await expect(glossary(page).locator('dt').last()).toHaveText('Hard day and light day')
   const hardLight = glossary(page).locator('dd').last()
@@ -52,7 +53,7 @@ test('the Glossary reads in Spanish', PHONE, async ({ page }, info) => {
   await switchLanguageOnLoad(page, 'Español')
   await expect(glossary(page).locator('summary')).toHaveText('Glosario')
   await openGlossary(page)
-  await expect(glossary(page).locator('dt')).toHaveCount(11)
+  await expect(glossary(page).locator('dt')).toHaveCount(12)
   await expect(glossary(page).locator('dt').first()).toHaveText('Vatios en marcha')
   await glossary(page).scrollIntoViewIfNeeded()
   await page.screenshot({ path: info.outputPath(`${info.project.name}-es-open.png`) })

@@ -16,13 +16,13 @@ export type HouseNote =
 
 /** What the sheet shows. A message on its way is not a phase: the sheet stays where it was, so a failure returns to it. */
 export type HousePhase =
-  | { name: 'ask' } | { name: 'question' } | { name: 'confirm'; turn: HouseTurn } | { name: 'fitted' } | { name: 'kit' }
-export interface HouseFlow { phase: HousePhase; pending: Pending; notes: HouseNote[]; hasSeenKit: boolean }
+  | { name: 'ask' } | { name: 'question' } | { name: 'confirm'; turn: HouseTurn } | { name: 'kit' }
+export interface HouseFlow { phase: HousePhase; pending: Pending; notes: HouseNote[] }
 
 export function startFlow(p: Project, entry: HouseEntry): HouseFlow {
   const pending = startingPending(p)
   const isKit = entry === 'kit' && !isFreshHouse(p)
-  return { phase: { name: isKit ? 'kit' : 'ask' }, pending, notes: [], hasSeenKit: !isFreshHouse(p) }
+  return { phase: { name: isKit ? 'kit' : 'ask' }, pending, notes: [] }
 }
 
 /**
@@ -45,10 +45,10 @@ export function hearTurn(flow: HouseFlow, turn: HouseTurn, hasFile: boolean): Ho
   return hasFile ? { ...flow, phase: { name: 'confirm', turn }, notes } : { ...flow, notes }
 }
 
-const placeOf = (project: Project, { pending, hasSeenKit }: HouseFlow): HousePhase => {
+const placeOf = (project: Project, { pending }: HouseFlow): HousePhase => {
   if (!hasOwnLoads(project, pending) && pending.acs.length === 0 && !pending.held) return { name: 'ask' }
   if (nextQuestion(pending)) return { name: 'question' }
-  return { name: hasSeenKit ? 'kit' : 'fitted' }
+  return { name: 'kit' }
 }
 
 /** Where the sheet goes once a message has changed the house: the next question, or the kit when nothing is left to ask. */
@@ -67,7 +67,7 @@ export function settle(flow: HouseFlow, { project, pending, unsized, typical, ne
 
 /** After a change by hand the sheet stays where it is, unless that emptied the house and left no kit to show. */
 export function settleEdit(flow: HouseFlow, project: Project): HouseFlow {
-  const isEmptied = (flow.phase.name === 'kit' || flow.phase.name === 'fitted') && !hasOwnLoads(project, flow.pending)
+  const isEmptied = flow.phase.name === 'kit' && !hasOwnLoads(project, flow.pending)
   return { ...flow, notes: [], phase: isEmptied ? { name: 'ask' } : flow.phase }
 }
 

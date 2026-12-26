@@ -1,10 +1,11 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import {
   countQuoteRows, dailyReads, holdQuoteRow, quoteRetryCount, quoteRetryStates, raiseDailyReadsTo, retryStatementsBehind, seedFailedQuote,
   seedQuoteRows, takeTurn,
 } from './db'
 import { captureRetryCall, postRetry, quotePdf, signUpWithProject, uploadQuotes, type CapturedCall } from './quotes'
 import { BUDGET_DAILY_READS, BUDGET_PORT } from './servers'
+import { test } from './typical-home'
 
 /** The server whose daily read budget is 1 (playwright.config.ts). It shares the build, the database and the session. */
 const BUDGET_SERVER = `http://localhost:${BUDGET_PORT}`

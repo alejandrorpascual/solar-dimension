@@ -2,7 +2,7 @@
 // ends, another account signs in, or a tab is left open. Saving and retrying are in useProjectStore.test.ts.
 import { afterAll, afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { LEGACY_SYNCED_KEY, OWNER_KEY, PENDING_KEY, STORAGE_KEY, UNSENT_KEY_PREFIX, releaseAccountCopy } from '../lib/persistence'
-import { addProject, deleteProject, initialStore, patchCurrent, selectProject, setQty } from '../lib/store'
+import { addProject, deleteProject, EXAMPLE_QTY, initialStore, patchCurrent, selectProject, setQty } from '../lib/store'
 import { account, accounts, clock, net, resetServer, session, tab } from './fake-account-server'
 import { byName, edit, fakeStorage, home, mount, names, openBrowser, storedStore, unmount, type FakeStorage } from './project-store-harness'
 
@@ -50,7 +50,7 @@ async function anaWithClient(): Promise<void> {
 const beaKeptHerOwn = () => expect(account(BEA).map((p) => [p.id, p.name, p.hours])).toEqual([['p1', 'Bea house', 6]])
 /** Bea's account as she left it on her own device: her first project, edited yesterday. */
 function beaHasHerOwnHome(): void {
-  accounts.set(BEA.id, [{ ...initialStore().projects[0]!, name: 'Bea house', hours: 6, updatedAt: clock.now() - DAY_MS }])
+  accounts.set(BEA.id, [{ ...initialStore().projects[0]!, name: 'Bea house', qty: { ...EXAMPLE_QTY }, hours: 6, updatedAt: clock.now() - DAY_MS }])
 }
 
 test("signing out takes the account's projects off the browser, and the next account receives none of them", async () => {

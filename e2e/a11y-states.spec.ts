@@ -1,6 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { PHONE } from './phone'
 import { openBatterySettings, openCustomForm, RETRY_AFTER_MS } from './projects'
+import { test } from './typical-home'
 
 /** A group of toggle buttons: each option's accessible name, matched from its start (an option may add a hint after it). */
 type Group = Record<string, RegExp>

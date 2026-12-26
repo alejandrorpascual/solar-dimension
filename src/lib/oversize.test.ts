@@ -33,7 +33,7 @@ describe('oversizeNote', () => {
   test('a voltage that only matches the bank is not named: the note needs a smaller one', () => {
     // A microwave for 1 h at 24 V: 1,200 W at 8% is 96 Wh, a 125 Wh need, on a 2.4 kWh bank (19 times). 12 V sizes the
     // same 2.4 kWh to carry 1,200 W, and no voltage sizes less.
-    const micro = project({ micro: 1 }, { hours: 1, volts: 24 })
+    const micro = project({ micro: 1 }, { dutyOverrides: { micro: 0.08 }, hours: 1, volts: 24 })
     expect([computeProject(micro, CATALOG_SNAPSHOT), computeProject({ ...micro, volts: 12 }, CATALOG_SNAPSHOT)].map((r) => [r.requiredWh, r.battery?.bankWh]))
       .toEqual([[125, 2400], [125, 2400]])
     expect(oversizeNote(micro, CATALOG_SNAPSHOT)).toBeNull()
