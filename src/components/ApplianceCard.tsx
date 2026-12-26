@@ -4,6 +4,7 @@ import { useLocale } from '../hooks/useLocale'
 import { applianceName, applianceNote, tr, type Dictionary, type Locale } from '../i18n'
 import { fmtW } from '../i18n/format'
 import { mayRunOn240V, needsSplitPhase, type CatalogItem } from '../lib/catalog'
+import { isWholeHome } from '../lib/home-use'
 import type { DutyHint } from '../lib/load-kinds'
 import type { SelectedItem } from '../lib/sizing'
 import { DutyControl } from './DutyControl'
@@ -20,8 +21,8 @@ interface Props {
 }
 
 /** "150 W", "800 W start-up", "runs 35% of the time". The share is left out where the row's picker already says it. */
-function specs(item: CatalogItem, duty: DutyHint | null, hasDutyPicker: boolean, t: Dictionary, locale: Locale): string[] {
-  const runs = !duty || hasDutyPicker ? '' : item.reading ? tr(t, 'averageDraw', { w: fmtW(item.watts * item.duty, locale) })
+function specs(item: CatalogItem, averageDuty: number, duty: DutyHint | null, hasDutyPicker: boolean, t: Dictionary, locale: Locale): string[] {
+  const runs = !duty || hasDutyPicker ? '' : isWholeHome(item) ? tr(t, 'averageDraw', { w: fmtW(item.watts * averageDuty, locale) })
     : duty.kind === 'cycling' ? tr(t, 'specRuns', { pct: duty.pct }) : tr(t, 'specBursts', { min: duty.minutesPerHour })
   return [fmtW(item.watts, locale), item.surge > item.watts ? tr(t, 'specStart', { surge: fmtW(item.surge, locale) }) : '', runs].filter(Boolean)
 }
@@ -53,13 +54,13 @@ export function ApplianceCard({ item, title, qty, onInc, onSet, onRemove, duty =
     next?.focus()
     onRemove?.()
   }
-  const picker = duty?.kind === 'cycling' && !item.reading && selected && onDuty ? <DutyControl item={selected} name={name} onDuty={onDuty} /> : null
+  const picker = duty?.kind === 'cycling' && !isWholeHome(item) && selected && onDuty ? <DutyControl item={selected} name={name} onDuty={onDuty} /> : null
   return (
     <li className={`card${on ? ' card--on' : ''}`}>
       <div className="card__body">
         <span className="card__name">{title ?? name}</span>
         <span className="card__spec">
-          {specs(item, duty, picker !== null, t, locale).map((s, i) => <Fragment key={s}>{i > 0 && ' · '}<span>{s}</span></Fragment>)}
+          {specs(item, selected?.effectiveDuty ?? item.duty, duty, picker !== null, t, locale).map((s, i) => <Fragment key={s}>{i > 0 && ' · '}<span>{s}</span></Fragment>)}
         </span>
         {needsSplitPhase(item) && <span className="card__note">{t.ui.splitPhase}</span>}
         {mayRunOn240V(item) && <span className="card__note">{t.ui.checkNameplate240}</span>}
@@ -69,7 +70,7 @@ export function ApplianceCard({ item, title, qty, onInc, onSet, onRemove, duty =
       {onRemove && (
         <button type="button" className="x" aria-label={tr(t, 'remove', { name })} onClick={(e) => remove(e.currentTarget)}><X size={16} aria-hidden="true" /></button>
       )}
-      {item.reading ? null : on ? (
+      {isWholeHome(item) ? null : on ? (
         <QtyStepper name={name} qty={qty} hasBinAtOne={false} plusRef={plusRef} onSet={(n) => change(() => onSet(n), n === 0)} />
       ) : (
         <button ref={addRef} type="button" className="btn btn--tone add" aria-label={tr(t, 'addOne', { name })} onClick={() => change(onInc, true)}>{t.ui.add}</button>

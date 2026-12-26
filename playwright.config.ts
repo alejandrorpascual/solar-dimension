@@ -25,7 +25,7 @@ const serverEnv = (port: number, dailyReads: number) => [
   `PORT=${port}`, `BETTER_AUTH_URL=http://localhost:${port}`,
   `GOOGLE_CLIENT_ID=${GOOGLE_TEST_CLIENT_ID}`, 'GOOGLE_CLIENT_SECRET=e2e-google-client-secret', `ADMIN_EMAILS=${E2E_ADMIN.email}`,
   'QUOTES_STORAGE=local', 'QUOTES_LOCAL_DIR=.data/e2e-quotes', 'QUOTES_MODEL_STUB=1', `QUOTES_STUB_DELAY_MS=${STUB_READ_MS}`,
-  `QUOTES_POLL_MS=${POLL_MS}`, `QUOTES_DAILY_READS=${dailyReads}`,
+  `QUOTES_POLL_MS=${POLL_MS}`, `QUOTES_DAILY_READS=${dailyReads}`, `HOUSE_DAILY_TURNS=${dailyReads}`,
   'CATALOG_API_TOKEN=e2e-catalog-token-0123456789abcdef0123456789abcdef',
 ].join(' ')
 

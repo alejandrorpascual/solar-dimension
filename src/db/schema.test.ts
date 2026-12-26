@@ -1,6 +1,6 @@
 import { getTableColumns } from 'drizzle-orm'
 import { expect, test } from 'vitest'
-import { appliances, projects, quotes, quoteSettings, quoteUsage } from './schema'
+import { appliances, houseDailyUsage, houseUsage, projects, quotes, quoteSettings, quoteUsage } from './schema'
 
 test('projects table has the columns the store needs', () => {
   const cols = Object.keys(getTableColumns(projects)).sort()
@@ -45,4 +45,9 @@ test('quote_settings holds the must-haves per project', () => {
 
 test('quote_usage counts every upload per user and UTC month, and is never decremented', () => {
   expect(Object.keys(getTableColumns(quoteUsage)).sort()).toEqual(['month', 'uploads', 'userId'])
+})
+
+test('the house assistant keeps counts only, never what was said', () => {
+  expect(Object.keys(getTableColumns(houseUsage)).sort()).toEqual(['day', 'minuteStart', 'minuteTurns', 'turns', 'userId'])
+  expect(Object.keys(getTableColumns(houseDailyUsage)).sort()).toEqual(['day', 'turns'])
 })

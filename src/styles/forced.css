@@ -3,8 +3,8 @@
    so it wins; nothing in it applies outside that mode. */
 @media (forced-colors: active) {
   /* What can be pressed gets an edge, and so does what floats over the page. */
-  .btn, .chip, .st, .x, .add, .opt, .stepper__btn, .qedit__window, .tile, .dl__fmt, .rq-row { border: 1px solid ButtonBorder; }
-  .hmenu__pop, .bsel__pop, .qedit__sugs, .rsheet, .qdialog, .krail__box { border: 1px solid CanvasText; }
+  .btn, .chip, .st, .x, .add, .opt, .stepper__btn, .qedit__window, .tile, .dl__fmt, .rq-row, .house__b, .hpill__face, .hopt, .hround { border: 1px solid ButtonBorder; }
+  .hmenu__pop, .bsel__pop, .qedit__sugs, .rsheet, .qdialog, .krail__box, .hsheet { border: 1px solid CanvasText; }
 
   /* The slider: a track, filled up to its thumb. */
   .range, .range::-webkit-slider-thumb { forced-color-adjust: none; }

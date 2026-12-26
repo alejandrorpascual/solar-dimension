@@ -2,6 +2,7 @@ import type { ConductorKind, WarningParams } from '../lib/sizing'
 import { hasBms, isInverterSet as isSet } from '../lib/sizing/warnings'
 import type { Dictionary } from './types'
 import { quoteItemsEs, quoteItemsInlineEs, quoteItemsListEs, quoteItemsShortEs, quotesEs } from './quotes-es'
+import { houseEs } from './house-es'
 import { requesterEs } from './requester-es'
 
 /** What a bank with no BMS (AGM) does past its rating, said where a lithium bank's BMS would cut out. */
@@ -214,6 +215,7 @@ export const es: Dictionary = {
     inverterVoltage: (p) => `Los inversores de ${p.unitW?.toLocaleString('es-419')} W normalmente son de ${p.voltsList} V. Cambia el voltaje del banco o reduce la carga.`,
     highCurrent: (p) => `${p.amps?.toLocaleString('es-419')} A ${isSet(p) ? 'hacia cada inversor' : 'en el lado de CC'} a ${p.volts} V es difícil de cablear con seguridad${p.nextVolts ? `. Considera ${p.nextVolts} V.` : '.'}`,
     parallelStrings: (p) => `${p.strings} ramas en paralelo se desbalancean. Prefiere unidades más grandes o un voltaje mayor.`,
+    homeUse: (p) => `${p.itemName}. ${p.isPeakGuessed ? 'Es la hora de más consumo, no el momento más alto: dentro de una hora la potencia puede subir muy por encima de su promedio. Averigua los vatios máximos de tu casa antes de comprar el inversor.' : 'Un motor al arrancar puede pasar de eso por unos segundos y pedir un inversor más grande.'}`,
     homeReading: (p) => `${p.itemName}. Es un solo momento en el medidor: lo que estaba apagado no cuenta.${p.hasStart ? '' : ' No indicaste los amperios de arranque, así que un motor al arrancar puede pedir un inversor más grande.'}${p.wireW ? ` Un cable necesita ${p.wireW.toLocaleString('es-419')} W, más de la mitad del inversor de ${p.inverterW?.toLocaleString('es-419')} W. Muchos inversores de fase partida dan solo la mitad a cada cable, así que revísalo con tu instalador.` : ''}`,
     dominantLoad: (p) => `${p.itemName} es el ${p.sharePct}% de la energía. Quitarlo es la forma más barata de reducir el banco.`,
     splitPhase: (p) => `${p.itemName} normalmente funciona a 240 V. Necesitas un inversor de fase partida (240 V) o dos unidades acopladas.`,
@@ -309,8 +311,9 @@ export const es: Dictionary = {
     sections: [
       { heading: 'Qué guardamos', body: 'Tu correo y tu nombre y, si inicias sesión con Google, el identificador de tu cuenta de Google. También guardamos los proyectos que guardes: aparatos, horas, voltaje y elección de baterías y, si los añades, los datos del solicitante para la ficha (nombre, número de documento, teléfono, correo y dirección). Los clientes que guardas con "Guardar en mis clientes", y un formulario de cliente que cerraste sin guardar, se quedan solo en este navegador. Si subes cotizaciones de instaladores, guardamos los archivos y los precios y componentes que leemos de ellos.' },
       { heading: 'Para qué', body: 'Para iniciar tu sesión y mantener tus proyectos en todos tus dispositivos. Si subes cotizaciones de instaladores, también las leemos para compararlas con tu kit (mira Cotizaciones más abajo).' },
-      { heading: 'Con quién lo compartimos', body: 'No vendemos ni compartimos tus datos, salvo con los proveedores que hacen funcionar la app: Vercel y Neon para el alojamiento y la base de datos y, si subes cotizaciones de instaladores, OpenAI para leerlas (mira Cotizaciones más abajo).' },
+      { heading: 'Con quién lo compartimos', body: 'No vendemos ni compartimos tus datos, salvo con los proveedores que hacen funcionar la app: Vercel y Neon para el alojamiento y la base de datos y OpenAI, para leer las cotizaciones de instaladores que subas y los mensajes que envíes al asistente de la casa (mira Cotizaciones y Asistente de la casa más abajo).' },
       { heading: 'Cotizaciones', body: 'Si subes cotizaciones de instaladores, guardamos los archivos de forma privada en Vercel y enviamos cada uno a OpenAI para leer sus precios y componentes, enviándolo de nuevo si falla una lectura o lo reintentas. OpenAI no entrena con los datos enviados a través de su API. OpenAI puede conservar cada archivo que le enviamos hasta 30 días para detectar abusos, o más tiempo si la ley lo exige o hace falta para evitar daños. Guardamos cuántas cotizaciones subes cada mes para aplicar el límite mensual; ese recuento se mantiene aunque borres una cotización. Al eliminar una cotización, o el proyecto al que pertenece, se elimina el archivo.' },
+      { heading: 'Asistente de la casa', body: 'Cuando envías un mensaje al asistente de la casa, enviamos a OpenAI tus palabras y la foto o la tabla de consumo que agregues, junto con los aparatos, las horas y los paneles que ya tiene el proyecto abierto. No guardamos el mensaje, la foto ni la tabla: solo los cambios que hacen en tu proyecto y cuántos mensajes envías por día y por minuto, para aplicar los límites. OpenAI no entrena con los datos enviados a través de su API, y puede conservar un mensaje hasta 30 días para detectar abusos, o más tiempo si la ley lo exige o hace falta para evitar daños. Si hablas, tu navegador convierte tu voz en texto y puede usar para ello el servicio de su fabricante, como el de Google en Chrome o el de Apple en Safari. Nunca recibimos el sonido.' },
       { heading: 'Datos de Google', body: 'Solo pedimos tu perfil básico (nombre y correo). No accedemos a Gmail, Drive ni a nada más de tu cuenta de Google.' },
       { heading: 'Cookies', body: 'Una cookie de sesión para iniciar sesión y una de idioma. Sin anuncios ni rastreo.' },
       { heading: 'Borrar tus datos', body: 'Escribe a {email} y borraremos tu cuenta y tus proyectos.' },
@@ -347,6 +350,7 @@ export const es: Dictionary = {
   },
   quotes: quotesEs,
   requester: requesterEs,
+  house: houseEs,
   quoteItems: quoteItemsEs,
   quoteItemsInline: quoteItemsInlineEs,
   quoteItemsShort: quoteItemsShortEs,

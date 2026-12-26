@@ -4,6 +4,7 @@ import { batteryCount, hoursText, hourWord, loadCount, tr, type Dictionary, type
 import { fmtKwh, fmtW } from '../i18n/format'
 import { backupMeaning } from '../lib/backup-meaning'
 import { CHEMISTRIES, FEW_INVERTERS_VOLTAGE, VOLTAGES, type ChemistryId, type Voltage } from '../lib/catalog'
+import { isWholeHome } from '../lib/home-use'
 import { HOURS_MAX, HOURS_MIN, type Electrical, type Project, type Store } from '../lib/schema'
 import type { SizingResult } from '../lib/sizing'
 import { currentProject, patchCurrent, setElectricalIn } from '../lib/store'
@@ -54,7 +55,7 @@ function NeedCard({ result: r, t, locale }: { result: SizingResult; t: Dictionar
     <div className="tile-card">
       <p className="need"><span className="figure figure--md">{fmtKwh(r.requiredWh, locale)}</span> <span className="need__label">{t.ui.needLabel}</span></p>
       <p className="muted">
-        {keepUnits(tr(t, r.items.some((i) => i.reading) ? 'step2SummaryMeasured' : 'step2Summary', {
+        {keepUnits(tr(t, r.items.some(isWholeHome) ? 'step2SummaryMeasured' : 'step2Summary', {
           appliances: loadCount(t, r.items), running: fmtW(r.runningW, locale), load: fmtKwh(r.loadWh, locale), hours: hoursText(t, r.hours),
           dod: usablePct(r.chemistry), need: fmtKwh(r.requiredWh, locale), batteries: batteryCount(t, r.battery.count), unit: r.battery.unitLabel,
         }))}

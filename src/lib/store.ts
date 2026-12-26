@@ -1,6 +1,7 @@
 import { DEFAULT_LOCALE, getDictionary, LOCALES, tr, type Dictionary } from '../i18n'
 import { SIZING } from './catalog'
 import { isCustomLoadId } from './custom'
+import { isWholeHome } from './home-use'
 import { DEFAULT_ELECTRICAL, HOURS_MAX, HOURS_MIN, PROJECT_NAME_MAX, type CustomLoad, type Electrical, type Project, type Solar, type Store } from './schema'
 import { MOST_PANELS, SOLAR } from './solar'
 import { newestById } from './sync'
@@ -94,7 +95,7 @@ export function isSampleList(p: Project): boolean {
 }
 
 /** A project's custom appliances, without the meter reading: a reading is only kept while it counts. */
-const withoutReading = (p: Project): CustomLoad[] => p.custom.filter((c) => !c.reading)
+const withoutReading = (p: Project): CustomLoad[] => p.custom.filter((c) => !isWholeHome(c))
 
 /** The open project with the example list in place of its own. Its custom appliances stay in the catalog, at none. */
 export function restoreExample(store: Store): Store {
@@ -224,7 +225,7 @@ const activeQty = (qty: Record<string, number>) =>
 const sortedEntries = (o: Record<string, number>) => Object.entries(o).sort(([a], [b]) => a.localeCompare(b))
 
 /** What sizes a custom load: a meter reading can change its figures under the same id. */
-const loadKey = (c: CustomLoad) => [c.id, c.watts, c.surge, c.duty ?? 1, c.reading?.amps.length ?? 0]
+const loadKey = (c: CustomLoad) => [c.id, c.watts, c.surge, c.duty ?? 1, c.reading?.amps.length ?? 0, c.use?.hourlyWatts ?? []]
 
 /** Whether two versions of a project size the same kit: same window, same non-zero quantities, custom loads and duties. */
 export function hasSameLoads(a: Project, b: Project): boolean {
@@ -250,7 +251,7 @@ export function addCustom(store: Store, item: CustomLoad): Store {
 export const readingOf = (p: Project): CustomLoad | undefined => p.custom.find((c) => c.reading)
 
 /**
- * The open project sized from a meter reading, in place of an earlier one. A reading of the whole home already has in it
+ * The open project sized from a whole-home load, read at a meter or logged, in place of an earlier one. A reading of the whole home already has in it
  * what was running, so the appliance list goes unless `keepsList` says those loads were not in it.
  */
 export function setReading(store: Store, item: CustomLoad, keepsList: boolean): Store {

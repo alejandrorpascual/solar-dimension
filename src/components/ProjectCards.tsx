@@ -8,6 +8,7 @@ import { useProjectJobs, useProjectQuoteCount } from '../hooks/useQuoteJobs'
 import { applianceName, batteryCount, deleteProjectText, loadCount, tr, type Dictionary } from '../i18n'
 import { heaviestLine } from './heaviest-line'
 import { fmtHours, fmtInverter, fmtKwh, fmtW } from '../i18n/format'
+import { isWholeHome } from '../lib/home-use'
 import { projectLine } from '../lib/quote-text'
 import { currentFirst, summarizeProjects, type ProjectSummary } from '../lib/project-summary'
 import type { Store } from '../lib/schema'
@@ -95,7 +96,7 @@ function CardQuickEdit({ id, items, onQty }: { id: string; items: readonly Selec
       {items.map((item) => (
         <li key={item.id} className="pcard__row">
           <span className="pcard__row-name">{applianceName(t, item)}</span>
-          {!item.reading && <QtyStepper size="sm" name={applianceName(t, item)} qty={item.qty} onSet={(n) => onQty(item.id, n)} />}
+          {!isWholeHome(item) && <QtyStepper size="sm" name={applianceName(t, item)} qty={item.qty} onSet={(n) => onQty(item.id, n)} />}
         </li>
       ))}
     </ul>

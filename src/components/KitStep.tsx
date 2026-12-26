@@ -1,11 +1,14 @@
+import { House } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import type { QuickEdit } from '../hooks/useQuickEdit'
+import { useLocale } from '../hooks/useLocale'
 import type { OversizeNote } from '../lib/oversize'
 import type { Project, Store } from '../lib/schema'
 import type { SizingResult } from '../lib/sizing'
 import { patchCurrent, setDutyIn, setHoursIn, setQtyIn } from '../lib/store'
 import { KitQuickEditBar, KitQuickEditPanel } from './KitQuickEdit'
 import { KitSummary } from './KitSummary'
+import { KitScene } from './kit-scene/KitScene'
 import { QuotesCard } from './quotes/QuotesCard'
 
 interface Props {
@@ -16,6 +19,8 @@ interface Props {
   oversize: OversizeNote | null
   isSaving: boolean
   quickEdit: QuickEdit
+  /** Opens the house assistant on this kit. */
+  onHouse: () => void
   onAllAppliances: () => void
   onPanels: () => void
   onChangeVoltage: () => void
@@ -27,10 +32,13 @@ interface Props {
 }
 
 /** Step 4: the kit, edited in place. */
-export function KitStep({ store, commit, project, result, oversize, isSaving, quickEdit, onAllAppliances, onPanels, onChangeVoltage, isListOpen, onListOpen, rail }: Props) {
+export function KitStep({ store, commit, project, result, oversize, isSaving, quickEdit, onHouse, onAllAppliances, onPanels, onChangeVoltage, isListOpen, onListOpen, rail }: Props) {
+  const { t } = useLocale()
   const panelId = useId()
   return (
     <>
+      <button type="button" className="chip hchange" onClick={onHouse}><House size={18} aria-hidden="true" />{t.house.change}</button>
+      <KitScene result={result} />
       <KitQuickEditBar
         project={project} isDirty={quickEdit.isDirty} isOpen={isListOpen} panelId={panelId}
         onToggle={() => onListOpen(!isListOpen)}

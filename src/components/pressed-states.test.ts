@@ -55,7 +55,7 @@ test('step 2 presses the hour preset, voltage and chemistry the project has, and
 })
 
 test('step 1 presses the room in view, the list itself at first, and no other', () => {
-  const buttons = buttonsOf(createElement(ApplianceStep, { store: initialStore(), commit: () => {}, onAnnounce: () => {} }))
+  const buttons = buttonsOf(createElement(ApplianceStep, { store: initialStore(), commit: () => {}, onAnnounce: () => {}, onHouse: () => {} }))
   expect(pressedOf(buttons, ROOMS)).toEqual(onlyPressed(ROOMS, 'Your list'))
 })
 

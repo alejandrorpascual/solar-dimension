@@ -1,3 +1,4 @@
+import { Mic } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useCatalog } from '../hooks/useCatalog'
 import { useHeightProperty } from '../hooks/useHeightProperty'
@@ -7,6 +8,7 @@ import { fmtW } from '../i18n/format'
 import { rowsOf, type GridEntry } from '../lib/appliance-groups'
 import { matchesQuery, searchTexts } from '../lib/appliance-search'
 import { CATEGORIES, forPicker, type CatalogItem, type Category, type CompressorType } from '../lib/catalog'
+import { isWholeHome } from '../lib/home-use'
 import { dutyHint } from '../lib/load-kinds'
 import type { Project, Store } from '../lib/schema'
 import { catalog } from '../lib/sizing'
@@ -43,10 +45,10 @@ const acSizeTitle = (t: Dictionary, tons: number) => tr(t, tons === 1 ? 'acSizeO
 
 const NO_IDS: ReadonlySet<string> = new Set()
 
-interface Props { store: Store; commit: (s: Store) => void; onAnnounce: (message: string) => void }
+interface Props { store: Store; commit: (s: Store) => void; onAnnounce: (message: string) => void; onHouse: () => void }
 
 /** Step 1: the list, the rooms to add from, a search over all of them, and a form for what none of them has. */
-export function ApplianceStep({ store, commit, onAnnounce }: Props) {
+export function ApplianceStep({ store, commit, onAnnounce, onHouse }: Props) {
   const { t, locale } = useLocale()
   const appliances = useCatalog()
   const project = currentProject(store)
@@ -124,7 +126,7 @@ export function ApplianceStep({ store, commit, onAnnounce }: Props) {
         qty={qty}
         onInc={() => setCount(item.id, qty + 1)}
         onSet={(n) => setCount(item.id, n)}
-        onRemove={item.isCustom || item.reading ? () => commit(removeCustom(store, item.id)) : undefined}
+        onRemove={item.isCustom || isWholeHome(item) ? () => commit(removeCustom(store, item.id)) : undefined}
         duty={dutyHint(item, project.dutyOverrides)}
         selected={selectedById.get(item.id)}
         onDuty={(d) => commit(setDutyIn(store, project.id, item.id, d))}
@@ -134,6 +136,14 @@ export function ApplianceStep({ store, commit, onAnnounce }: Props) {
 
   return (
     <div className="appliances">
+      <div className="hentry">
+        <span className="hentry__icon" aria-hidden="true"><Mic size={22} /></span>
+        <p className="hentry__text"><strong>{t.house.entryTitle}</strong> {t.house.entryText}</p>
+        <button type="button" className="btn btn--primary" onClick={onHouse}>
+          <span className="hentry__long">{t.house.entryButton}</span>
+          <span className="hentry__short"><Mic size={18} aria-hidden="true" />{t.house.entryShort}</span>
+        </button>
+      </div>
       <UnreadCustomNote store={store} commit={commit} />
       <HomeReadingFold store={store} onUse={(next, name) => { pickRoom('list'); replaceList(next); onAnnounce(tr(t, 'measureUsed', { name })) }} />
       <ListNote store={store} onReplace={replaceList} onUndo={undoSwap} />

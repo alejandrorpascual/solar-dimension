@@ -1,0 +1,201 @@
+/* The house assistant (`/?house=`): the night and the drawn house over a sheet that asks, then answers in lime. On a
+   phone it fills the screen and only the sheet scrolls; from 1024px the house and the sheet stand side by side. */
+.house { --house-w: min(100%, 47dvh); position: relative; display: flex; flex-direction: column; height: 100dvh; min-height: 480px; overflow: hidden; background: var(--ink); }
+.house--kit { --house-w: min(80%, 38dvh); }
+/* A list or a question with many answers needs the room more than the drawing does. */
+.house--items { --house-w: min(80%, 36dvh); }
+.house--confirm { --house-w: min(60%, 24dvh); }
+.house--confirm .hheard > div { padding-block: var(--space-2); }
+.house__head { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--page-x) 0; color: var(--on-accent); }
+.house__name { font-weight: 600; }
+.house__b { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: 999px; background: var(--accent-hover); color: var(--on-accent); }
+.house__b:hover { background: var(--link); }
+.house__b:disabled { opacity: 0.45; cursor: default; background: var(--accent-hover); }
+.house :is(.house__b, .hpill):focus-visible { outline-color: var(--lime); }
+.house__night { flex: none; margin-top: calc(-1 * var(--space-4)); background: linear-gradient(transparent 93%, var(--accent-hover) 0); }
+.hscene { position: relative; width: var(--house-w); margin: 0 auto; }
+
+.hdraw { display: block; width: 100%; height: auto; }
+.hdraw__star { fill: var(--fill-deep); }
+.hdraw__ground, .hdraw__room { fill: var(--accent-hover); }
+.hdraw__walls { fill: var(--field-line); }
+.hdraw__room { transition: fill var(--dur-roll) var(--ease-out); }
+.hdraw__room--on { fill: var(--lit); }
+.hdraw__thing { fill: none; stroke: var(--field-line); stroke-width: 2; }
+.hdraw__thing--on { fill: var(--paper); stroke: var(--ink); }
+.hdraw__thing--ask { fill: var(--warn-bg); stroke: var(--warn-ink); }
+.hdraw__screen--on { fill: var(--link); }
+.hdraw__kitroom { fill: var(--lime); }
+.hdraw__kit { fill: var(--paper); stroke: var(--ink); stroke-width: 2; animation: house-rise var(--dur-land) var(--ease-out) var(--dur-base) backwards; }
+.hdraw__cable { fill: none; }
+.hdraw__display { fill: var(--ink); }
+.hdraw__glow { fill: none; stroke: var(--lime); }
+.hdraw__vents { stroke: var(--field-line); }
+.hdraw__panels { animation: house-land var(--dur-land) var(--ease-out) backwards; }
+.hdraw__panel { fill: var(--panel); stroke: var(--fill-deep); stroke-width: 2; }
+.hdraw__cells { fill: none; stroke: var(--panel-line); stroke-width: 1; }
+@keyframes house-land { from { transform: translateY(-70px); opacity: 0; } }
+@keyframes house-rise { from { transform: translateY(24px); opacity: 0; } }
+
+/* What is on, by its place in the drawing. The target is 44px tall round a smaller face. */
+.hpill { position: absolute; display: flex; align-items: center; min-height: var(--tap); padding: 0; border: 0; border-radius: 999px; background: none; }
+.hpill__face { display: flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: 999px; background: var(--ink); color: var(--on-accent); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; transition: background-color var(--dur-fast); }
+.hpill:hover .hpill__face { background: var(--link); }
+.hpill:active .hpill__face { background: var(--ink-press); }
+.hpill--ask .hpill__face { background: var(--warn-bg); color: var(--warn-ink); }
+.hpill__w { font-family: var(--font-mono); font-size: var(--text-2xs); font-weight: 400; }
+/* On a small drawing the names alone fit; the watts are one press away, in the list. */
+.house:is(.house--kit, .house--items, .house--confirm) .hpill__w { display: none; }
+
+.hsheet { position: relative; z-index: 1; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: var(--space-3); margin-top: calc(-1 * var(--space-4)); padding: var(--space-5) var(--page-x) calc(var(--space-4) + env(safe-area-inset-bottom)); border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--ground); }
+.house--lime .hsheet { background: var(--lime); }
+/* The body scrolls and the foot stays: the way on is never under the fold. The padding keeps focus rings uncut. */
+.hsheet__body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--space-3); margin: 0 calc(-1 * var(--space-1)); padding: var(--space-1); overflow-y: auto; }
+.hsheet__body > * { flex: none; }
+.hsheet__body > .hs { margin-top: auto; }
+.hsheet__foot { flex: none; display: flex; flex-direction: column; gap: var(--space-2); }
+.hsheet__foot--row { flex-direction: row; flex-wrap: wrap; }
+.hsheet__foot--row > .btn--primary { flex: 1 1 0; }
+.hsheet__title { font-size: 26px; text-wrap: balance; }
+.hsheet__title--sm { font-size: var(--text-xl); line-height: 1.25; }
+.hsheet h1:focus { outline: none; }
+.hsheet__said { font-size: var(--text-lg); }
+.hsheet__example { color: var(--muted); }
+.hsheet__line { color: var(--lime-ink); }
+.hsheet__answer { display: flex; flex-direction: column; gap: var(--space-2); }
+.hsheet__answer .hsheet__line { font-size: var(--text-md); font-weight: 400; line-height: 1.4; letter-spacing: 0; }
+.hsheet__back { align-self: center; }
+.hsheet__photo { justify-content: flex-start; padding: 0 var(--space-4); }
+.hsheet__mic { width: 52px; padding: 0; }
+.hsheet__thinking { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, calc(-1 * var(--space-2))); padding: var(--space-2) var(--space-4); border-radius: 999px; background: var(--ground); color: var(--ink); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; box-shadow: var(--shadow-pop); }
+.hnotes { flex: none; display: flex; flex-direction: column; gap: var(--space-2); }
+.hnotes:empty { display: none; }
+.hlime, .hlime:hover { background: var(--lime-meter); }
+.hlime:hover, .hlime:active { background: var(--lime-line); }
+
+.hopts { display: grid; gap: var(--space-2); }
+.hopts--pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hopt { display: flex; flex-direction: column; justify-content: center; min-height: 56px; padding: var(--space-2) var(--space-4); border: 0; border-radius: var(--radius-sm); background: var(--surface); text-align: left; }
+.hopt:hover { background: var(--fill); }
+.hopt:active { background: var(--fill-press); }
+.hopt:disabled { opacity: 0.45; cursor: default; }
+.hopt__t { font-weight: 600; }
+.hopt__h { font-size: var(--text-sm); line-height: 1.4; color: var(--muted); }
+
+.hheard { margin: 0; display: grid; gap: var(--space-2); }
+.hheard > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); background: var(--surface); }
+.hheard dt { font-weight: 600; overflow-wrap: anywhere; }
+.hheard dd { margin: 0; font-family: var(--font-mono); font-size: var(--text-sm); }
+.hitems { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.hitems__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border-radius: var(--radius-sm); background: var(--surface); }
+.hitems__name { min-width: 0; display: flex; flex-direction: column; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.hitems__w { font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 400; color: var(--muted); }
+
+.htalk { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
+.htalk__row { align-self: stretch; display: flex; align-items: center; justify-content: space-between; max-width: 360px; width: 100%; margin: 0 auto; padding: 0 var(--space-6); }
+.hround { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 999px; background: var(--fill); color: var(--ink); }
+.hround:hover { background: var(--fill-press); }
+.hround--big { width: 72px; height: 72px; background: var(--ink); color: var(--on-accent); }
+.hround--big:hover { background: var(--accent-hover); }
+.hround:disabled, .hbar__b:disabled { opacity: 0.45; cursor: default; }
+.hwaves { display: flex; align-items: center; gap: var(--space-1); height: var(--tap); }
+.hwaves > span { width: 5px; height: 40px; border-radius: 999px; background: var(--field-line); animation: house-wave var(--dur-spin) var(--ease-out) infinite alternate; }
+.hwaves > span:nth-child(3n + 1) { height: 18px; animation-delay: calc(-1 * var(--dur-base)); }
+.hwaves > span:nth-child(3n + 2) { height: 28px; animation-delay: calc(-1 * var(--dur-land)); }
+@keyframes house-wave { from { transform: scaleY(0.35); } }
+
+.hbar { display: flex; align-items: flex-end; gap: var(--space-1); padding: var(--space-1); border: 1px solid var(--field-line); border-radius: 28px; background: var(--paper); }
+.hbar:focus-within { outline: var(--focus-ring); outline-offset: 1px; }
+.hbar__b { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: 999px; background: none; }
+.hbar__b:hover { background: var(--surface); }
+.hbar__b--go { background: var(--ink); color: var(--on-accent); }
+.hbar__b--go:hover { background: var(--accent-hover); }
+.hbar__field { flex: 1 1 0; min-width: 0; field-sizing: content; min-height: var(--tap); max-height: 132px; padding: 10px var(--space-1); border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--text-input); line-height: 1.5; resize: none; }
+.hbar__field:focus { outline: none; }
+.hbar__field::placeholder { color: var(--muted); opacity: 1; }
+/* In the bar the whole bar changes too, so it reads as listening with motion turned off. */
+.hbar--on { border-color: var(--ink); background: var(--lime); }
+.hbar--on .hbar__b:not(.hbar__b--go):hover { background: var(--lime-meter); }
+.hbar--on .hbar__field::placeholder { color: var(--ink); }
+.hbar .hwaves { gap: 3px; transform: scaleY(0.6); }
+.hbar .hwaves > span { width: 4px; background: var(--ink); }
+.hgate { display: flex; flex-direction: column; gap: var(--space-2); }
+.hgate__title { font-weight: 600; }
+
+/* The kit's drawings in the sheet: three abreast at every width, on the sheet's own lime. */
+.hsheet .kscene { display: grid; grid-template-columns: var(--kscene-cols); gap: 0; padding: 0; background: none; }
+.hsheet .kscene__item { display: block; min-width: 0; text-align: center; animation: house-land var(--dur-land) var(--ease-out) backwards; }
+.hsheet .kscene__caption { padding: var(--space-1) 2px 0; }
+.hsheet .kscene__total { font-size: var(--text-md); }
+.hsheet .kscene__name { font-size: var(--text-sm); }
+.hsheet .kscene__detail { font-size: var(--text-xs); color: var(--lime-ink); }
+
+/* The ways in: a card on step 1, a button over the drawings on the kit step. */
+.hentry { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); padding: var(--space-4) var(--space-5); border-radius: var(--radius-md); background: var(--surface); }
+.hentry__icon { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 999px; background: var(--fill); }
+.hentry__text { flex: 1 1 260px; min-width: 0; color: var(--muted); }
+.hentry__text strong { display: block; font-size: var(--text-lg); font-weight: 500; color: var(--ink); }
+.hchange { align-self: flex-start; }
+
+/* On a phone it is a button beside the heading, whose first line is short: the first appliance has to show above the bar
+   at the foot, and a row of its own would push it under. */
+.hentry__short { display: none; }
+@media (max-width: 639.98px) {
+  .stage:has(> .appliances) { position: relative; }
+  .hentry { position: absolute; top: 0; right: 0; padding: 0; background: none; }
+  .hentry__icon, .hentry__text, .hentry__long { display: none; }
+  .hentry__short { display: flex; align-items: center; gap: var(--space-2); }
+  .hentry .btn { min-height: var(--tap); padding: 0 var(--space-4); border-radius: 999px; }
+}
+
+/* A short phone: a smaller house, and the first screen's controls closer set. */
+@media (max-width: 1023.98px) and (max-height: 720px) {
+  .hpill__w { display: none; }
+  /* Too small for pills there: the list, the chips and the full kit change the same things. */
+  .house:is(.house--kit, .house--items, .house--confirm) .hpill { display: none; }
+  .house--question { --house-w: min(100%, 40dvh); }
+  .house--kit { --house-w: min(80%, 30dvh); }
+  .hsheet { padding-top: var(--space-4); }
+  .hsheet .rtf__n { font-size: var(--text-3xl); }
+  .hsheet__title { font-size: 22px; }
+  .hround--big { width: 64px; height: 64px; }
+}
+/* The questions' controls sit in the middle of a tablet rather than running its whole width. */
+@media (min-width: 640px) { :is(.hsheet__body, .hsheet__foot, .hnotes) { width: 100%; max-width: 640px; margin-inline: auto; } }
+@media (min-width: 1024px) {
+  .house, .house--kit, .house--items, .house--confirm { --house-w: min(100%, 80dvh); }
+  .house { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto minmax(0, 1fr); gap: var(--space-5) var(--space-6); max-width: var(--page-max); min-height: 560px; margin: 0 auto; padding: var(--space-5) var(--page-x) var(--space-6); overflow: visible; background: none; }
+  .house__head { grid-column: 1 / -1; padding: 0; color: var(--ink); }
+  .house__b { background: var(--fill); color: var(--ink); }
+  .house__b:hover { background: var(--fill-press); }
+  .house__b:disabled { background: var(--surface); }
+  .house .house__b:focus-visible { outline-color: var(--link); }
+  .house__night { display: flex; align-items: flex-end; min-height: 0; margin: 0; border-radius: var(--radius-lg); overflow: hidden; background: linear-gradient(var(--ink) 93%, var(--accent-hover) 0); }
+  .house:is(.house--kit, .house--items, .house--confirm) .hpill__w { display: inline; }
+  .hsheet { margin: 0; padding: var(--space-8); border-radius: var(--radius-lg); background: var(--surface); }
+  :is(.hsheet__body, .hsheet__foot, .hnotes) { max-width: none; }
+  .hopt, .hheard > div, .hitems__row { background: var(--ground); }
+  .hsheet__title { font-size: var(--text-3xl); }
+  .hsheet__title--sm { font-size: var(--text-2xl); }
+  .hsheet .rtf__n { font-size: 88px; }
+  .hsheet .kscene { margin-block: auto; }
+  .hsheet .kscene__total { font-size: var(--text-xl); }
+  .hsheet .kscene__detail { font-size: var(--text-sm); }
+  .hsheet__foot--row > .hsheet__main { flex: 0 1 260px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hdraw__kit, .hdraw__panels, .hsheet .kscene__item, .hwaves > span { animation: none; }
+  .hdraw__room, .hpill__face { transition: none; }
+}
+
+/* The photo or table last sent. */
+.hupload { flex: none; align-self: flex-start; display: flex; align-items: center; gap: var(--space-3); max-width: 100%; min-height: var(--tap); margin: 0; padding: var(--space-1) var(--space-4) var(--space-1) var(--space-1); border: 0; border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-size: var(--text-sm); font-weight: 600; }
+p.hupload { padding-left: var(--space-3); }
+button.hupload:hover { background: var(--fill); }
+.hupload__img { width: 56px; height: 56px; border-radius: var(--radius-sm); object-fit: cover; object-position: top; }
+.hupload__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hphoto { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; padding: var(--space-4); border: 0; background: var(--ink); overflow: auto; }
+.hphoto > img { display: block; max-width: 100%; margin: auto; }
+@media (min-width: 1024px) { .hphoto > img { max-height: calc(100dvh - 96px); } }
+.hphoto__close { position: sticky; top: 0; margin-left: auto; margin-bottom: var(--space-3); }
+@media (min-width: 1024px) { .hupload { background: var(--ground); } }
