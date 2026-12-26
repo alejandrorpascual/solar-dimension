@@ -1,6 +1,5 @@
-import { expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { acceptNewProjectName, openCustomForm, openProjectCard, openProjectTitle, showProjects } from './projects'
-import { test } from './typical-home'
 
 const STORAGE_KEY = 'solar-dimension.projects.v1'
 

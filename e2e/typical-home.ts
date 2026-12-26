@@ -19,7 +19,8 @@ export const test = base.extend({
         await page.addInitScript((qty) => {
           const key = 'solar-dimension.projects.v1'
           if (localStorage.getItem(key)) return
-          const name = /(^|; )lang=es/.test(document.cookie) ? 'Casa' : 'Home'
+          const lang = /(?:^|; )lang=(\w+)/.exec(document.cookie)?.[1] ?? navigator.language
+          const name = lang.startsWith('es') ? 'Casa' : 'Home'
           const project = { id: 'p1', name, qty, custom: [], hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit: null, updatedAt: 1 }
           localStorage.setItem(key, JSON.stringify({ version: 1, projects: [project], currentId: 'p1' }))
         }, EXAMPLE_QTY)
