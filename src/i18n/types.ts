@@ -43,7 +43,7 @@ export interface GlossaryEntry { term: string; body: string }
 export interface LegalPage { title: string; updated: string; sections: readonly { heading: string; body: string }[] }
 
 export type UiKey =
-  | 'applianceOne' | 'applianceOneAndUnits' | 'yourList' | 'rooms' | 'searchResults' | 'restoreExample' | 'listSum' | 'emptyListTitle' | 'emptyListText' | 'specStart'
+  | 'applianceOne' | 'applianceOneAndUnits' | 'yourList' | 'rooms' | 'searchResults' | 'listSum' | 'emptyListTitle' | 'emptyListText' | 'specStart'
   | 'specRuns' | 'specBursts' | 'hourWordOne' | 'hourWordMany' | 'hoursShortCut' | 'hoursEvening' | 'hoursNight' | 'hoursDay' | 'hoursTwoDays'
   | 'hoursThreeDays' | 'needLabel' | 'startsNote' | 'cableHelp' | 'kitTitle' | 'changeVoltage' | 'refilledBy' | 'refilledByOne' | 'changeAppliances' | 'changePanels'
   | 'partsCountOne' | 'partsCountMany' | 'qtyShort' | 'batterySide' | 'batterySideNote' | 'solarSide' | 'solarSideNote'
@@ -59,7 +59,7 @@ export type UiKey =
   | 'project' | 'projectName' | 'newProject' | 'duplicate' | 'delete' | 'untitled' | 'loadShare'
   | 'firstProject' | 'projectNumbered' | 'copySuffix' | 'customTag'
   | 'deleteProject' | 'deleteProjectOne' | 'deleteProjectMany' | 'deleteProjectAny' | 'deleteProjectYes'
-  | 'q1' | 'q1Help' | 'sampleNote' | 'clearAll' | 'skipList' | 'acSearchTerms' | 'categoryFilter' | 'acInverter' | 'acInverterHelp' | 'acConventional' | 'acConventionalHelp' | 'acSizeOne' | 'acSizeMany'
+  | 'q1' | 'q1Help' | 'keptHere' | 'startOver' | 'skipList' | 'acSearchTerms' | 'categoryFilter' | 'acInverter' | 'acInverterHelp' | 'acConventional' | 'acConventionalHelp' | 'acSizeOne' | 'acSizeMany'
   | 'search' | 'nothingMatches' | 'customEmpty' | 'customAddLink' | 'customAdded' | 'powerEntry' | 'add' | 'addOne' | 'qtyOf' | 'removeOne' | 'remove'
   | 'running' | 'surge' | 'splitPhase' | 'checkNameplate240'
   | 'customTitle' | 'customHelp' | 'watts' | 'voltsAmps' | 'name' | 'runningW' | 'volts' | 'amps' | 'surgeOptional' | 'sameAsRunning' | 'dutyPctLabel' | 'addAppliance'

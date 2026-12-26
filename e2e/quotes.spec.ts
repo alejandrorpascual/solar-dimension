@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { existsSync, readdirSync } from 'node:fs'
 import path from 'node:path'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { fmtKwh } from '../src/i18n/format'
 import { quotesEn } from '../src/i18n/quotes-en'
 import { quotesEs } from '../src/i18n/quotes-es'
@@ -17,6 +17,7 @@ import {
   captureUploadCall, isJobsRead, isMustSave, isProjectRead, lockedPdf, openVerdictFromTray, pickQuoteFiles, postUpload, quotePdf, saved, signUp, signUpWithProject, slowQuotePdf, tray,
   uploadQuotes, verdictHeading,
 } from './quotes'
+import { test } from './typical-home'
 
 const ALL = ['solartec', 'voltia', 'grupoluz', 'enerhogar']
 /** Where the E2E server keeps quote files (QUOTES_LOCAL_DIR in playwright.config.ts). */

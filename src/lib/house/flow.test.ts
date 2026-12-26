@@ -3,14 +3,14 @@ import { getDictionary } from '../../i18n'
 import { CATALOG_SNAPSHOT } from '../catalog-snapshot'
 import type { Project } from '../schema'
 import { compute } from '../sizing'
-import { currentProject, initialStore } from '../store'
+import { currentProject, EXAMPLE_QTY, initialStore } from '../store'
 import { applyTurn } from './apply-turn'
 import { dropHeld, hearTurn, parseEntry, rejectTurn, settle, settleEdit, startFlow, type HouseFlow, stateToSend } from './flow'
 import { heardLines } from './heard-lines'
 import { houseSpots } from './spots'
 import { EMPTY_TURN, EMPTY_USE, type HouseTurn } from './turn'
 
-const EXAMPLE = currentProject(initialStore())
+const EXAMPLE: Project = { ...currentProject(initialStore()), qty: { ...EXAMPLE_QTY } }
 const turn = (part: Partial<HouseTurn>): HouseTurn => ({ ...EMPTY_TURN, ...part })
 const say = (project: Project, flow: HouseFlow, part: Partial<HouseTurn>) => {
   const applied = applyTurn(project, CATALOG_SNAPSHOT, turn(part), flow.pending)

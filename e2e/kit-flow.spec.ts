@@ -1,49 +1,57 @@
-import { expect, test } from '@playwright/test'
+import { expect, test as firstVisit } from '@playwright/test'
 import { PHONE } from './phone'
 import { acceptNewProjectName, addAppliance, hideProjects, openCustomForm, pickRoom, RETRY_AFTER_MS, showDownload, startNewProject } from './projects'
+import { test } from './typical-home'
 
 const WIDE = { width: 1440, height: 900 }
 const PHONE_SCREEN = { width: 390, height: 844 }
 /** The most the quick edit may sit away from the buttons that open it. */
 const PANEL_GAP_MAX_PX = 40
 
-const EXAMPLE_NOTE = 'Your list started from a typical home. Keep what you need.'
+const KEPT_NOTE = 'Kept in this browser. Come back any time.'
 
-test('a first visit says the list is an example, and Clear all starts an empty one', PHONE, async ({ page }) => {
+firstVisit('a first visit starts with an empty list, and what is picked is there on the next one', PHONE, async ({ page }) => {
   await page.goto('/')
-  const note = page.getByText(EXAMPLE_NOTE)
-  await expect(note).toBeVisible()
-  const next = page.getByRole('button', { name: 'Next: backup hours' })
-  await expect(next).toBeEnabled()
-  const clear = page.getByRole('button', { name: 'Clear all' })
-  await expect(async () => {
-    await clear.click({ timeout: RETRY_AFTER_MS })
-    await expect(page.locator('.list__empty')).toBeVisible({ timeout: RETRY_AFTER_MS })
-  }).toPass()
-  await expect(note).toHaveCount(0)
-  // The button turns itself off and keeps the focus a disabled one would drop.
-  await expect(clear).toHaveAttribute('aria-disabled', 'true')
-  await expect(clear).toBeFocused()
-  await expect(next).toBeDisabled()
-  await page.getByRole('button', { name: 'Undo' }).click()
-  await expect(note).toBeVisible()
-  await expect(clear).toBeFocused()
-  await expect(next).toBeEnabled()
+  await expect(page.locator('.list__empty')).toHaveText('Nothing on your list yet')
+  await expect(page.locator('.card')).toHaveCount(0)
+  await expect(page.locator('.hentry--calls')).toBeVisible()
+  // Nothing chosen: nothing to start over, and nowhere to go on to.
+  await expect(page.getByRole('button', { name: 'Start over' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Next: backup hours' })).toBeDisabled()
+  await addAppliance(page, 'Chest freezer')
+  await expect(page.locator('.hentry--calls')).toHaveCount(0)
+  await expect(page.getByText(KEPT_NOTE)).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Quantity of Chest freezer')).toHaveValue('1')
 })
 
-test('after an edit the example can be brought back, and Undo puts the edited list in its place', PHONE, async ({ page }, info) => {
+test('Start over empties the whole project, not only its list, and Undo brings all of it back', PHONE, async ({ page }) => {
+  await page.goto('/?step=2')
+  const day = page.getByRole('button', { name: '24 h', exact: true })
+  await expect(async () => {
+    await day.click({ timeout: RETRY_AFTER_MS })
+    await expect(day).toHaveAttribute('aria-pressed', 'true', { timeout: RETRY_AFTER_MS })
+  }).toPass()
+  const saved = () => page.evaluate(() => {
+    const { qty, hours } = JSON.parse(localStorage.getItem('solar-dimension.projects.v1') ?? '{}').projects[0]
+    return { appliances: Object.keys(qty).length, hours }
+  })
+  await expect.poll(saved).toEqual({ appliances: 6, hours: 24 })
   await page.goto('/')
-  const restore = page.getByRole('button', { name: 'Restore the example' })
-  // With nothing to restore yet it is off, and a phone leaves it out to open on the list itself.
-  if (info.project.name === 'phone') await expect(restore).toBeHidden()
-  else await expect(restore).toHaveAttribute('aria-disabled', 'true')
-  await addAppliance(page, 'Chest freezer')
-  await expect(page.getByText(EXAMPLE_NOTE)).toHaveCount(0)
-  await restore.click()
-  await expect(page.getByText(EXAMPLE_NOTE)).toBeVisible()
-  await expect(page.getByLabel('Quantity of Chest freezer')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Undo' }).click()
-  await expect(page.getByLabel('Quantity of Chest freezer')).toHaveValue('1')
+  const startOver = page.getByRole('button', { name: 'Start over' })
+  const undo = page.getByRole('button', { name: 'Undo' })
+  await expect(async () => {
+    await startOver.click({ timeout: RETRY_AFTER_MS })
+    await expect(undo).toBeVisible({ timeout: RETRY_AFTER_MS })
+  }).toPass()
+  await expect(page.locator('.list__empty')).toBeVisible()
+  await expect.poll(saved).toEqual({ appliances: 0, hours: 10 })
+  // The button turns itself off and keeps the focus a disabled one would drop.
+  await expect(startOver).toHaveAttribute('aria-disabled', 'true')
+  await expect(startOver).toBeFocused()
+  await undo.click()
+  await expect.poll(saved).toEqual({ appliances: 6, hours: 24 })
+  await expect(startOver).toBeFocused()
 })
 
 /** What iPhone Safari leaves of a 390 x 844 screen with its bars showing. */
@@ -63,10 +71,10 @@ for (const lang of ['en', 'es']) {
 }
 
 for (const { width, hasRooms } of [{ width: 768, hasRooms: true }, { width: 1024, hasRooms: false }]) {
-  test(`at ${width} px step 1 gives the idle Restore no line of its own, and the rooms start level with the search`, async ({ page }) => {
+  test(`at ${width} px step 1 keeps the note and Start over on one line, and the rooms start level with the search`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
-    const [note, clear] = [(await page.getByText(EXAMPLE_NOTE).boundingBox())!, (await page.getByRole('button', { name: 'Clear all' }).boundingBox())!]
+    const [note, clear] = [(await page.getByText(KEPT_NOTE).boundingBox())!, (await page.getByRole('button', { name: 'Start over' }).boundingBox())!]
     expect(note.y).toBeGreaterThanOrEqual(clear.y)
     // Close to, not equal: a browser can report the same height as 44 and as 44.00003.
     expect((await page.locator('.listnote').boundingBox())!.height).toBeCloseTo(clear.height, 1)

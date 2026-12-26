@@ -1,6 +1,7 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import { PHONE } from './phone'
 import { isJobsRead, signUp, slowQuotePdf, tray, uploadQuotes } from './quotes'
+import { test } from './typical-home'
 
 // Issue #144: a read takes 30 s to a minute, and the reading screens looked frozen for all of it. Each one must change
 // while a quote is read, with Reduce Motion on or off, and with Reduce Motion on nothing on the page may animate.

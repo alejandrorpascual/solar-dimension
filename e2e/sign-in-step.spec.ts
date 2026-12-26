@@ -1,5 +1,6 @@
-import { expect, request, test, type Page } from '@playwright/test'
+import { expect, request, type Page } from '@playwright/test'
 import { captureGoogleRedirect } from './google'
+import { test } from './typical-home'
 
 const PASSWORD = 'correct-horse-battery'
 

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { CATALOG_SNAPSHOT } from './catalog-snapshot'
 import { DEFAULT_HARDWARE, type ChemistryId } from './catalog'
 import { catalog, compute, type SizingInput } from './sizing'
-import { DEFAULT_QTY } from './store'
+import { EXAMPLE_QTY } from './store'
 
 const ESSENTIALS = { fridge: 1, lights: 1, router: 1, tv: 1, phone: 2, laptop: 1 }
 
@@ -272,7 +272,7 @@ describe('battery unit choice', () => {
   })
 
   test('the 40 and 50 A controller fuses stay off the battery side: panels leave the main and string fuses as they were', () => {
-    const kit = (solar: SizingInput['solar']) => compute({ qty: DEFAULT_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit: '12-100', solar }, CATALOG_SNAPSHOT)
+    const kit = (solar: SizingInput['solar']) => compute({ qty: EXAMPLE_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit: '12-100', solar }, CATALOG_SNAPSHOT)
     const batteryOnly = kit(null)
     // Each of the two strings' leads has a 43 A design current: a 50 A fuse would cover it, and it keeps its 60 A one.
     expect(batteryOnly.cable.string).toMatchObject({ designA: 43, fuse: { a: 60, count: 2 } })

@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { switchLanguage } from './header'
+import { test } from './typical-home'
 
 const plannerOf = (page: Page) => page.getByRole('group', { name: /^Your (roof|land)/ })
 const countOf = (page: Page) => page.getByRole('textbox', { name: 'How many panels' })

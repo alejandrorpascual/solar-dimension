@@ -1,9 +1,10 @@
 import { readFile } from 'node:fs/promises'
-import { expect, test, type Download, type Page } from '@playwright/test'
+import { expect, type Download, type Page } from '@playwright/test'
 import { readSheetPdf } from '../src/lib/pdf-fixtures'
 import { switchLanguage } from './header'
 import { PHONE } from './phone'
 import { addAppliance, openBatterySettings, openInclude, showDownload } from './projects'
+import { test } from './typical-home'
 
 async function downloadAs(page: Page, format: RegExp, button: string): Promise<Download> {
   await page.getByRole('radio', { name: format }).check()

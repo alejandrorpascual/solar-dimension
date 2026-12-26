@@ -7,7 +7,7 @@ import {
   STORAGE_KEY,
 } from '../lib/persistence'
 import type { Project, Store } from '../lib/schema'
-import { currentProject, initialStore, nameFirstProject, rekeySeed, withSetAside } from '../lib/store'
+import { currentProject, freshenFirstProject, initialStore, rekeySeed, withSetAside } from '../lib/store'
 import { adoptKept, adoptStale, applyChanges, diffProjects } from '../lib/sync'
 import {
   edited, isClean, listRead, NOT_SYNCED, readAnswered, readSent, readSettled, saveAnswered, saveFailed, saveOf,
@@ -129,7 +129,7 @@ export function useProjectStore() {
         if (inFlight.current === 0) clearPendingSave()
         // Edits made while the load was in flight are already queued behind it; keep them visible. A first project
         // named for a language switched to meanwhile is no edit: compared in the language on screen, it is not one.
-        const edits = diffProjects(nameFirstProject(local, language.current).projects, latest.current.projects)
+        const edits = diffProjects(freshenFirstProject(local, language.current).projects, latest.current.projects)
         show(fromServer(applyChanges(list, edits), latest.current))
       })
       .catch((error: unknown) => {
@@ -196,14 +196,14 @@ export function useProjectStore() {
     }
   }, [account, enqueue, show])
 
-  // A first project nobody has edited reads in the language on screen, wherever it came from: made here, read back from
-  // this browser or from the account, or shown before the language was switched. Only the screen changes: nothing is
-  // saved or sent for it, and an edit saves it under the name it shows.
+  // A first project nobody has edited reads as a first visit shows it, in the language on screen, wherever it came
+  // from: made here, read back from this browser or from the account, or shown before the language was switched. Only the
+  // screen changes: nothing is saved or sent for it, and an edit saves it as it shows.
   useEffect(() => {
-    const named = nameFirstProject(latest.current, t)
-    if (named === latest.current) return
-    latest.current = named
-    setStore(named)
+    const fresh = freshenFirstProject(latest.current, t)
+    if (fresh === latest.current) return
+    latest.current = fresh
+    setStore(fresh)
   }, [store, t])
 
   const commit = useCallback((next: Store) => {

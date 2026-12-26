@@ -1,7 +1,8 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import { switchLanguageOnLoad } from './header'
 import { PHONE } from './phone'
 import { RETRY_AFTER_MS } from './projects'
+import { test } from './typical-home'
 
 const STORAGE_KEY = 'solar-dimension.projects.v1'
 

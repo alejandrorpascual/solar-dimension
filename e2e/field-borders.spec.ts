@@ -1,4 +1,5 @@
-import { expect, test, type Locator } from '@playwright/test'
+import { expect, type Locator } from '@playwright/test'
+import { test } from './typical-home'
 
 /**
  * WCAG 1.4.11: a field with no other cue to where it is has only its edge to show it, and the edge must stand out of

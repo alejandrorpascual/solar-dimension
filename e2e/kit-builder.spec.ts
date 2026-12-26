@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises'
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import { switchLanguage, switchLanguageOnLoad } from './header'
 import { PHONE } from './phone'
 import { acceptNewProjectName, addAppliance, answerDelete, hideProjects, openBatterySettings, openChecks, openProjectCard, openCustomForm, pickRoom, renameOpenProject, showDownload, showProjects, startNewProject, startRename } from './projects'
+import { test } from './typical-home'
 
 const STORAGE_KEY = 'solar-dimension.projects.v1'
 

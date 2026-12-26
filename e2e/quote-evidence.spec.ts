@@ -1,8 +1,9 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { firstProjectId, splitQuoteBattery, type BatteryLine } from './db'
 import { switchLanguage } from './header'
 import { PHONE } from './phone'
 import { quotePdf, signUp, uploadQuotes, verdictHeading } from './quotes'
+import { test } from './typical-home'
 
 /** SolarTec's eight 5.12 kWh units, rewritten as two lines on two pages: four of them, and two 2.4 kWh units. */
 const TWO_BANKS: readonly [BatteryLine, BatteryLine] = [

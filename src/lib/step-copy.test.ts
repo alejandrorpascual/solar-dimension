@@ -3,9 +3,9 @@ import { getDictionary, type Locale } from '../i18n'
 import { CATALOG_SNAPSHOT } from './catalog-snapshot'
 import { compute, type SizingInput } from './sizing'
 import { stepCopy } from './step-copy'
-import { DEFAULT_QTY } from './store'
+import { EXAMPLE_QTY } from './store'
 
-const size = (input: Partial<SizingInput> = {}) => compute({ qty: DEFAULT_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', ...input }, CATALOG_SNAPSHOT)
+const size = (input: Partial<SizingInput> = {}) => compute({ qty: EXAMPLE_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', ...input }, CATALOG_SNAPSHOT)
 const kitIntro = (locale: Locale, input: Partial<SizingInput> = {}, isOversize = false) => stepCopy(4, getDictionary(locale), size(input), 'Home', isOversize).intro
 
 describe('stepCopy', () => {

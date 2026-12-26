@@ -5,7 +5,7 @@ import type { Locale } from '../i18n'
 import { CATALOG_SNAPSHOT } from '../lib/catalog-snapshot'
 import type { OversizeNote } from '../lib/oversize'
 import { compute } from '../lib/sizing'
-import { DEFAULT_QTY } from '../lib/store'
+import { EXAMPLE_QTY } from '../lib/store'
 import { KitScene } from './kit-scene/KitScene'
 import { KitSummary } from './KitSummary'
 
@@ -79,7 +79,7 @@ test('on screen, one controller-to-battery row per controller, in English and Sp
     view.locale = locale
     const solar = panels === null ? null : { roofM2: 40, panels, sunHours: 5 }
     const html = plainSpaces(renderToStaticMarkup(createElement(KitSummary, {
-      result: compute({ qty: DEFAULT_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', solar }, CATALOG_SNAPSHOT),
+      result: compute({ qty: EXAMPLE_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', solar }, CATALOG_SNAPSHOT),
       oversize: null, onBatteryUnit: () => {}, onChangeVoltage: () => {},
     })))
     return [...html.matchAll(/<tr class="part" role="row">(.*?)<\/tr>/g)].map((m) => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())
@@ -118,7 +118,7 @@ test('the oversize note gives the way to the voltage it talks about', () => {
 
 test('on screen no figure parts from its unit: the space between them does not break', () => {
   view.locale = 'en'
-  const result = compute({ qty: DEFAULT_QTY, hours: 10, volts: 48, chemistry: 'lifepo4' }, CATALOG_SNAPSHOT)
+  const result = compute({ qty: EXAMPLE_QTY, hours: 10, volts: 48, chemistry: 'lifepo4' }, CATALOG_SNAPSHOT)
   const html = renderToStaticMarkup(createElement(KitSummary, { result, oversize: null, onBatteryUnit: () => {}, onChangeVoltage: () => {} }))
   const texts = [...html.matchAll(/<(?:div class="part__(?:spec|note)"|span class="check__line")>([^<]*)</g)].map((m) => m[1] ?? '')
   expect(texts.length).toBeGreaterThan(0)

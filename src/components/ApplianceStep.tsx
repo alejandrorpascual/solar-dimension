@@ -13,7 +13,7 @@ import { dutyHint } from '../lib/load-kinds'
 import type { Project, Store } from '../lib/schema'
 import { catalog } from '../lib/sizing'
 import { selectItems } from '../lib/sizing/loads'
-import { currentProject, hasSameLoads, removeCustom, restoreProject, setDutyIn, setQty } from '../lib/store'
+import { currentProject, hasSameLoads, removeCustom, setDutyIn, setQty, takeBack } from '../lib/store'
 import { ApplianceCard } from './ApplianceCard'
 import { CustomApplianceForm } from './CustomApplianceForm'
 import { Fold } from './Fold'
@@ -60,7 +60,7 @@ export function ApplianceStep({ store, commit, onAnnounce, onHouse }: Props) {
   const added = allItems.filter(isAdded)
   // A row taken off the list stays in it, at none, until another room is opened: a slip is one press to put right.
   const [kept, setKept] = useState<ReadonlySet<string>>(NO_IDS)
-  // The list before it was emptied or replaced, and the one that took its place: Undo lasts until the next edit.
+  // The project before it was started over or its list replaced, and the one that took its place: Undo lasts until the next edit.
   const [swap, setSwap] = useState<{ before: Project; after: Project } | null>(null)
   const replaceList = (next: Store) => {
     setSwap({ before: project, after: currentProject(next) })
@@ -70,7 +70,7 @@ export function ApplianceStep({ store, commit, onAnnounce, onHouse }: Props) {
   const undoSwap = swap && hasSameLoads(swap.after, project) ? () => {
     setSwap(null)
     setKept(NO_IDS)
-    commit(restoreProject(store, swap.before))
+    commit(takeBack(store, swap.before))
   } : null
   const setCount = (id: string, n: number) => {
     if (n <= 0) setKept(new Set([...kept, id]))
@@ -136,7 +136,7 @@ export function ApplianceStep({ store, commit, onAnnounce, onHouse }: Props) {
 
   return (
     <div className="appliances">
-      <div className="hentry">
+      <div className={`hentry${added.length === 0 ? ' hentry--calls' : ''}`}>
         <span className="hentry__icon" aria-hidden="true"><Mic size={22} /></span>
         <p className="hentry__text"><strong>{t.house.entryTitle}</strong> {t.house.entryText}</p>
         <button type="button" className="btn btn--primary" onClick={onHouse}>

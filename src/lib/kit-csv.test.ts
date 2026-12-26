@@ -5,7 +5,7 @@ import { csvDelimiter } from './export-csv'
 import { csvFor, type KitCsvFile } from './kit-csv'
 import { buildParts } from './kit-parts'
 import { compute } from './sizing'
-import { DEFAULT_QTY } from './store'
+import { EXAMPLE_QTY } from './store'
 
 const en = getDictionary('en')
 const es = getDictionary('es')
@@ -25,9 +25,9 @@ const rows = (csv: string) => csv.slice(1).split('\r\n')
 const body = (csv: string) => rows(csv).slice(5)
 
 describe('csvFor', () => {
-  const result = compute({ qty: { ...DEFAULT_QTY, barrier: 1 }, hours: 10, volts: 48, chemistry: 'lifepo4' }, CATALOG_SNAPSHOT)
+  const result = compute({ qty: { ...EXAMPLE_QTY, barrier: 1 }, hours: 10, volts: 48, chemistry: 'lifepo4' }, CATALOG_SNAPSHOT)
   /** The audit's 12 V stress project: several checks fail and several notes apply. */
-  const stress = compute({ qty: { ...DEFAULT_QTY, heater: 2, kettle: 2, wheater: 1 }, dutyOverrides: { heater: 1, kettle: 1, wheater: 1 }, hours: 10, volts: 12, chemistry: 'lifepo4' }, CATALOG_SNAPSHOT)
+  const stress = compute({ qty: { ...EXAMPLE_QTY, heater: 2, kettle: 2, wheater: 1 }, dutyOverrides: { heater: 1, kettle: 1, wheater: 1 }, hours: 10, volts: 12, chemistry: 'lifepo4' }, CATALOG_SNAPSHOT)
 
   test('opens with the project name, date, backup hours and bank voltage in the UI language, then a blank row', () => {
     const english = rows(csvFor(result, [], { appliances: true, parts: false }, en, FILE))
@@ -70,7 +70,7 @@ describe('csvFor', () => {
   })
 
   test('the parts block carries the link and string-lead rows the kit prints, at their own gauge', () => {
-    const bank = compute({ qty: DEFAULT_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit: '12-100' }, CATALOG_SNAPSHOT)
+    const bank = compute({ qty: EXAMPLE_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit: '12-100' }, CATALOG_SNAPSHOT)
     const parts = buildParts(bank, en, 'en')
     const lines = csvFor(bank, parts, { appliances: false, parts: true }, en, FILE).slice(1).split('\r\n')
     expect(parts.map((p) => p.id)).toEqual(['inverter', 'batteries', 'mainCable', 'interconnects', 'stringLeads', 'fuse', 'stringFuses'])
@@ -124,7 +124,7 @@ describe('csvFor', () => {
   })
 
   test('a kit with panels lists one controller-to-battery row per controller and, whatever is ticked, closes with what the solar side does not size', () => {
-    const solar = compute({ qty: DEFAULT_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit: '48-200', solar: { roofM2: 40, panels: 10, sunHours: 5 } }, CATALOG_SNAPSHOT)
+    const solar = compute({ qty: EXAMPLE_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit: '48-200', solar: { roofM2: 40, panels: 10, sunHours: 5 } }, CATALOG_SNAPSHOT)
     const english = rows(csvFor(solar, buildParts(solar, en, 'en'), { appliances: false, parts: true }, en, FILE))
     expect(english.filter((l) => l.startsWith('Controller to battery: cable and fuse,125 A class T fuse · 1 AWG (42.4 mm²) copper,') && l.endsWith(',1'))).toHaveLength(1)
     expect(english.slice(-3)).toEqual(['', ESTIMATE_EN, NOT_SIZED_EN])

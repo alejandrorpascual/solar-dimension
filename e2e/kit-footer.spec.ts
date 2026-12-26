@@ -1,6 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { PHONE } from './phone'
 import { RETRY_AFTER_MS } from './projects'
+import { test } from './typical-home'
 
 /** The step's actions, wherever this width shows them: in the rail beside the page, or in the bar at the foot of it. */
 const action = (page: Page, name: string) => page.locator('.actions').filter({ visible: true }).getByRole('button', { name, exact: true })

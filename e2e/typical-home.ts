@@ -1,0 +1,31 @@
+import { test as base } from '@playwright/test'
+import { EXAMPLE_QTY } from '../src/lib/store'
+
+/**
+ * For tests about a kit rather than about filling the list: the browser starts with one saved project that holds a
+ * typical home's appliances. A first visit starts with none. Not for tests that sign out: the browser would start again
+ * with this project, as work done signed out.
+ *
+ * It is saved from the first page.goto on, after every init script the test added before it, so a project the test
+ * saves itself is the one that stays.
+ */
+export const test = base.extend({
+  page: async ({ page }, use) => {
+    const goto = page.goto.bind(page)
+    let isSeeded = false
+    page.goto = async (...args) => {
+      if (!isSeeded) {
+        isSeeded = true
+        await page.addInitScript((qty) => {
+          const key = 'solar-dimension.projects.v1'
+          if (localStorage.getItem(key)) return
+          const name = /(^|; )lang=es/.test(document.cookie) ? 'Casa' : 'Home'
+          const project = { id: 'p1', name, qty, custom: [], hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit: null, updatedAt: 1 }
+          localStorage.setItem(key, JSON.stringify({ version: 1, projects: [project], currentId: 'p1' }))
+        }, EXAMPLE_QTY)
+      }
+      return goto(...args)
+    }
+    await use(page)
+  },
+})
