@@ -17,7 +17,7 @@ import {
   captureUploadCall, isJobsRead, isMustSave, isProjectRead, lockedPdf, openVerdictFromTray, pickQuoteFiles, postUpload, quotePdf, saved, signUp, signUpWithProject, slowQuotePdf, tray,
   uploadQuotes, verdictHeading,
 } from './quotes'
-import { test } from './typical-home'
+import { startFromTypicalHome, test } from './typical-home'
 
 const ALL = ['solartec', 'voltia', 'grupoluz', 'enerhogar']
 /** Where the E2E server keeps quote files (QUOTES_LOCAL_DIR in playwright.config.ts). */
@@ -593,6 +593,7 @@ test('another account gets 404 for the file and the verdict', async ({ page, bro
 
   const other = await browser.newContext()
   const stranger = await other.newPage()
+  await startFromTypicalHome(stranger)
   const { email: strangerEmail } = await signUpWithProject(stranger)
   expect((await stranger.request.get(href!)).status()).toBe(404)
   // The project exists only for the owner: a real 404.

@@ -36,7 +36,7 @@ test.describe('on a device set to Spanish (Venezuela), where decimals take a com
     expect(spanish).toContain('Refrigerador;Encienden y apagan;1;150;150;53;525')
 
     // The separator follows the device, not the page: in English the file still splits on ";", so the comma in the TV's
-    // name and in the date stays inside its cell, unquoted. The first project, never edited, is named in English now.
+    // name and in the date stays inside its cell, unquoted. A project with a list of its own keeps the name it has.
     await page.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).click()
     await expect(page.getByRole('dialog')).toBeHidden()
     await switchLanguage(page, 'English')
@@ -46,7 +46,7 @@ test.describe('on a device set to Spanish (Venezuela), where decimals take a com
     expect(date).toContain(',')
     const english = await csvLines(await downloadAs(page, /^Parts list \(CSV\)/, 'Download CSV'))
     expect(english.slice(0, 6)).toEqual([
-      'Project name;Home', `Date;${date}`, 'Hours without the grid;10 h', 'Battery voltage;48 V', '',
+      'Project name;Casa', `Date;${date}`, 'Hours without the grid;10 h', 'Battery voltage;48 V', '',
       'Appliance;Kind;Quantity;Each (W);Running (W);Average (W);Wh over 10 h',
     ])
     expect(english).toContain('TV, 55-inch LED;Cycles on and off;1;120;120;120;1200')
