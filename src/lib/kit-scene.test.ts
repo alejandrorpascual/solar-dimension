@@ -69,7 +69,7 @@ describe('the words by the drawing', () => {
     expect(words('es', { solar })?.panels).toEqual({ total: '11.0 kW', name: 'Paneles solares', details: ['20 × 550 W'], badge: '20 en total' })
   })
   test('a bank of several says what each battery is', () => {
-    const battery = words('es', { hours: 48, qty: { fridge: 2, lights: 4 }, chemistry: 'agm' })?.battery
+    const battery = words('es', { hours: 48, qty: { fridge: 2, router: 18 }, chemistry: 'agm' })?.battery
     expect(battery?.name).toMatch(/^\d+ baterías AGM$/)
     expect(battery?.details[1]).toBe('1.35 kWh · 6 V · 225 Ah cada una')
   })

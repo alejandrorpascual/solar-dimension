@@ -1,9 +1,10 @@
-import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test'
+import { expect, type Locator, type Page, type TestInfo } from '@playwright/test'
 import { PHONE } from './phone'
 import {
   answerDelete, deleteAsk, openProjectAction, openProjectCard, openProjectMenu, openProjectMore, openProjectTitle, projectNameField, RETRY_AFTER_MS, showProjects,
   startNewProject, startRename,
 } from './projects'
+import { test } from './typical-home'
 
 /** Sizes read back from computed styles are rounded; two that differ by less than this are the same size. */
 const SAME_SIZE_WITHIN_PX = 1

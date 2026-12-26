@@ -96,11 +96,11 @@ describe.each(['en', 'es'] as const)('finePrint (%s)', (locale) => {
     expect(finePrint(t, r, DOD_PCT, locale)).not.toContain(es ? 'aire acondicionado' : 'Air conditioning')
   })
 
-  test('says every appliance counts in every hour of the window', () => {
+  test('says how much of the power cut each appliance counts for', () => {
     const r = compute({ qty: { micro: 1 }, hours: 24, volts: 48, chemistry: 'lifepo4' }, CATALOG_SNAPSHOT)
     expect(finePrint(t, r, DOD_PCT, locale)).toContain(es
-      ? 'Cada aparato cuenta en todas las horas del respaldo.'
-      : 'Every appliance counts in every hour of the window.')
+      ? 'Cuenta el uso diario normal, en las horas de más consumo.'
+      : 'Counts normal daily use, in the hours your home uses most.')
   })
 
   test('a kit with nothing selected has no battery to list ratings for', () => {

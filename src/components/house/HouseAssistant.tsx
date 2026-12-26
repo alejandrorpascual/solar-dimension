@@ -14,7 +14,7 @@ import { HouseItems } from './HouseItems'
 import { HouseNotes } from './HouseNotes'
 import { HouseScene } from './HouseScene'
 import { HouseUpload } from './HouseUpload'
-import { AskSheet, ConfirmSheet, FittedSheet, KitSheet, QuestionSheet, type SheetProps } from './HouseSheets'
+import { AskSheet, ConfirmSheet, KitSheet, QuestionSheet, type SheetProps } from './HouseSheets'
 
 interface Props {
   store: Store
@@ -47,7 +47,7 @@ export function HouseAssistant({ store, commit, result, entry, takesFocus, onClo
   const isListOpen = opened !== null && hasLoads
   const { phase } = flow
   const shown = isListOpen ? 'items' : phase.name
-  const isKitIn = (phase.name === 'fitted' || phase.name === 'kit') && !result.empty
+  const isKitIn = phase.name === 'kit' && !result.empty
   const question = nextQuestion(flow.pending)
 
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -97,7 +97,6 @@ export function HouseAssistant({ store, commit, result, entry, takesFocus, onClo
         {shown === 'ask' && <AskSheet {...props} isEmpty={!hasLoads} onByHand={onByHand} />}
         {shown === 'question' && <QuestionSheet {...props} />}
         {!isListOpen && phase.name === 'confirm' && <ConfirmSheet {...props} turn={phase.turn} />}
-        {shown === 'fitted' && <FittedSheet {...props} />}
         {shown === 'kit' && <KitSheet {...props} onFullKit={onFullKit} />}
         <p className={house.isThinking ? 'hsheet__thinking' : 'visually-hidden'} role="status">
           {house.isThinking ? t.house.thinking : shown === 'kit' ? runtimeStatus(t, result, locale) : ''}

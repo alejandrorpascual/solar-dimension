@@ -23,7 +23,7 @@ export function SheetSchedule({ result: r, t, locale, breakBefore }: Props) {
         <thead data-pdf-block="keep">
           <tr>
             <th>{t.ui.appliance}</th><th className="ksheet__n">{t.ui.quantity}</th><th className="ksheet__n">{t.ui.each}</th>
-            <th className="ksheet__n">{t.ui.runningLoad}</th><th className="ksheet__n">{t.ui.average}</th><th className="ksheet__n">{tr(t, 'overHours', { hours: r.hours })}</th>
+            <th className="ksheet__n">{t.ui.runningWatts}</th><th className="ksheet__n">{t.ui.average}</th><th className="ksheet__n">{tr(t, 'overHours', { hours: r.hours })}</th>
           </tr>
         </thead>
         {groupByKind(r.items).map((g) => (
@@ -41,7 +41,7 @@ export function SheetSchedule({ result: r, t, locale, breakBefore }: Props) {
         <tfoot data-pdf-block="">
           <tr>
             <td>{t.ui.total}</td><td className="ksheet__n">{r.units}</td><td />
-            <td className="ksheet__n">{fmtW(r.runningW, locale)}</td><td className="ksheet__n">{fmtW(r.averageW, locale)}</td>
+            <td className="ksheet__n">{fmtW(r.connectedW, locale)}</td><td className="ksheet__n">{fmtW(r.averageW, locale)}</td>
             <td className="ksheet__n">{`${fmtInt(totalWh, locale)} Wh`}</td>
           </tr>
         </tfoot>

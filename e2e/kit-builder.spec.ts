@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises'
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import { switchLanguage, switchLanguageOnLoad } from './header'
 import { PHONE } from './phone'
 import { acceptNewProjectName, addAppliance, answerDelete, hideProjects, openBatterySettings, openChecks, openProjectCard, openCustomForm, pickRoom, renameOpenProject, showDownload, showProjects, startNewProject, startRename } from './projects'
+import { test } from './typical-home'
 
 const STORAGE_KEY = 'solar-dimension.projects.v1'
 
@@ -435,8 +436,9 @@ for (const language of ['English', 'Español'] as const) {
       await expect(fridge).toBeVisible({ timeout: 1000 })
     }).toPass()
     const more = fridge.locator('.st').last()
+    // Nine compressors, of which eight at most are likely to run at the same moment.
     for (let i = 0; i < 8; i++) await more.click()
-    await expect(rows.first().locator('.delta')).toContainText('+1,200 W')
+    await expect(rows.first().locator('.delta')).toContainText('+1,050 W')
     for (const width of RAIL_WIDTHS) {
       await page.setViewportSize({ width, height: RAIL_VIEWPORT_HEIGHT })
       const after = await measure()

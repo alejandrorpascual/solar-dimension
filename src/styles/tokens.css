@@ -27,7 +27,7 @@
   --link: #2F6B3F;
   /* Text and marks on an ink fill. */
   --on-accent: #FFFFFF;
-  /* The sun's lime: the kit rail and the runtime meter in it, the lit displays in the drawing of the kit, the kit's room and sheet in the house assistant, and nothing else. */
+  /* The sun's lime: the kit rail and the runtime meter in it, the lit displays in the drawing of the kit, the kit's room and sheet in the house assistant, the ring round the way into it, and nothing else. */
   --lime: #D3F36B;
   --lime-meter: #C6E95A;
   --lime-line: #B4D74C;
@@ -97,6 +97,8 @@
   --dur-spin: 900ms;
   /* The kit landing in the drawn house. */
   --dur-land: 600ms;
+  /* The light going round the way into the house assistant: twice, and done inside five seconds. */
+  --dur-call: 4400ms;
   /* The cross a search field clears itself with, as a mask. */
   --icon-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

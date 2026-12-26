@@ -1,9 +1,10 @@
 import { readFile } from 'node:fs/promises'
-import { expect, test, type Download, type Page } from '@playwright/test'
+import { expect, type Download, type Page } from '@playwright/test'
 import { readSheetPdf } from '../src/lib/pdf-fixtures'
 import { switchLanguage } from './header'
 import { PHONE } from './phone'
 import { addAppliance, openBatterySettings, openInclude, showDownload } from './projects'
+import { test } from './typical-home'
 
 async function downloadAs(page: Page, format: RegExp, button: string): Promise<Download> {
   await page.getByRole('radio', { name: format }).check()
@@ -35,7 +36,7 @@ test.describe('on a device set to Spanish (Venezuela), where decimals take a com
     expect(spanish).toContain('Refrigerador;Encienden y apagan;1;150;150;53;525')
 
     // The separator follows the device, not the page: in English the file still splits on ";", so the comma in the TV's
-    // name and in the date stays inside its cell, unquoted. The first project, never edited, is named in English now.
+    // name and in the date stays inside its cell, unquoted. A project with a list of its own keeps the name it has.
     await page.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).click()
     await expect(page.getByRole('dialog')).toBeHidden()
     await switchLanguage(page, 'English')
@@ -45,10 +46,10 @@ test.describe('on a device set to Spanish (Venezuela), where decimals take a com
     expect(date).toContain(',')
     const english = await csvLines(await downloadAs(page, /^Parts list \(CSV\)/, 'Download CSV'))
     expect(english.slice(0, 6)).toEqual([
-      'Project name;Home', `Date;${date}`, 'Hours without the grid;10 h', 'Battery voltage;48 V', '',
+      'Project name;Casa', `Date;${date}`, 'Hours without the grid;10 h', 'Battery voltage;48 V', '',
       'Appliance;Kind;Quantity;Each (W);Running (W);Average (W);Wh over 10 h',
     ])
-    expect(english).toContain('TV, 55-inch LED;Always on;1;120;120;120;1200')
+    expect(english).toContain('TV, 55-inch LED;Cycles on and off;1;120;120;120;1200')
   })
 })
 
@@ -66,7 +67,7 @@ test.describe('on a device set to English (US)', () => {
       'Project name,Home', `Date,"${date}"`, 'Hours without the grid,10 h', 'Battery voltage,48 V', '',
       'Appliance,Kind,Quantity,Each (W),Running (W),Average (W),Wh over 10 h',
     ])
-    expect(lines).toContain('"TV, 55-inch LED",Always on,1,120,120,120,1200')
+    expect(lines).toContain('"TV, 55-inch LED",Cycles on and off,1,120,120,120,1200')
   })
 })
 
@@ -334,6 +335,8 @@ test('notes and failing checks stay on the sheet and in the files with their Inc
   await page.goto('/?step=1')
   await addAppliance(page, 'Electric water heater')
   await page.getByRole('button', { name: 'Step 2: Backup hours' }).click()
+  // A whole day of it: the bank then needs more strings side by side than a maker allows.
+  await page.getByRole('group', { name: 'Quick choices' }).getByRole('button', { name: /^24/ }).click()
   await openBatterySettings(page)
   await page.getByRole('button', { name: /^12 V/ }).click()
   await page.getByRole('button', { name: 'Step 4: Your kit' }).click()

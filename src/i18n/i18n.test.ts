@@ -243,9 +243,9 @@ describe('tr', () => {
     expect(tr(en, 'back')).toBe('Back')
   })
 
-  test('step 2 says every appliance counts in every hour of the window, in both languages', () => {
-    expect(en.ui.q2Help).toBe('The battery is sized to carry your list for this many hours. Every appliance counts in every hour.')
-    expect(es.ui.q2Help).toBe('La batería se dimensiona para sostener tu lista durante estas horas. Cada aparato cuenta en todas las horas.')
+  test('step 2 says each appliance counts for the hours it is normally used, in both languages', () => {
+    expect(en.ui.q2Help).toBe('The battery is sized to carry your list for this many hours. Each appliance counts for the hours a home normally uses it; the largest TV, light and computer stay on the whole time.')
+    expect(es.ui.q2Help).toBe('La batería se dimensiona para sostener tu lista durante estas horas. Cada aparato cuenta por las horas que una casa lo usa normalmente; el televisor, la luz y la computadora más grandes quedan encendidos todo el tiempo.')
   })
 
   test('the custom form duty error names the 5% floor and 100% in both languages', () => {

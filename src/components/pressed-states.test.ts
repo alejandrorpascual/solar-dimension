@@ -13,6 +13,7 @@ vi.mock('../hooks/useLocale', async () => {
   const { getDictionary } = await import('../i18n')
   return { useLocale: () => ({ locale: 'en', t: getDictionary('en') }) }
 })
+vi.mock('../hooks/useRootData', () => ({ useRootData: () => ({ session: { status: 'signed-out' } }) }))
 vi.mock('../hooks/useCatalog', async () => {
   const { CATALOG_SNAPSHOT } = await import('../lib/catalog-snapshot')
   return { useCatalog: () => CATALOG_SNAPSHOT }

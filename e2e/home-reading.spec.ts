@@ -1,7 +1,8 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { switchLanguageOnLoad } from './header'
 import { PHONE } from './phone'
 import { openReadingForm, showDownload } from './projects'
+import { test } from './typical-home'
 
 const READING = 'Measured home load: 80 A + 80 A at 240 V'
 

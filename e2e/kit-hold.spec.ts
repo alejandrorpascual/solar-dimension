@@ -1,8 +1,9 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import { firstProjectId, setProjectQty } from './db'
 import { switchLanguage } from './header'
 import { hideProjects, openProjectCard, showProjects } from './projects'
 import { quotePdf, signUp, tray, uploadQuotes, verdictHeading } from './quotes'
+import { test } from './typical-home'
 
 /** Where this spec's screenshots go when SHOTS_DIR is set (QA evidence); unset in CI, so nothing is written. */
 const SHOTS_DIR = process.env.SHOTS_DIR

@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { expect, type APIRequestContext, type Page } from '@playwright/test'
 import { slugify } from '../src/lib/catalog-schema'
 import { productKey } from '../src/lib/product-schema'
 import { catalogAuthHeader, writeHeaders } from './catalog-token'
@@ -6,6 +6,7 @@ import { deleteTestAppliance, deleteTestProduct, firstProjectName, markEmailVeri
 import { quotePdf, signUp, uploadQuotes } from './quotes'
 import { E2E_ADMIN as ADMIN } from './servers'
 import { pickRoom } from './projects'
+import { test } from './typical-home'
 
 // The admin tests share the run's one admin account, which the first of them to sign in creates: one at a time, in order.
 test.describe.configure({ mode: 'default' })

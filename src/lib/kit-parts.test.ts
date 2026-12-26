@@ -4,11 +4,11 @@ import { DEFAULT_HARDWARE } from './catalog'
 import { CATALOG_SNAPSHOT } from './catalog-snapshot'
 import { buildParts } from './kit-parts'
 import { compute } from './sizing'
-import { DEFAULT_QTY } from './store'
+import { EXAMPLE_QTY } from './store'
 
 describe.each(['en', 'es'] as const)('kit parts (%s)', (locale) => {
   const t = getDictionary(locale)
-  const result = (batteryUnit: string) => compute({ qty: DEFAULT_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit }, CATALOG_SNAPSHOT)
+  const result = (batteryUnit: string) => compute({ qty: EXAMPLE_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit }, CATALOG_SNAPSHOT)
 
   test('a single battery has no interconnect or string-fuse row in the shared screen/export parts', () => {
     const parts = buildParts(result('48-300'), t, locale)
@@ -66,7 +66,7 @@ describe.each(['en', 'es'] as const)('kit parts (%s)', (locale) => {
   test('when the energy ties another limit for the strings in parallel, the batteries note names no other limit', () => {
     // 6 h of a microwave on 12 V 100 Ah AGM: the energy and the peak each need 2 strings. The continuous current would
     // need 5, past AGM's 4 in parallel, so the bank keeps the energy's 2.
-    const r = compute({ qty: { micro: 1 }, hours: 6, volts: 12, chemistry: 'agm', batteryUnit: '12-100' }, CATALOG_SNAPSHOT)
+    const r = compute({ qty: { micro: 1 }, dutyOverrides: { micro: 0.08 }, hours: 6, volts: 12, chemistry: 'agm', batteryUnit: '12-100' }, CATALOG_SNAPSHOT)
     expect(r.battery).toMatchObject({ config: '1S2P', parallelFor: { energy: 2, continuous: 5, peak: 2, lead: 1 } })
     expect(batteriesNote(r)).toBe(locale === 'es'
       ? '1 en serie × 2 en paralelo (1S2P) · banco de 2.4 kWh, 1.2 kWh utilizables · 60 A continuos, 200 A de corriente pico del banco (valores supuestos) · Mismo modelo y edad en cada rama · Cables de igual largo a las barras colectoras · Un fusible en cada rama'
@@ -219,10 +219,10 @@ describe.each(['en', 'es'] as const)('kit parts (%s)', (locale) => {
     const inverterSpec = (qty: Record<string, number>) =>
       buildParts(compute({ qty, hours: 10, volts: 48, chemistry: 'lifepo4' }, CATALOG_SNAPSHOT), t, locale).find(p => p.id === 'inverter')!.spec
     const es = locale === 'es'
-    expect(inverterSpec({ ...DEFAULT_QTY, ac2c: 1 })).toBe(es
+    expect(inverterSpec({ ...EXAMPLE_QTY, ac2c: 1 })).toBe(es
       ? '4,000 W continuos, no VA, onda pura, entrada 48 V CC, salida de fase partida 120/240 V'
       : '4,000 W continuous, not VA, pure sine, 48 V DC input, 120/240 V split-phase output')
-    expect(inverterSpec(DEFAULT_QTY)).toBe(es ? '3,000 W continuos, no VA, onda pura, entrada 48 V CC' : '3,000 W continuous, not VA, pure sine, 48 V DC input')
+    expect(inverterSpec(EXAMPLE_QTY)).toBe(es ? '3,000 W continuos, no VA, onda pura, entrada 48 V CC' : '3,000 W continuous, not VA, pure sine, 48 V DC input')
   })
 
   test('the batteries note states the bank currents as assumed ratings, and the parallel notes only with parallel strings', () => {
@@ -247,7 +247,7 @@ describe.each(['en', 'es'] as const)('kit parts (%s)', (locale) => {
   })
 
   test('panels add six tagged rows after the fuse, in order', () => {
-    const r = compute({ qty: DEFAULT_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit: '48-200', solar: { roofM2: 40, panels: 10, sunHours: 5 } }, CATALOG_SNAPSHOT)
+    const r = compute({ qty: EXAMPLE_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit: '48-200', solar: { roofM2: 40, panels: 10, sunHours: 5 } }, CATALOG_SNAPSHOT)
     const parts = buildParts(r, t, locale)
     expect(parts.map((p) => p.id)).toEqual(['inverter', 'batteries', 'mainCable', 'fuse', 'solarPanels', 'chargeController', 'controllerBattery', 'pvCable', 'pvDisconnect', 'mounting'])
     expect(parts.filter((p) => p.group === 'solar')).toHaveLength(6)
@@ -262,7 +262,7 @@ describe.each(['en', 'es'] as const)('kit parts (%s)', (locale) => {
   })
 
   test('the controller gets one cable-and-fuse row to the battery: 1.25 × its 100 A is a 125 A fuse, which 1 AWG carries', () => {
-    const r = compute({ qty: DEFAULT_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit: '48-200', solar: { roofM2: 40, panels: 10, sunHours: 5 } }, CATALOG_SNAPSHOT)
+    const r = compute({ qty: EXAMPLE_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit: '48-200', solar: { roofM2: 40, panels: 10, sunHours: 5 } }, CATALOG_SNAPSHOT)
     expect(buildParts(r, t, locale).find((p) => p.id === 'controllerBattery')).toEqual(locale === 'es'
       ? {
         id: 'controllerBattery', group: 'solar', name: 'Controlador a batería: cable y fusible', qty: '1',
@@ -277,17 +277,17 @@ describe.each(['en', 'es'] as const)('kit parts (%s)', (locale) => {
   })
 
   test('zero panels adds no solar rows even with the step turned on', () => {
-    const r = compute({ qty: DEFAULT_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', solar: { roofM2: 40, panels: 0, sunHours: 5 } }, CATALOG_SNAPSHOT)
+    const r = compute({ qty: EXAMPLE_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', solar: { roofM2: 40, panels: 0, sunHours: 5 } }, CATALOG_SNAPSHOT)
     expect(buildParts(r, t, locale).some((p) => p.group === 'solar')).toBe(false)
   })
 
   test('a 48 V kit on a roof that holds one panel has no solar rows', () => {
-    const r = compute({ qty: DEFAULT_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit: '48-200', solar: { roofM2: 5, panels: null, sunHours: 5 } }, CATALOG_SNAPSHOT)
+    const r = compute({ qty: EXAMPLE_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit: '48-200', solar: { roofM2: 5, panels: null, sunHours: 5 } }, CATALOG_SNAPSHOT)
     expect(buildParts(r, t, locale).some((p) => p.group === 'solar')).toBe(false)
   })
 
   test('a one-panel kit says "panel" in the mounting spec', () => {
-    const r = compute({ qty: DEFAULT_QTY, hours: 10, volts: 24, chemistry: 'lifepo4', solar: { roofM2: 5, panels: null, sunHours: 5 } }, CATALOG_SNAPSHOT)
+    const r = compute({ qty: EXAMPLE_QTY, hours: 10, volts: 24, chemistry: 'lifepo4', solar: { roofM2: 5, panels: null, sunHours: 5 } }, CATALOG_SNAPSHOT)
     const mounting = buildParts(r, t, locale).find((p) => p.id === 'mounting')!
     expect(mounting.spec).toBe(locale === 'es' ? 'Rieles de aluminio y grapas para 1 panel' : 'Aluminium rails and mid/end clamps for 1 panel')
   })
@@ -308,7 +308,7 @@ describe('solar rows on every bank voltage and roof', () => {
     for (const volts of [12, 24, 36, 48] as const) {
       for (let roofM2 = 5; roofM2 <= 500; roofM2 += 5) {
         for (const panels of [null, 1, 7]) {
-          const r = compute({ qty: DEFAULT_QTY, hours: 10, volts, chemistry: 'lifepo4', solar: { roofM2, panels, sunHours: 5 } }, CATALOG_SNAPSHOT)
+          const r = compute({ qty: EXAMPLE_QTY, hours: 10, volts, chemistry: 'lifepo4', solar: { roofM2, panels, sunHours: 5 } }, CATALOG_SNAPSHOT)
           const s = r.solar!
           const rows = buildParts(r, t, 'en').filter((p) => p.group === 'solar')
           const tooShort = r.warnings.filter((w) => w.code === 'stringTooShort')
@@ -333,7 +333,7 @@ describe('solar rows on every bank voltage and roof', () => {
 })
 
 test('the solar side is listed up to the largest array a kit is made of, and left out with a warning past it', () => {
-  const farm = (panels: number) => compute({ qty: DEFAULT_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', solar: { roofM2: 4_000_000, panels, sunHours: 4.8, place: 'land' } }, CATALOG_SNAPSHOT)
+  const farm = (panels: number) => compute({ qty: EXAMPLE_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', solar: { roofM2: 4_000_000, panels, sunHours: 4.8, place: 'land' } }, CATALOG_SNAPSHOT)
   const solarIds = (r: ReturnType<typeof farm>) => buildParts(r, getDictionary('en'), 'en').filter((p) => p.group === 'solar').map((p) => p.id)
   expect(solarIds(farm(100))).toContain('solarPanels')
   const big = farm(1815)

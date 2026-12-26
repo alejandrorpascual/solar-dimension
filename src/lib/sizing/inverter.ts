@@ -32,7 +32,7 @@ const PAIR = 2
  * Ratings add up across a set, so the count follows from each requirement over what one unit gives. A division can
  * land a hair either side of a whole number, so the count is settled with the test a single unit takes.
  */
-function smallestSet(unit: Inverter, needW: number, profile: SurgeProfile, fits: (inv: Inverter) => boolean): InverterSet | null {
+function smallestSet(unit: Inverter, needW: number, profile: Pick<SurgeProfile, 'surgeW' | 'seconds'>, fits: (inv: Inverter) => boolean): InverterSet | null {
   const estimate = Math.max(PAIR, Math.ceil(needW / unit.w), Math.ceil(profile.surgeW / surgeRatedFor(unit, profile.seconds)))
   const count = [estimate - 1, estimate, estimate + 1].find((n) => n >= PAIR && fits(asOne({ unit, count: n })))
   return count !== undefined && count <= maxUnits(unit) ? { unit, count } : null
@@ -62,7 +62,7 @@ function largestSet(inverters: readonly Inverter[]): InverterSet {
  * does, identical units in parallel; and when not even those do, the largest set the list can build, which the checks
  * then flag.
  */
-export function pickInverter(runningW: number, profile: SurgeProfile, volts: Voltage, inverters: readonly Inverter[]): InverterSet {
+export function pickInverter(runningW: number, profile: Pick<SurgeProfile, 'surgeW' | 'seconds'>, volts: Voltage, inverters: readonly Inverter[]): InverterSet {
   if (inverters.length === 0) throw new Error('The hardware catalog lists no inverter')
   const needW = runningW * SIZING.HEADROOM
   const fits = (inv: Inverter) => inv.w >= needW && surgeRatedFor(inv, profile.seconds) >= profile.surgeW
@@ -90,7 +90,7 @@ export const headroomPct = (inverterW: number, runningW: number): number =>
 export const dcAmps = (watts: number, volts: Voltage): number => watts / volts / SIZING.INVERTER_EFF
 
 /** The set as the kit reports it: every rating and current is the whole set's, with one unit's size and the count beside them. */
-export function toInverterPick(set: InverterSet, profile: SurgeProfile, volts: Voltage, runningW: number): InverterPick {
+export function toInverterPick(set: InverterSet, profile: Pick<SurgeProfile, 'surgeW' | 'seconds'>, volts: Voltage, runningW: number): InverterPick {
   const inv = asOne(set)
   const surgeRatedW = surgeRatedFor(inv, profile.seconds)
   return {

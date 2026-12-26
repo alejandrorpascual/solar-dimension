@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { CATALOG_SNAPSHOT } from './catalog-snapshot'
 import { DEFAULT_HARDWARE, type ChemistryId } from './catalog'
 import { catalog, compute, type SizingInput } from './sizing'
-import { DEFAULT_QTY } from './store'
+import { EXAMPLE_QTY } from './store'
 
 const ESSENTIALS = { fridge: 1, lights: 1, router: 1, tv: 1, phone: 2, laptop: 1 }
 
@@ -63,7 +63,7 @@ describe('compute', () => {
   })
 
   test('warns on a big load at 12 V with AGM and flags the dominant appliance', () => {
-    const r = compute({ qty: { fridge: 1, ac1c: 1, well: 1, micro: 1, lights: 1 }, hours: 10, volts: 12, chemistry: 'agm' }, CATALOG_SNAPSHOT)
+    const r = compute({ qty: { fridge: 1, ac1c: 1, well: 1, micro: 1, lights: 1 }, dutyOverrides: { micro: 0.08 }, hours: 10, volts: 12, chemistry: 'agm' }, CATALOG_SNAPSHOT)
     expect(r.inverter.voltsOk).toBe(false)
     expect(r.cable.runs).toBe(3)
     const codes = r.warnings.map((w) => w.code)
@@ -272,7 +272,7 @@ describe('battery unit choice', () => {
   })
 
   test('the 40 and 50 A controller fuses stay off the battery side: panels leave the main and string fuses as they were', () => {
-    const kit = (solar: SizingInput['solar']) => compute({ qty: DEFAULT_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit: '12-100', solar }, CATALOG_SNAPSHOT)
+    const kit = (solar: SizingInput['solar']) => compute({ qty: EXAMPLE_QTY, hours: 10, volts: 48, chemistry: 'lifepo4', batteryUnit: '12-100', solar }, CATALOG_SNAPSHOT)
     const batteryOnly = kit(null)
     // Each of the two strings' leads has a 43 A design current: a 50 A fuse would cover it, and it keeps its 60 A one.
     expect(batteryOnly.cable.string).toMatchObject({ designA: 43, fuse: { a: 60, count: 2 } })
@@ -694,10 +694,10 @@ describe('engineering checks', () => {
     expect(at48(ESSENTIALS, { dutyOverrides: { ghost: 0.5 } }).loadWh).toBe(base.loadWh)
   })
 
-  test('a microwave set to 5% of each hour counts 1,440 Wh over 24 h, not the 2,304 Wh of its typical 8%', () => {
+  test('a microwave set to 5% of each hour counts 1,440 Wh over 24 h, not the 360 Wh of its typical 18 minutes a day', () => {
     const day = (dutyOverrides: Record<string, number> = {}) =>
       compute({ qty: { micro: 1 }, hours: 24, volts: 48, chemistry: 'lifepo4', dutyOverrides }, CATALOG_SNAPSHOT)
-    expect(day().loadWh).toBe(2304)
+    expect(day().loadWh).toBe(360)
     expect(day({ micro: 0.05 }).loadWh).toBe(1440)
     expect(day({ micro: 0.05 }).items[0]).toMatchObject({ wh: 1440, effectiveDuty: 0.05, overridden: true })
   })

@@ -2,11 +2,11 @@ import { describe, expect, test } from 'vitest'
 import { CATALOG_SNAPSHOT } from '../catalog-snapshot'
 import { computeProject } from '../project-summary'
 import { ProjectSchema, type Project } from '../schema'
-import { currentProject, initialStore } from '../store'
+import { currentProject, EXAMPLE_QTY, initialStore } from '../store'
 import { applyTurn, nextQuestion, NOTHING_PENDING, startingPending, type Pending } from './apply-turn'
 import { EMPTY_TURN, EMPTY_USE, type HeardUse, type HouseTurn } from './turn'
 
-const sample = currentProject(initialStore())
+const sample = { ...currentProject(initialStore()), qty: { ...EXAMPLE_QTY } }
 const own: Project = { ...sample, qty: { fridge: 1, tv: 1 }, hours: 10 }
 const say = (project: Project, turn: Partial<HouseTurn>, waiting: Pending = NOTHING_PENDING) =>
   applyTurn(project, CATALOG_SNAPSHOT, { ...EMPTY_TURN, ...turn }, waiting)

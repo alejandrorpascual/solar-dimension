@@ -31,7 +31,7 @@ interface Props {
    * in it does not call this, and neither does renaming an existing project. The desktop rail passes nothing.
    */
   onPicked?: () => void
-  /** Called when a project is created: a new one holds the example list, which the appliances step explains. */
+  /** Called when a project is created: a new one is empty, so it opens on the appliances step. */
   onCreated?: () => void
 }
 

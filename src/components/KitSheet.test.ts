@@ -5,7 +5,7 @@ import { getDictionary, type Locale } from '../i18n'
 import { CATALOG_SNAPSHOT } from '../lib/catalog-snapshot'
 import { buildParts } from '../lib/kit-parts'
 import { compute, type SizingInput } from '../lib/sizing'
-import { DEFAULT_QTY } from '../lib/store'
+import { EXAMPLE_QTY } from '../lib/store'
 import { KitSheet, type ExportInclude } from './KitSheet'
 
 const EVERYTHING: ExportInclude = { summary: true, appliances: true, parts: true, checks: true, notes: true, requester: true }
@@ -28,9 +28,9 @@ function sheetText(input: SizingInput, locale: Locale, include: ExportInclude = 
     .split('\n').map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n')
 }
 
-/** The audit's 12 V stress project: the default home plus heaters, kettles and a 240 V water heater, 11 kW at 12 V. */
-const STRESS_12V: SizingInput = { qty: { ...DEFAULT_QTY, heater: 2, kettle: 2, wheater: 1 }, hours: 10, volts: 12, chemistry: 'lifepo4' }
-const SOUND: SizingInput = { qty: DEFAULT_QTY, hours: 10, volts: 48, chemistry: 'lifepo4' }
+/** The audit's 12 V stress project: the default home plus heaters, kettles and a 240 V water heater, all left on: 11 kW at 12 V. */
+const STRESS_12V: SizingInput = { qty: { ...EXAMPLE_QTY, heater: 2, kettle: 2, wheater: 1 }, dutyOverrides: { heater: 1, kettle: 1, wheater: 1 }, hours: 10, volts: 12, chemistry: 'lifepo4' }
+const SOUND: SizingInput = { qty: EXAMPLE_QTY, hours: 10, volts: 48, chemistry: 'lifepo4' }
 
 describe('the spec sheet carries what a supplier must read', () => {
   test('the 12 V stress project prints the split-phase and inverter-voltage notes, in English and Spanish', () => {
@@ -74,7 +74,7 @@ describe('the spec sheet carries what a supplier must read', () => {
     expect(notesOnly.split('\n')).toContain('Read before quoting · Notes: 2')
     expect(notesOnly).not.toContain('Checks to resolve')
     // Essentials on five strings of a small 12 V unit: the parallel-strings check fails, nothing else to note.
-    const checksOnly = sheetText({ qty: DEFAULT_QTY, hours: 10, volts: 12, chemistry: 'lifepo4', batteryUnit: '12-100' }, 'en')
+    const checksOnly = sheetText({ qty: EXAMPLE_QTY, hours: 10, volts: 12, chemistry: 'lifepo4', batteryUnit: '12-100' }, 'en')
     expect(checksOnly).toMatch(/Read before quoting · Checks to resolve: 1$/m)
     expect(checksOnly.split('\n')).not.toContain('Notes')
   })
@@ -87,7 +87,7 @@ describe('the spec sheet carries what a supplier must read', () => {
   })
 
   test('a conventional AC prints the locked-rotor note under Notes and the AC duty in the assumptions, in English and Spanish', () => {
-    const ac: SizingInput = { qty: { ...DEFAULT_QTY, ac1c: 1 }, hours: 8, volts: 48, chemistry: 'lifepo4' }
+    const ac: SizingInput = { qty: { ...EXAMPLE_QTY, ac1c: 1 }, hours: 8, volts: 48, chemistry: 'lifepo4' }
     const en = sheetText(ac, 'en')
     expect(en.slice(en.indexOf('\nNotes\n'))).toContain('1 ton AC · conventional: the start-up power is a rule of thumb, and the nameplate\'s locked-rotor amps can be higher.')
     expect(en).toContain('Air conditioning runs 50% of each hour on a typical day and 100% on a hard day.')
@@ -98,13 +98,13 @@ describe('the spec sheet carries what a supplier must read', () => {
 
   test('an inverter AC prints its own typical duty but no locked-rotor note', () => {
     // The catalog runs a 1-ton inverter AC 60% of each hour, a conventional one 50%.
-    const text = sheetText({ qty: { ...DEFAULT_QTY, ac1i: 1 }, hours: 8, volts: 48, chemistry: 'lifepo4' }, 'en')
+    const text = sheetText({ qty: { ...EXAMPLE_QTY, ac1i: 1 }, hours: 8, volts: 48, chemistry: 'lifepo4' }, 'en')
     expect(text).toContain('Air conditioning runs 60% of each hour on a typical day and 100% on a hard day.')
     expect(text).not.toContain('locked-rotor')
   })
 
   test('appliances the catalog could not load are named as left out, so the sheet never under-reports in silence', () => {
-    const text = sheetText({ ...SOUND, qty: { ...DEFAULT_QTY, gone1: 1, gone2: 2 } }, 'en')
+    const text = sheetText({ ...SOUND, qty: { ...EXAMPLE_QTY, gone1: 1, gone2: 2 } }, 'en')
     expect(text).toContain('2 appliances in this project could not be loaded, so this kit leaves them out.')
     expect(text).toContain('Read before quoting · Notes: 1')
   })
@@ -150,10 +150,10 @@ describe('the spec sheet says what it is', () => {
     }
   })
 
-  test('the assumptions start by saying every appliance counts in every hour of the window, in English and Spanish', () => {
+  test('the assumptions start by saying how much of the power cut each appliance counts for, in English and Spanish', () => {
     const lineAfter = (text: string, sentence: string) => text.split('\n')[text.split('\n').indexOf(sentence) + 1]
-    expect(lineAfter(sheetText(SOUND, 'en'), EN)).toMatch(/^Every appliance counts in every hour of the window\. Assumes 90%/)
-    expect(lineAfter(sheetText(SOUND, 'es'), ES)).toMatch(/^Cada aparato cuenta en todas las horas del respaldo\. Supone 90%/)
+    expect(lineAfter(sheetText(SOUND, 'en'), EN)).toMatch(/^Counts normal daily use, in the hours your home uses most\. Assumes 90%/)
+    expect(lineAfter(sheetText(SOUND, 'es'), ES)).toMatch(/^Cuenta el uso diario normal, en las horas de más consumo\. Supone 90%/)
   })
 })
 

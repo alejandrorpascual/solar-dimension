@@ -23,29 +23,29 @@ function glossary(locale: Locale) {
   return { tag: /^<details[^>]*>/.exec(block)?.[0] ?? '', summary: text(/<summary[^>]*>([\s\S]*?)<\/summary>/g)[0], terms: text(/<dt>([\s\S]*?)<\/dt>/g), bodies: text(/<dd[^>]*>([\s\S]*?)<\/dd>/g) }
 }
 
-test('the kit step has a closed Glossary disclosure that lists the 11 terms, in English and Spanish', () => {
+test('the kit step has a closed Glossary disclosure that lists the 12 terms, in English and Spanish', () => {
   const [english, spanish] = [glossary('en'), glossary('es')]
   expect(english.tag).not.toContain('open')
   expect(english.summary).toBe('Glossary')
   expect(english.terms).toEqual([
-    'Running watts', 'Start-up power', 'Surge rating', 'Inverter', 'Battery bank', 'Depth of discharge', 'In series and in parallel', 'BMS',
+    'Running watts', 'Running load', 'Start-up power', 'Surge rating', 'Inverter', 'Battery bank', 'Depth of discharge', 'In series and in parallel', 'BMS',
     'Fuse interrupting rating', 'Voltage drop', 'Hard day and light day',
   ])
   expect(spanish.summary).toBe('Glosario')
   expect(spanish.terms).toEqual([
-    'Vatios en marcha', 'Potencia de arranque', 'Potencia pico', 'Inversor', 'Banco de baterías', 'Profundidad de descarga', 'En serie y en paralelo',
+    'Vatios en marcha', 'Carga en marcha', 'Potencia de arranque', 'Potencia pico', 'Inversor', 'Banco de baterías', 'Profundidad de descarga', 'En serie y en paralelo',
     'BMS', 'Capacidad de interrupción del fusible', 'Caída de voltaje', 'Día duro y día ligero',
   ])
-  for (const g of [english, spanish]) expect(g.bodies).toHaveLength(11)
+  for (const g of [english, spanish]) expect(g.bodies).toHaveLength(12)
 })
 
 test('the inverter entry tells the device apart from inverter air conditioning', () => {
-  expect(glossary('en').bodies[3]).toContain('inverter air conditioning')
-  expect(glossary('es').bodies[3]).toContain('aire acondicionado inverter')
+  expect(glossary('en').bodies[4]).toContain('inverter air conditioning')
+  expect(glossary('es').bodies[4]).toContain('aire acondicionado inverter')
 })
 
 test('the hard day and light day entry states the runtime scenario figures', () => {
   // SIZING.SCENARIO: a light day runs cycling duties at 0.8 with a 93% inverter; a hard day at 1.3, every AC at 1, an 85% inverter.
-  expect(glossary('en').bodies[10]).toBe('The range under the runtime. On a light day, appliances that cycle on and off run 80% of their typical time and the inverter is 93% efficient. On a hard day they run 130% of it, never past the whole hour, every air conditioner runs 100% of each hour and the inverter is 85% efficient.')
-  expect(glossary('es').bodies[10]).toBe('El rango bajo la autonomía. En un día ligero, los aparatos que se encienden y apagan funcionan el 80% de su tiempo típico y el inversor tiene 93% de eficiencia. En un día duro funcionan el 130% de ese tiempo, sin pasar de la hora completa, cada aire acondicionado funciona el 100% de cada hora y el inversor tiene 85% de eficiencia.')
+  expect(glossary('en').bodies[11]).toBe('The range under the runtime. On a light day, appliances that cycle on and off run 80% of their typical time and the inverter is 93% efficient. On a hard day they run 130% of it, never past the whole hour, TVs, lights and computers never go off, every air conditioner runs 100% of each hour and the inverter is 85% efficient.')
+  expect(glossary('es').bodies[11]).toBe('El rango bajo la autonomía. En un día ligero, los aparatos que se encienden y apagan funcionan el 80% de su tiempo típico y el inversor tiene 93% de eficiencia. En un día duro funcionan el 130% de ese tiempo, sin pasar de la hora completa, los televisores, las luces y las computadoras no se apagan, cada aire acondicionado funciona el 100% de cada hora y el inversor tiene 85% de eficiencia.')
 })

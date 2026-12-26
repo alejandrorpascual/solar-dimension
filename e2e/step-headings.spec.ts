@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { test } from './typical-home'
 
 /** Each step's level-1 heading for the Home project, in English. */
 const HEADINGS = {

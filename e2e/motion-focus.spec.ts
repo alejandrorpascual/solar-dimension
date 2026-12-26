@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
+import { test } from './typical-home'
 
 /** The width the ticket compared the rings at. */
 const DESKTOP = { width: 1440, height: 900 }
@@ -91,7 +92,7 @@ test('buttons, chips and links ease their hover colour with the same token as th
   await page.goto('/?step=1')
   const controls = {
     '.btn': page.locator('.btn').first(),
-    '.chip': page.getByRole('main').getByRole('button', { name: 'Clear all' }),
+    '.chip': page.getByRole('main').getByRole('button', { name: 'Start over' }),
     link: page.getByRole('link', { name: 'Sign in' }),
   }
   for (const [name, control] of Object.entries(controls)) {

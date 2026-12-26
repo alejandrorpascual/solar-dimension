@@ -1,10 +1,11 @@
-import { expect, test, type Locator } from '@playwright/test'
+import { expect, type Locator } from '@playwright/test'
 import { quotesEn } from '../src/i18n/quotes-en'
 import { quotesEs } from '../src/i18n/quotes-es'
 import { firstProjectId, misreadQuoteCurrency, misreadQuoteLine, stripQuoteOptions } from './db'
 import { switchLanguage } from './header'
 import { PHONE } from './phone'
 import { quotePdf, signUp, uploadQuotes, verdictHeading } from './quotes'
+import { test } from './typical-home'
 
 /** The body rows of a card's lines table, each as its cells' text. */
 const bodyRows = (lines: Locator) => lines.locator('tbody').getByRole('row')
