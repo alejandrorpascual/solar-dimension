@@ -3,8 +3,8 @@ import { EXAMPLE_QTY } from '../src/lib/store'
 
 /**
  * For tests about a kit rather than about filling the list: the browser starts with one saved project that holds a
- * typical home's appliances. A first visit starts with none. Not for tests that sign out: the browser would start again
- * with this project, as work done signed out.
+ * typical home's appliances. A first visit starts with none. Saved once per tab: a browser the test signs out of or
+ * empties stays as the app leaves it.
  *
  * It is saved from the first page.goto on, after every init script the test added before it, so a project the test
  * saves itself is the one that stays.
@@ -18,6 +18,8 @@ export const test = base.extend({
         isSeeded = true
         await page.addInitScript((qty) => {
           const key = 'solar-dimension.projects.v1'
+          if (sessionStorage.getItem('typical-home')) return
+          sessionStorage.setItem('typical-home', 'saved')
           if (localStorage.getItem(key)) return
           const lang = /(?:^|; )lang=(\w+)/.exec(document.cookie)?.[1] ?? navigator.language
           const name = lang.startsWith('es') ? 'Casa' : 'Home'
