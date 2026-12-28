@@ -73,10 +73,22 @@ export function messageText({ text, table, state }: HouseAsk, catalog: readonly 
 export function houseRequest(ask: HouseAsk, catalog: readonly CatalogItem[], model: string) {
   const { photo } = ask
   const image = photo && { type: 'input_image' as const, image_url: `data:${photo.mime};base64,${Buffer.from(photo.bytes).toString('base64')}`, detail: 'high' as const }
+  const user = { role: 'user' as const, content: [{ type: 'input_text' as const, text: messageText(ask, catalog) }, ...(image ? [image] : [])] }
+  const rules = instructions(catalog)
+  // Explicit mode prevents an additional cache write after the user's message. Older HOUSE_MODEL overrides reject it.
+  const supportsBreakpoints = /^gpt-(?:5\.6|6)(?:[.-]|$)/.test(model)
+  const prompt = supportsBreakpoints ? {
+    prompt_cache_options: { mode: 'explicit' as const },
+    input: [
+      { role: 'developer' as const, content: [
+        { type: 'input_text' as const, text: rules, prompt_cache_breakpoint: { mode: 'explicit' as const } },
+      ] },
+      user,
+    ],
+  } : { instructions: rules, input: [user] }
   return {
     model,
-    instructions: instructions(catalog),
-    input: [{ role: 'user' as const, content: [{ type: 'input_text' as const, text: messageText(ask, catalog) }, ...(image ? [image] : [])] }],
+    ...prompt,
     text: { format: zodTextFormat(houseTurnSchema(nameableAppliances(catalog).map((i) => i.id)), 'house') },
     reasoning: { effort: 'low' as const },
     max_output_tokens: MAX_OUTPUT_TOKENS,
@@ -90,6 +102,14 @@ export function openAiHouse(apiKey: string, model: string): HouseModel {
     async hear(ask, catalog) {
       try {
         const answer = await client.responses.parse(houseRequest(ask, forPicker(catalog), model))
+        if (answer.usage) {
+          const { input_tokens, input_tokens_details } = answer.usage
+          console.info('[house] prompt cache', {
+            model, inputTokens: input_tokens,
+            cachedTokens: input_tokens_details?.cached_tokens ?? null,
+            cacheWriteTokens: input_tokens_details?.cache_write_tokens ?? null,
+          })
+        }
         if (!answer.output_parsed) throw new ModelError('refused', `The model returned no answer: ${answer.incomplete_details?.reason ?? 'refused'}`)
         return answer.output_parsed
       } catch (error) {

@@ -1,7 +1,7 @@
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { forPicker } from '../../lib/catalog'
 import { CATALOG_SNAPSHOT } from '../../lib/catalog-snapshot'
-import type { HouseState } from '../../lib/house/turn'
+import { EMPTY_TURN, type HouseState } from '../../lib/house/turn'
 import { houseModel, houseRequest, instructions, messageText, type HouseAsk } from './model'
 
 const ITEMS = forPicker(CATALOG_SNAPSHOT)
@@ -26,17 +26,55 @@ describe('what the model is sent', () => {
     expect(rules).toContain('fridge: ')
     expect(rules).not.toMatch(/^(lights|ac1i): /m)
   })
-  test('is not stored, is capped, and carries a photo only when there is one', () => {
+  test('only the shared rules and catalog get a cache breakpoint across different households', () => {
     const plain = houseRequest(ask(), ITEMS, 'gpt-6-luna')
     expect(plain).toMatchObject({ model: 'gpt-6-luna', store: false, max_output_tokens: 4000, reasoning: { effort: 'low' } })
     expect(plain.text.format).toMatchObject({ type: 'json_schema', strict: true })
-    expect(plain.input[0]!.content).toHaveLength(1)
-    const shown = houseRequest(ask({ photo: { bytes: new Uint8Array([1, 2, 3]), mime: 'image/png' } }), ITEMS, 'x')
-    expect(shown.input[0]!.content[1]).toMatchObject({ type: 'input_image', image_url: 'data:image/png;base64,AQID' })
+    expect(plain).not.toHaveProperty('instructions')
+    expect(plain.prompt_cache_options).toEqual({ mode: 'explicit' })
+    expect(plain.input).toEqual([
+      { role: 'developer', content: [{ type: 'input_text', text: instructions(ITEMS), prompt_cache_breakpoint: { mode: 'explicit' } }] },
+      { role: 'user', content: [{ type: 'input_text', text: messageText(ask(), ITEMS) }] },
+    ])
+    const other = ask({
+      text: 'my meter', table: 'average 62 W', photo: { bytes: new Uint8Array([1, 2, 3]), mime: 'image/png' },
+      state: { ...state, locale: 'en', qty: {}, custom: [], asked: null },
+    })
+    const shown = houseRequest(other, ITEMS, 'gpt-6-luna')
+    expect(shown.input).toEqual([plain.input[0], { role: 'user', content: [
+      { type: 'input_text', text: messageText(other, ITEMS) },
+      { type: 'input_image', image_url: 'data:image/png;base64,AQID', detail: 'high' },
+    ] }])
+  })
+  test('an older model override keeps the original request without explicit caching', () => {
+    const request = houseRequest(ask(), ITEMS, 'gpt-5-mini')
+    expect(request).not.toHaveProperty('prompt_cache_options')
+    expect(request.instructions).toBe(instructions(ITEMS))
+    expect(request.input).toEqual([{ role: 'user', content: [{ type: 'input_text', text: messageText(ask(), ITEMS) }] }])
   })
 })
 
 describe('which model answers', () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
+
+  test('logs only the model and input token counts when the API reports usage', async () => {
+    const output = [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(EMPTY_TURN) }] }]
+    const answer = (cached_tokens: number, cache_write_tokens: number) =>
+      Response.json({ output, usage: { input_tokens: 2500, input_tokens_details: { cached_tokens, cache_write_tokens } } })
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(answer(0, 2100))
+      .mockResolvedValueOnce(answer(2100, 0))
+      .mockResolvedValueOnce(Response.json({ output })))
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const model = houseModel({ HOUSE_OPENAI_API_KEY: 'test' })
+    for (const text of ['el aire', 'la nevera', 'un televisor']) {
+      await expect(model.hear(ask({ text }), ITEMS)).resolves.toEqual(EMPTY_TURN)
+    }
+    expect(info.mock.calls).toEqual([
+      ['[house] prompt cache', { model: 'gpt-6-luna', inputTokens: 2500, cachedTokens: 0, cacheWriteTokens: 2100 }],
+      ['[house] prompt cache', { model: 'gpt-6-luna', inputTokens: 2500, cachedTokens: 2100, cacheWriteTokens: 0 }],
+    ])
+  })
   test('the stub only off Vercel, and nothing without a key', async () => {
     const heard = await houseModel({ QUOTES_MODEL_STUB: '1' }).hear(ask({ text: 'the fridge, 10 lights and a 1 ton AC for 8 hours' }), ITEMS)
     expect(heard).toMatchObject({ appliances: [{ id: 'fridge', qty: 1 }], lightBulbs: 10, hours: 8, airConditioners: [{ tons: 1, compressor: null, qty: 1 }] })
